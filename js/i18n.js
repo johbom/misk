@@ -326,6 +326,7 @@ const EN = {
   'Volym ned': 'Volume down',
   'Tysta allt': 'Silence everything',
   'Kortkommandon': 'Shortcuts',
+  'Alt. styrning': 'Alt. control',
   'Funktioner': 'Functions',
   'Tangent': 'Key',
   'Joystick': 'Joystick',
@@ -921,6 +922,13 @@ const EN = {
   'Spela ruta 9': 'Play pad 9',
   'Spela ruta 10': 'Play pad 10',
   'Spela ruta 11': 'Play pad 11',
+  'Vanligast för den här rörelsen': 'Most common for this movement',
+  'Kameran på spelsidan': 'Camera on the play page',
+  'Bakgrund': 'Background',
+  'Infälld bild': 'Inset picture',
+  'Synlighet': 'Visibility',
+  'Visa värden på spelsidan': 'Show values on the play page',
+  'på': 'on',
   'Spela ruta 12': 'Play pad 12',
   'Tonhöjd / ackord': 'Pitch / chord',
   'Välj ruta – fördelat över flera rutor (tonhöjd på Toner, ackord på Ackord)': 'Choose pad – spread over several pads (pitch on Notes, chord on Chords)',
@@ -1146,7 +1154,7 @@ const EN_HTML = {
     microphone is on. The recording stays on the device: it is not uploaded or sent to TFH or anyone else, and it is not
     included in presets or exported preset files. It stays until you remove it (<em>✕ Delete</em> on Notes, a new recording,
     or <em>Erase stored data</em> below).</li>
-    <li><strong>The camera – only for face control, and only when you turn it on:</strong> under Settings → Shortcuts → Face control you can control the app with your face. Only then does the browser ask for permission to use the camera. The picture is processed entirely on the device, by a model that comes with the app; it is not stored, not recorded and not sent to TFH or anyone else. The camera is closed when you turn the function off or when the app is hidden. Eye gaze is handled by the device's own eye-gaze system, like an ordinary mouse pointer – the app only sees where the pointer is and does not store it.</li>
+    <li><strong>The camera – only for face control, and only when you turn it on:</strong> under Settings → Alt. control → Face control you can control the app with your face. Only then does the browser ask for permission to use the camera. The picture is processed entirely on the device, by a model that comes with the app; it is not stored, not recorded and not sent to TFH or anyone else. The camera is closed when you turn the function off or when the app is hidden. Eye gaze is handled by the device's own eye-gaze system, like an ordinary mouse pointer – the app only sees where the pointer is and does not store it.</li>
     <li><strong>MIDI:</strong> if you connect a MIDI instrument, the browser asks for permission first. The notes only go to
     your own connected devices.</li>
     <li><strong>Links</strong> to specialneedstoys.com and other websites lead to pages with their own terms and their own statistics.</li>`,

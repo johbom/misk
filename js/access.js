@@ -779,7 +779,7 @@ function setupKeys() {
     }
     // Rutans siffra eller inlärda tangent (Hjälpmedel → Tangentbord), på sidan som visas
     const keyPad = padOfKey(document.body.dataset.tab, e.code);
-    // Kortkommandon (Inställningar → Kortkommandon) – inte när en lista eller ett reglage har fokus
+    // Kortkommandon (Inställningar → Alt. styrning) – inte när en lista eller ett reglage har fokus
     if (!keyPad && keyDigit(e.code) === null && !e.target.matches?.('select, input, textarea') && handleShortcut(e)) return;
     if (e.repeat) { if (isSwitch || keyPad) e.preventDefault(); return; }
     let pad = null;

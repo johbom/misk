@@ -1,4 +1,4 @@
-// Kortkommandon: tangenter och joystickknappar för viktiga funktioner (Inställningar → Kortkommandon).
+// Kortkommandon: tangenter och joystickknappar för viktiga funktioner (Inställningar → Alt. styrning).
 //
 // Varje funktion har en tangent och en joystickknapp (js/gamepad.js gör knapparna till "tangenter").
 // Båda går att lära om (tryck på rutan och sedan på tangenten/knappen) eller ta bort. Ändringarna sparas

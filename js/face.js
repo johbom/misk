@@ -1,6 +1,6 @@
 // Ansiktsstyrning: kameran läser huvudets vridning, nick och lutning samt blinkningar, mun, mungipor och
 // tunga (MediaPipe Face Landmarker, helt på enheten – bilden lämnar aldrig webbläsaren och sparas inte).
-// Man väljer själv vilken ansiktsparameter som styr vad (Inställningar → Kortkommandon → Ansiktsstyrning).
+// Man väljer själv vilken ansiktsparameter som styr vad (Inställningar → Alt. styrning → Ansiktsstyrning).
 //
 // En koppling (rad) har en källa (ansiktsparameter) och ett mål:
 //  - Händelse (på/av): spela ruta, Kontakt 1/2, flytta markeringen, bekräfta, tillbaka, kortkommandon.
@@ -42,12 +42,22 @@ const FACE_SYNTH = [
   ['cutoff', 'Filter (Hz) – nya toner'], ['q', 'Filter: resonans – nya toner'], ['reverbMix', 'Reverb'], ['delayMix', 'Delay'],
   ['drive', 'Drive'], ['chorus', 'Chorus'], ['lfoDepth', 'LFO: djup'], ['lfoRate', 'LFO: hastighet'],
 ];
+// Vilka mål som står först i listan för en källa (förstaval, andraval). Nickning: spela igenom tonerna/ackorden
+// utspridda över hela omfånget, sedan Läge på rutan. Vridning: Läge på rutan.
+const FACE_PREFER = { pitch: ['zone', 'pos'], yaw: ['pos'] };
+// Hur ett reglages värde visas i panelen på spelsidan
+const FACE_SLIDER_FMT = {
+  volume: (v) => `${Math.round(v * 100)} %`, 'xy-reverb': (v) => `${Math.round(v * 100)} %`,
+  vibrato: (v) => `${v} cent`, 'arp-bpm': (v) => `${v} BPM`, 'seq-bpm': (v) => `${v} BPM`,
+  'arp-gate': (v) => `${v} %`, 'note-length': (v) => `${v} ms`,
+};
 const FACE_MOVES = { Left: 'vänster', Right: 'höger', Up: 'upp', Down: 'ned' };
 const FACE_PADS = 12;
 
 // Alla mål: id, namn, grupp, typ (act = på/av, sl = reglage), upprepas när den hålls
 function faceTargets() {
   const out = [];
+  out.push({ id: 'zone', name: 'Välj ruta – fördelat över flera rutor (tonhöjd på Toner, ackord på Ackord)', group: 'Tonhöjd / ackord', cont: true, zone: true });
   for (let i = 1; i <= FACE_PADS; i++) out.push({ id: `pad:${i}`, name: `Spela ruta ${i}`, group: 'Spela', hold: true });
   out.push({ id: 'confirm', name: 'Spela markerad ruta / tryck (som A på joysticken)', group: 'Spela', hold: true });
   out.push({ id: 'back', name: 'Tillbaka – stäng ruta (som B)', group: 'Spela' });
@@ -55,7 +65,6 @@ function faceTargets() {
   out.push({ id: 'switch2', name: 'Kontakt 2 (välj)', group: 'Spela', hold: true });
   Object.entries(FACE_MOVES).forEach(([d, n]) => out.push({ id: `move:${d}`, name: `Flytta markeringen ${n}`, group: 'Markering', rep: true }));
   SHORTCUTS.forEach((s) => out.push({ id: `sc:${s.id}`, name: s.name, group: 'Kortkommandon', rep: !!s.rep }));
-  out.push({ id: 'zone', name: 'Välj ruta – fördelat över flera rutor (tonhöjd på Toner, ackord på Ackord)', group: 'Tonhöjd / ackord', cont: true, zone: true });
   out.push({ id: 'pos', name: 'Läge på rutan (filter, volym, vibrato … enligt Inställningar → Läge på rutan)', group: 'Ljud', cont: true, pos: true });
   FACE_SYNTH.forEach(([key, name]) => out.push({ id: `sy:${key}`, name, group: 'Ljud', cont: true, synth: key }));
   FACE_SLIDERS.forEach(([id, name]) => out.push({ id: `sl:${id}`, name, group: 'Reglage', cont: true, slider: true }));
@@ -75,10 +84,11 @@ const FACE_SUGGEST = [
   { src: 'mouthOpen', side: '+', tgt: 'confirm', on: 50, hold: 0 },
   { src: 'blinkR', side: '+', tgt: 'back', on: 60, hold: 500 },
 ];
-// Förslag för spelsätt med kontinuerlig tonhöjd: vrid huvudet för att välja ruta, öppna munnen för att spela
+// Förslag för spelsätt med kontinuerlig tonhöjd: nicka för att välja ruta, öppna munnen för att spela
+// (nicka = välj ruta över hela omfånget, vrida = läge på rutan, luta = volym)
 const FACE_SUGGEST_ZONE = [
-  { src: 'yaw', tgt: 'zone', n: 0, gate: 'mouthOpen', gon: 40 },
-  { src: 'pitch', tgt: 'sy:cutoff', from: 10, to: 100 },
+  { src: 'pitch', tgt: 'zone', n: 0, gate: 'mouthOpen', gon: 40 },
+  { src: 'yaw', tgt: 'pos', from: 0, to: 100 },
   { src: 'roll', tgt: 'sl:volume', from: 20, to: 100 },
 ];
 
@@ -181,6 +191,7 @@ function faceSetSlider(id, frac, st) {
   let v = min + faceClamp(frac, 0, 1) * (max - min);
   v = Math.round(v / step) * step;
   v = Number(v.toFixed(4));
+  st.txt = (FACE_SLIDER_FMT[id] || ((x) => String(x)))(v);
   if (String(v) === el.value) return;
   el.value = v;
   el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -198,6 +209,7 @@ function faceSetSynth(key, frac, st) {
   const list = [engines.notes, engines.chords].filter(Boolean);
   if (!st.orig) st.orig = new Map(list.map((e) => [e, e.p[key]])); // minns värdet att gå tillbaka till
   list.forEach((e) => e.set(key, v));
+  st.txt = d.fmt ? d.fmt(v) : String(v);
 }
 
 // Läge på rutan: allt som låter just nu får läget (samma som när pekaren rör sig över rutan)
@@ -226,6 +238,9 @@ function faceZone(row, p, st) {
   }
   const want = gateOn && faceCanAct() && n > 0 ? idx : null;
   st.zone = idx;
+  st.f = (idx + 0.5) / Math.max(1, n);
+  st.txt = `${idx + 1}/${n}${pads[idx] ? ` · ${pads[idx].label()}` : ''}`;
+  st.live = want != null; // spelar nu
   if (want === st.playing) return;
   if (st.pad && ui.playMode.value === 'hold') release(st.pad);
   st.pad = null;
@@ -269,6 +284,8 @@ function faceHandle(p) {
       if (row.inv) x = 1 - x;
       const a = faceClamp(Number(row.from) / 100, 0, 1), b = faceClamp(Number(row.to) / 100, 0, 1);
       const f = a + (b - a) * x;
+      st.f = faceClamp(f, 0, 1);
+      st.txt = `${Math.round(st.f * 100)} %`; // (reglagen och ljudparametrarna skriver över med sitt eget värde)
       if (tg.slider) faceSetSlider(row.tgt.slice(3), f, st);
       else if (tg.synth) { st.synthKey = tg.synth; faceSetSynth(tg.synth, f, st); }
       else if (tg.pos) faceSetPos(f);
@@ -276,6 +293,8 @@ function faceHandle(p) {
     }
     const mag = faceMag(row, p);
     const on = faceClamp(Number(row.on) / 100, 0.05, 0.95);
+    st.mag = mag;
+    st.thr = on;
     const wasActive = st.active;
     st.active = wasActive ? mag > on * 0.7 : mag > on; // hysteres: släpper först en bit under tröskeln
     if (st.active && !wasActive) { st.since = now; st.fired = false; }
@@ -323,6 +342,7 @@ async function faceStart() {
     $('face-toggle').textContent = t('Stäng av kameran');
     $('face-calibrate').disabled = false;
     $('face-view').hidden = false;
+    faceApplyView();
     faceStatus('Kameran är på. Titta rakt fram och tryck på Kalibrera.');
     log(t('Ansiktsstyrning på.'));
   } catch (err) {
@@ -346,6 +366,7 @@ function faceStop() {
   if (tg) { tg.setAttribute('aria-pressed', 'false'); tg.textContent = t('Slå på kameran'); }
   if ($('face-calibrate')) $('face-calibrate').disabled = true;
   if ($('face-view')) $('face-view').hidden = true;
+  faceApplyView();
   faceStatus('Kameran är av.');
 }
 
@@ -359,14 +380,70 @@ async function faceCalibrate() {
   log(t('Ansiktsstyrning kalibrerad.'));
 }
 
+// ---------- Kameran som bakgrund eller infälld bild på spelsidan ----------
+// En andra videoruta visar samma ström (spegelvänd). Bakgrund: bakom rutorna, som täcker hela sidan.
+// Infälld bild: liten bild i hörnet. Båda släpper igenom pekaren, så att spelandet aldrig störs.
+function faceApplyView() {
+  const v = $('face-bg');
+  if (!v) return;
+  const mode = ui.faceShow.value;
+  const pct = Number(ui.faceOpacity.value) || 40;
+  $('face-opacity-value').textContent = `${pct} %`;
+  document.documentElement.style.setProperty('--face-opacity', pct / 100);
+  document.body.classList.toggle('face-hud', face.on && ui.faceHud.checked && faceRows().length > 0);
+  const show = face.on && mode !== 'off';
+  if (show && v.srcObject !== face.fc.stream) { v.srcObject = face.fc.stream; v.play().catch(() => {}); }
+  if (!show) v.srcObject = null;
+  v.hidden = !show;
+  document.body.classList.toggle('face-bg', show && mode === 'bg');
+  document.body.classList.toggle('face-pip', show && mode === 'pip');
+}
+
+// ---------- Panelen på spelsidan: valda parametrar och hur mycket de är på ----------
+// En rad per koppling: rörelse → mål, ett stapelmått och värdet. På/av-mål visar rörelsens styrka med en
+// markering för tröskeln (grön när det är på). Reglage och ljud visar värdet de har just nu. Rutval visar
+// vilken ruta som är vald.
+const faceShort = (name) => t(name).split(/ [–(]/)[0];
+function faceHudBuild() {
+  const box = $('face-hud');
+  if (!box) return;
+  const rows = faceRows();
+  box.innerHTML = rows.map((r) => {
+    const tg = faceTarget(r.tgt);
+    return `<div class="fh-row"><span class="fh-name">${t(FACE_SRC[r.src].name)} → ${tg ? faceShort(tg.name) : '?'}</span><span class="fh-val"></span><div class="fh-bar"><i></i>${tg?.cont ? '' : `<b style="left:${r.on}%"></b>`}</div></div>`;
+  }).join('');
+  face.hud = [...box.querySelectorAll('.fh-row')].map((el) => ({ el, val: el.querySelector('.fh-val'), bar: el.querySelector('i'), txt: '', w: -1 }));
+  faceApplyView();
+}
+
+function faceHudUpdate(rows, p) {
+  if (!face.hud || !ui.faceHud.checked) return;
+  face.hud.forEach((h, i) => {
+    const row = rows[i];
+    const st = face.st[i];
+    if (!row || !st) return;
+    const tg = faceTarget(row.tgt);
+    let w, txt, on = false;
+    if (tg?.cont) { w = st.f ?? 0; txt = st.txt ?? ''; on = !!st.live; }
+    else { w = p?.tracking ? faceMag(row, p) : 0; on = !!st.active; txt = on ? t('på') : ''; }
+    const wp = Math.round(faceClamp(w, 0, 1) * 100);
+    if (wp !== h.w) { h.w = wp; h.bar.style.width = `${wp}%`; }
+    if (txt !== h.txt) { h.txt = txt; h.val.textContent = txt; }
+    h.el.classList.toggle('on', on);
+  });
+}
+
 // ---------- Gränssnittet ----------
 const faceOpt = (v, label, sel) => `<option value="${v}"${sel ? ' selected' : ''}>${label}</option>`;
 
-function faceTargetOptions(cur) {
+function faceTargetOptions(cur, src) {
+  const all = faceTargetList || (faceTargetList = faceTargets());
+  const first = (FACE_PREFER[src] || []).map((id) => all.find((x) => x.id === id)).filter(Boolean);
   const groups = {};
-  (faceTargetList || (faceTargetList = faceTargets())).forEach((x) => { (groups[x.group] ||= []).push(x); });
-  return Object.entries(groups).map(([g, list]) =>
-    `<optgroup label="${t(g)}">${list.map((x) => faceOpt(x.id, t(x.name), x.id === cur)).join('')}</optgroup>`).join('');
+  all.filter((x) => !first.includes(x)).forEach((x) => { (groups[x.group] ||= []).push(x); });
+  const opt = (x) => faceOpt(x.id, t(x.name), x.id === cur);
+  return (first.length ? `<optgroup label="${t('Vanligast för den här rörelsen')}">${first.map(opt).join('')}</optgroup>` : '')
+    + Object.entries(groups).map(([g, list]) => `<optgroup label="${t(g)}">${list.map(opt).join('')}</optgroup>`).join('');
 }
 
 function faceRowHtml(row) {
@@ -382,7 +459,7 @@ function faceRowHtml(row) {
       <select data-k="src">${FACE_SOURCES.map((x) => faceOpt(x.id, t(x.name), x.id === row.src)).join('')}</select></label>
     ${s.bi && !cont ? `<label class="face-f"><span>${t('Riktning')}</span><select data-k="side">${sideOpts}</select></label>` : ''}
     <label class="face-f face-wide"><span>${t('styr')}</span>
-      <select data-k="tgt">${faceTargetOptions(row.tgt)}</select></label>
+      <select data-k="tgt">${faceTargetOptions(row.tgt, row.src)}</select></label>
     ${zone ? `
       <label class="face-f"><span>${t('Antal rutor (0 = alla)')}</span><input type="number" data-k="n" min="0" max="32" step="1" value="${row.n}"></label>
       <label class="face-f"><span>${t('Spela när')}</span><select data-k="gate">${faceOpt('', t('Alltid'), !row.gate)}${FACE_SOURCES.map((x) => faceOpt(x.id, t(x.name), x.id === row.gate)).join('')}</select></label>
@@ -412,10 +489,14 @@ function faceRender() {
       const r = all[i];
       const k = inp.dataset.k;
       r[k] = inp.type === 'checkbox' ? inp.checked : inp.type === 'number' ? Number(inp.value) : inp.value;
-      if (k === 'src') r.side = '+';
+      if (k === 'src') {
+        r.side = '+';
+        // Har rörelsen ett förstaval och målet är det orörda förvalet: börja med förstavalet
+        if (FACE_PREFER[r.src] && r.tgt === FACE_DEFAULT_ROW.tgt) r.tgt = FACE_PREFER[r.src][0];
+      }
       faceReleaseAll();
       faceSaveRows(all);
-      if (k === 'src' || k === 'tgt') faceRender();
+      if (k === 'src' || k === 'tgt') faceRender(); else faceHudBuild(); // (tröskeln m.m. syns i panelen)
     }));
     el.querySelector('.face-del').addEventListener('click', () => {
       const all = faceRows();
@@ -426,6 +507,7 @@ function faceRender() {
     });
   });
   $('face-clear').disabled = !rows.length;
+  faceHudBuild();
 }
 
 // Live: värdet per källa (så man ser vad som rör sig) och mätaren på varje rad
@@ -447,6 +529,7 @@ function faceRenderLive() {
     el.querySelector('output').textContent = v.toFixed(2);
   });
   const rows = faceRows();
+  faceHudUpdate(rows, p);
   document.querySelectorAll('#face-rows .face-row').forEach((el, i) => {
     const row = rows[i];
     if (!row) return;
@@ -465,6 +548,10 @@ function setupFace() {
   }
   $('face-toggle').addEventListener('click', () => (face.on ? faceStop() : faceStart()));
   $('face-calibrate').addEventListener('click', faceCalibrate);
+  ui.faceShow.addEventListener('change', faceApplyView);
+  ui.faceHud.addEventListener('change', faceApplyView);
+  ui.faceOpacity.addEventListener('input', faceApplyView);
+  faceApplyView();
   $('face-add').addEventListener('click', () => {
     const all = faceRows();
     all.push({ ...FACE_DEFAULT_ROW });

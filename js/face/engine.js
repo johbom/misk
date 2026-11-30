@@ -33,11 +33,12 @@ export class FaceControl {
       // Vinkelutslag (grader) som motsvarar 1.0 efter kalibrering
       range: { yaw: 30, pitch: 20, roll: 25 },
       // Hur mycket uttryck över neutralt som motsvarar 1.0 (blendshape-enheter)
-      expressionRange: { blinkL: 0.6, blinkR: 0.6, mouthOpen: 0.5, smile: 0.5, tongueOut: 0.4, mouthWidth: 0.25 },
+      expressionRange: { blinkL: 0.6, blinkR: 0.6, mouthOpen: 0.5, smile: 0.5, tongueOut: 1, mouthWidth: 0.1 },
       // Tecken per pose-axel – justera om en riktning känns åt fel håll
-      sign: { yaw: 1, pitch: 1, roll: 1 },
+      sign: { yaw: -1, pitch: -1, roll: 1 }, // (testat: utan vändning blev vridning och nick spegelvända)
       // Trösklar (på/av med hysteres) för digitala tillstånd
       thresholds: { blinkL: [0.6, 0.4], blinkR: [0.6, 0.4], mouthOpen: [0.35, 0.2], smile: [0.5, 0.3], tongueOut: [0.5, 0.3] },
+      tongueScale: 0.06, // hur mycket rödare (R−G)/summa ska vara än hakans hud för att tungan räknas som fullt ute
       filter: { minCutoff: 1.2, beta: 0.02 },
       channel: null, // BroadcastChannel-namn (av i Hover Pads)
       ...opts,
@@ -128,9 +129,36 @@ export class FaceControl {
       blinkL: b.eyeBlinkLeft ?? 0, blinkR: b.eyeBlinkRight ?? 0,
       mouthOpen: b.jawOpen ?? 0,
       smile: ((b.mouthSmileLeft ?? 0) + (b.mouthSmileRight ?? 0)) / 2,
-      tongueOut: b.tongueOut ?? 0,
+      // MediaPipes modell har ingen tungparameter (kategorin tongueOut finns inte), så tungan hittas i bilden:
+      // färgen på hakan under underläppen blir rödare när tungan sticker ut (se _tongue)
+      tongueOut: Math.max(b.tongueOut ?? 0, this._tongue(lm, b.jawOpen ?? 0)),
       mouthWidth,
     };
+  }
+
+  // Tunga ut, ur bilden. Mäter hur röd en liten yta strax under underläppen är jämfört med hakans hud
+  // (en långsam baslinje som uppdateras när munnen är stängd). Bara när munnen är öppen. Ger 0…1.
+  _tongue(lm, jaw) {
+    const src = this.video;
+    const vw = src && (src.videoWidth || src.width), vh = src && (src.videoHeight || src.height);
+    if (!vw || !vh) return 0;
+    if (!this._tc) { this._tc = document.createElement("canvas"); this._tc.width = 16; this._tc.height = 8; this._tx = this._tc.getContext("2d", { willReadFrequently: true }); }
+    const w = Math.abs(lm[291].x - lm[61].x);          // mungipsbredd (andel av bildens bredd)
+    const wy = w * vw / vh;                              // samma sträcka mätt i bildens höjd
+    const cx = (lm[61].x + lm[291].x) / 2;
+    const sx = (cx - 0.3 * w) * vw, sw = 0.6 * w * vw;
+    const sy = (lm[17].y + 0.05 * wy) * vh, sh = 0.3 * wy * vh;
+    if (sw < 2 || sh < 2 || sx < 0 || sy < 0 || sx + sw > vw || sy + sh > vh) return 0;
+    this._tx.drawImage(src, sx, sy, sw, sh, 0, 0, 16, 8);
+    const d = this._tx.getImageData(0, 0, 16, 8).data;
+    let r = 0, g = 0, b = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+    const m = (r - g) / (r + g + b + 1);                 // rödhet, oberoende av ljusstyrka
+    this.tongueMetric = m;
+    if (this.tongueBase == null) this.tongueBase = m;
+    if (jaw < 0.12) this.tongueBase += 0.04 * (m - this.tongueBase); // baslinje: hakans hud när munnen är stängd
+    const gate = clamp((jaw - 0.04) / 0.08, 0, 1);       // tungan kan bara vara ute när munnen är öppen
+    return clamp((m - this.tongueBase) / this.opts.tongueScale, 0, 1) * gate;
   }
 
   _handle(res, t) {
@@ -159,7 +187,8 @@ export class FaceControl {
     const pose = (k) => clamp((f[k] - n[k]) / r[k], -1, 1);
     const expr = (k) => clamp((f[k] - n[k]) / er[k], 0, 1);
     // Mungipsbredd: -1 (smal/pucklad) .. +1 (bred)
-    const width = clamp((f.mouthWidth - n.mouthWidth) / er.mouthWidth, -1, 1);
+    // (utan kalibrering finns ingen neutral bredd att jämföra med: 0)
+    const width = this.calibrated ? clamp((f.mouthWidth - n.mouthWidth) / er.mouthWidth, -1, 1) : 0;
 
     const values = {
       yaw: pose("yaw"), pitch: pose("pitch"), roll: pose("roll"),
