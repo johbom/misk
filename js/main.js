@@ -45,6 +45,7 @@ setupShortcuts();
 setupGamepad();
 setupFace();
 setupControlNav();
+setupWakeLock();
 setupAppLevel();
 showTab(localStorage.getItem('hoverPadsTab') || 'notes');
 

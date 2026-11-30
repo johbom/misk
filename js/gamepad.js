@@ -50,7 +50,7 @@ function gpReadState() {
       if (!(b.pressed || b.value > 0.5)) return;
       now.add(GP_DIRS[i] && pad.mapping === 'standard' ? GP_DIRS[i] : `Gamepad${i}`);
     });
-    const [x = 0, y = 0] = pad.axes;
+    const [x = 0, y = 0] = typeof faceUsesLeftStick === 'function' && faceUsesLeftStick() ? [0, 0] : pad.axes; // (en koppling använder spaken: den flyttar då inte markeringen)
     if (x < -GP_AXIS) now.add('GamepadLeft');
     if (x > GP_AXIS) now.add('GamepadRight');
     if (y < -GP_AXIS) now.add('GamepadUp');
@@ -190,7 +190,8 @@ function gpSyncMark() {
 // ---------- Läsning ----------
 function gpLoop() {
   gp.raf = 0;
-  if (!gpConnected().length) { gp.down.forEach(gpRelease); gp.down.clear(); return; }
+  if (!gpConnected().length) { gp.down.forEach(gpRelease); gp.down.clear(); if (typeof faceGamepadFrame === 'function') faceGamepadFrame(); return; }
+  if (typeof faceGamepadFrame === 'function') faceGamepadFrame(); // spakar och avtryckare som kontinuerlig styrning (js/face.js)
   const now = gpReadState();
   const t0 = performance.now();
   for (const code of now) {

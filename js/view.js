@@ -93,7 +93,7 @@ function showSettingsPanel(panel) {
 }
 
 // Styrning: en undermeny (Snabbval, Blick & mus, Kontakt, Tangentbord, Joystick, Ansikte) visar en sak i taget
-const CONTROL_SUBS = ['quick', 'mouse', 'switch', 'keys', 'gamepad', 'face'];
+const CONTROL_SUBS = ['quick', 'mouse', 'switch', 'keys', 'gamepad', 'face', 'links'];
 function showControlSub(sub) {
   if (!CONTROL_SUBS.includes(sub)) sub = 'quick';
   document.querySelectorAll('#control-nav button').forEach((b) => {
