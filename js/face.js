@@ -43,8 +43,8 @@ const FACE_SYNTH = [
   ['drive', 'Drive'], ['chorus', 'Chorus'], ['lfoDepth', 'LFO: djup'], ['lfoRate', 'LFO: hastighet'],
 ];
 // Vilka mål som står först i listan för en källa (förstaval, andraval). Nickning: spela igenom tonerna/ackorden
-// utspridda över hela omfånget, sedan Läge på rutan.
-const FACE_PREFER = { pitch: ['zone', 'pos'] };
+// utspridda över hela omfånget, sedan Läge på rutan. Vridning: Läge på rutan.
+const FACE_PREFER = { pitch: ['zone', 'pos'], yaw: ['pos'] };
 const FACE_MOVES = { Left: 'vänster', Right: 'höger', Up: 'upp', Down: 'ned' };
 const FACE_PADS = 12;
 
@@ -79,10 +79,10 @@ const FACE_SUGGEST = [
   { src: 'blinkR', side: '+', tgt: 'back', on: 60, hold: 500 },
 ];
 // Förslag för spelsätt med kontinuerlig tonhöjd: nicka för att välja ruta, öppna munnen för att spela
-// (nicka = välj ruta över hela omfånget, vrida = filter, luta = volym)
+// (nicka = välj ruta över hela omfånget, vrida = läge på rutan, luta = volym)
 const FACE_SUGGEST_ZONE = [
   { src: 'pitch', tgt: 'zone', n: 0, gate: 'mouthOpen', gon: 40 },
-  { src: 'yaw', tgt: 'sy:cutoff', from: 10, to: 100 },
+  { src: 'yaw', tgt: 'pos', from: 0, to: 100 },
   { src: 'roll', tgt: 'sl:volume', from: 20, to: 100 },
 ];
 
