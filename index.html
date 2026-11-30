@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Hover Pads" />
   <meta name="theme-color" content="#12131a" />
   <title>Hover Pads – ljud &amp; MIDI</title>
-  <link rel="stylesheet" href="css/style.css?v=218" />
+  <link rel="stylesheet" href="css/style.css?v=222" />
   <script>
     // Visa fel direkt på skärmen (t.ex. på iPhone där konsolen inte syns)
     // Gick en av appens filer inte att hämta (nätet svek, eller uppdatering mitt i)? Då saknas delar av appen
@@ -50,7 +50,7 @@
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
   <!-- Språk: svenska eller engelska (översätter sidan när den körs) -->
-  <script src="js/i18n.js?v=218"></script>
+  <script src="js/i18n.js?v=222"></script>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -504,42 +504,45 @@
 
     <!-- Styrning: hur man spelar – blick och mus, kontakt, tangentbord, joystick och ansikte (js/access.js, js/shortcuts.js, js/gamepad.js, js/face.js) -->
     <div class="panel" data-panel="control">
+      <div id="control-nav" role="tablist" aria-label="Styrning">
+        <button type="button" role="tab" data-sub="quick" data-icon="quick">Snabbval</button>
+        <button type="button" role="tab" data-sub="mouse" data-icon="eye">Blick &amp; mus</button>
+        <button type="button" role="tab" data-sub="switch" data-icon="switch">Kontakt</button>
+        <button type="button" role="tab" data-sub="keys" data-icon="keyboard">Tangentbord</button>
+        <button type="button" role="tab" data-sub="gamepad" data-icon="gamepad">Joystick</button>
+        <button type="button" role="tab" data-sub="face" data-icon="face">Ansikte</button>
+      </div>
+      <section class="control-sub" data-sub="quick">
       <fieldset id="access-quick">
         <legend data-icon="quick">Snabbval</legend>
-        <p class="hint" data-i18n="access-hint">Välj en profil och finjustera nedan. Allt följer med i <em>Mina presets</em>.</p>
+        <p class="hint" data-i18n="access-hint">Börja här: välj en färdig profil som passar hur du spelar. Finjustera sedan under Blick &amp; mus, Kontakt och Visning. Allt följer med i <em>Mina presets</em>.</p>
         <div id="access-profiles"></div>
       </fieldset>
-      <div id="control-nav" role="tablist" aria-label="Styrning">
-        <button type="button" role="tab" data-sub="mouse">Blick &amp; mus</button>
-        <button type="button" role="tab" data-sub="switch">Kontakt</button>
-        <button type="button" role="tab" data-sub="keys">Tangentbord</button>
-        <button type="button" role="tab" data-sub="gamepad">Joystick</button>
-        <button type="button" role="tab" data-sub="face">Ansikte</button>
-      </div>
+      </section>
       <section class="control-sub" data-sub="mouse">
       <fieldset class="access-set">
         <legend data-icon="eye">Blick och svävande mus</legend>
-        <p class="hint">Gäller svävande pekare. Trycker eller drar man spelar det direkt.</p>
+        <p class="hint">För ögonstyrning och mus: pekaren sveper över rutorna. Här ställer du in hur den ska reagera, så att man kan titta runt utan att allt låter. Att trycka eller dra spelar alltid direkt.</p>
         <label class="slider">
-          <span class="lbl">Aktiveringstid</span>
+          <span class="lbl" data-icon="timer">Aktiveringstid</span>
           <input type="range" id="dwell" min="0" max="2000" step="50" value="0" />
           <output id="dwell-value" class="val">Direkt</output>
-          <small class="desc">Hur länge blicken eller pekaren vilar innan rutan spelar.</small>
+          <small class="desc">Hur länge blicken eller pekaren ska vila på en ruta innan den spelar. Direkt = ingen väntan.</small>
         </label>
         <label class="slider">
-          <span class="lbl">Darrtolerans</span>
+          <span class="lbl" data-icon="wobble">Darrtolerans</span>
           <input type="range" id="release-delay" min="0" max="1000" step="50" value="0" />
           <output id="release-delay-value" class="val">Av</output>
-          <small class="desc">Hur länge pekaren får glida utanför kanten utan att tonen släpps.</small>
+          <small class="desc">Hur länge pekaren får glida utanför kanten utan att tonen släpps. Bra vid darriga rörelser.</small>
         </label>
         <label class="slider">
-          <span class="lbl">Spärrtid</span>
+          <span class="lbl" data-icon="hourglass">Spärrtid</span>
           <input type="range" id="lockout" min="0" max="2000" step="50" value="0" />
           <output id="lockout-value" class="val">Av</output>
-          <small class="desc">Samma ruta kan inte spelas om förrän tiden gått.</small>
+          <small class="desc">Samma ruta kan inte spelas om förrän tiden gått – skyddar mot dubbelspel.</small>
         </label>
         <label class="slider">
-          <span class="lbl">Klicka genom att titta</span>
+          <span class="lbl" data-icon="click">Klicka genom att titta</span>
           <input type="range" id="dwell-click" min="0" max="3000" step="100" value="0" />
           <output id="dwell-click-value" class="val">Av</output>
           <small class="desc">Knappar trycks när pekaren vilat på dem. Av om ögonstyrningen redan klickar.</small>
@@ -549,8 +552,9 @@
       <section class="control-sub" data-sub="switch">
       <fieldset class="access-set">
         <legend data-icon="switch">Kontakt</legend>
+        <p class="hint">För dig som spelar med en eller två kontakter (switchar).</p>
         <label class="slider">
-          <span class="lbl">Stegning</span>
+          <span class="lbl" data-icon="scan">Stegning</span>
           <select id="scan-mode">
             <option value="off">Av</option>
             <option value="auto">En kontakt</option>
@@ -559,13 +563,13 @@
           <small class="desc">Rutorna markeras en i taget och spelas med en kontakt. Pekaren spelar inte då.</small>
         </label>
         <label class="slider only-scan-auto">
-          <span class="lbl">Steghastighet</span>
+          <span class="lbl" data-icon="speed">Steghastighet</span>
           <input type="range" id="scan-speed" min="500" max="5000" step="100" value="1500" />
           <output id="scan-speed-value" class="val">1,5 s</output>
-          <small class="desc">Tid på varje ruta.</small>
+          <small class="desc">Hur länge varje ruta är markerad innan nästa.</small>
         </label>
         <div class="switch-learn only-scan">
-          <span class="lbl">Kontakter</span>
+          <span class="lbl" data-icon="switch">Kontakter</span>
           <div class="switch-row"><span>Kontakt 1</span><kbd id="switch1-name"></kbd><button type="button" data-learn="1" aria-describedby="switch-learn-msg">Lär</button></div>
           <div class="switch-row"><span>Kontakt 2</span><kbd id="switch2-name"></kbd><button type="button" data-learn="2" aria-describedby="switch-learn-msg">Lär</button></div>
           <button type="button" id="switch-reset" class="switch-reset">Återställ till standard</button>
@@ -575,19 +579,10 @@
       </fieldset>
       </section>
       <section class="control-sub" data-sub="keys">
-      <fieldset id="shortcut-set">
-        <legend data-icon="quick">Funktioner</legend>
-        <p class="hint">Tryck på en ruta och sedan på tangenten eller joystickknappen som ska användas. ✕ tar bort. Gäller på spelsidorna.</p>
-        <div class="sc-head" aria-hidden="true"><span></span><span>Tangent</span><span>Joystick</span><span></span></div>
-        <div id="shortcut-list" class="sc-list"></div>
-        <small class="desc" id="shortcut-msg" aria-live="polite"></small>
-        <button type="button" id="shortcut-reset" class="switch-reset">Återställ alla</button>
-        <input type="hidden" id="shortcut-keys" />
-      </fieldset>
       <fieldset class="access-set" id="keys-set">
         <legend data-icon="keyboard">Rutornas tangenter</legend>
         <div class="key-learn">
-          <span class="lbl">Tangenter för rutorna</span>
+          <span class="lbl" data-icon="keyboard">Tangenter för rutorna</span>
           <select id="key-page" aria-label="Sida">
             <option value="notes">Toner</option>
             <option value="chords">Ackord</option>
@@ -597,7 +592,7 @@
           <button type="button" id="key-reset" class="switch-reset">Återställ till siffror</button>
           <input type="hidden" id="note-keys" /><input type="hidden" id="chord-keys" />
         </div>
-        <label class="check"><input type="checkbox" id="show-keys" /> <span>Visa tangenterna på rutorna<small>Visar vilken kontakt eller tangent som spelar vilken ruta.</small></span></label>
+        <label class="check"><input type="checkbox" id="show-keys" /> <span data-icon="eye">Visa tangenterna på rutorna<small>Visar vilken kontakt eller tangent som spelar vilken ruta.</small></span></label>
         <details class="help">
           <summary>Vilka tangenter gör vad?</summary>
           <ul class="hint keys" data-i18n="keys">
@@ -610,6 +605,15 @@
           </ul>
         </details>
       </fieldset>
+      <fieldset id="shortcut-set">
+        <legend data-icon="quick">Funktioner (kortkommandon)</legend>
+        <p class="hint">Tryck på en ruta och sedan på tangenten eller joystickknappen som ska användas. ✕ tar bort. Gäller på spelsidorna.</p>
+        <div class="sc-head" aria-hidden="true"><span></span><span>Tangent</span><span>Joystick</span><span></span></div>
+        <div id="shortcut-list" class="sc-list"></div>
+        <small class="desc" id="shortcut-msg" aria-live="polite"></small>
+        <button type="button" id="shortcut-reset" class="switch-reset">Återställ alla</button>
+        <input type="hidden" id="shortcut-keys" />
+      </fieldset>
       </section>
       <section class="control-sub" data-sub="gamepad">
       <fieldset id="gamepad-set">
@@ -617,8 +621,8 @@
         <p class="gp-status" id="gamepad-status" aria-live="polite"></p>
         <p class="hint" data-i18n="gamepad-hint">Anslut en joystick eller spelkontroll (USB eller Bluetooth) och tryck på en knapp. Två sätt att använda den:</p>
         <ul class="hint gp-ways" data-i18n="gamepad-ways">
-          <li><strong>Fasta knappar:</strong> varje knapp eller spakriktning kan läras in för en funktion (ovan), för en ruta (Rutornas tangenter) eller som Kontakt 1 och 2 (Styrning → Kontakt). Samma sak går med tangenter.</li>
-          <li><strong>Stega och bekräfta:</strong> knappar som inte är inlärda flyttar en markering – spaken eller styrkorset – mellan rutorna och knapparna på spelsidan, och <strong>A</strong> (eller B, X, Y) bekräftar: spelar rutan eller trycker på knappen. <strong>B</strong> stänger en öppen ruta. Med stegning på (Styrning → Kontakt) stegar spaken i stället och knapparna väljer.</li>
+          <li><strong>Fasta knappar</strong> Varje knapp eller spakriktning kan läras in för en funktion (se Tangentbord), för en ruta (Rutornas tangenter) eller som Kontakt 1 och 2 (Styrning → Kontakt). Samma sak går med tangenter.</li>
+          <li><strong>Stega och bekräfta</strong> Knappar som inte är inlärda flyttar en markering – spaken eller styrkorset – mellan rutorna och knapparna på spelsidan, och <strong>A</strong> (eller B, X, Y) bekräftar: spelar rutan eller trycker på knappen. <strong>B</strong> stänger en öppen ruta. Med stegning på (Styrning → Kontakt) stegar spaken i stället och knapparna väljer.</li>
         </ul>
       </fieldset>
       </section>
@@ -626,28 +630,30 @@
       <fieldset id="face-set">
         <legend data-icon="face">Ansiktsstyrning</legend>
         <p class="hint" data-i18n="face-hint">Styr appen med ansiktet via kameran: vrida, nicka och luta huvudet, blinka, öppna munnen, bredden på mungipor, le och sticka ut tungan. Välj själv vilken rörelse som styr vad. Bilden bearbetas bara på enheten och sparas aldrig. Kameran är på bara medan du själv slagit på den.</p>
+        <h4 class="step">Slå på kameran och kalibrera</h4>
         <div class="face-btns">
-          <button type="button" id="face-toggle" aria-pressed="false">Slå på kameran</button>
-          <button type="button" id="face-calibrate" disabled>Kalibrera</button>
+          <button type="button" id="face-toggle" aria-pressed="false" data-icon="camera"><span>Slå på kameran</span></button>
+          <button type="button" id="face-calibrate" disabled data-icon="target"><span>Kalibrera</span></button>
         </div>
         <p class="gp-status" id="face-status" aria-live="polite"></p>
         <div id="face-view" hidden>
           <video id="face-video" playsinline muted></video>
           <div id="face-live"></div>
         </div>
+        <h4 class="step">Visa kameran och värdena när du spelar</h4>
         <div class="face-show">
-          <label class="face-f">Kameran på spelsidan
+          <label class="face-f"><span class="lbl" data-icon="video">Kameran på spelsidan</span>
             <select id="face-show"><option value="off">Av</option><option value="bg">Bakgrund</option><option value="pip">Infälld bild</option></select></label>
-          <label class="face-f face-chk"><input type="checkbox" id="face-hud-on" checked> <span>Visa värden på spelsidan</span></label>
-          <label class="face-f">Synlighet
+          <label class="face-f face-chk"><input type="checkbox" id="face-hud-on" checked> <span data-icon="chart">Visa värden på spelsidan</span></label>
+          <label class="face-f"><span class="lbl" data-icon="opacity">Synlighet</span>
             <span class="face-range"><input type="range" id="face-opacity" min="10" max="100" step="5" value="40"><output id="face-opacity-value">40 %</output></span></label>
         </div>
-        <h4 class="face-h">Kopplingar</h4>
+        <h4 class="step">Koppla rörelser till funktioner</h4>
         <div id="face-rows"></div>
         <div class="face-btns">
           <button type="button" id="face-add">+ Lägg till koppling</button>
-          <button type="button" id="face-suggest">Förslag: styra markering</button>
-          <button type="button" id="face-suggest-zone">Förslag: välja ruta</button>
+          <button type="button" id="face-suggest" data-icon="quick">Förslag: styra markering</button>
+          <button type="button" id="face-suggest-zone" data-icon="quick">Förslag: välja ruta</button>
           <button type="button" id="face-clear">Ta bort alla</button>
         </div>
         <p class="hint" data-i18n="face-tips"><strong>Tröskel</strong> är hur långt rörelsen ska gå (0–100 %) för att räknas. <strong>Håll</strong> är hur länge den ska hållas innan det händer – sätt några hundra ms på blinkning, så att en vanlig blinkning inte räknas. Reglage (volym, vibrato, tempo …) följer rörelsen mellan <strong>Från</strong> och <strong>Till</strong>. Går en riktning åt fel håll: välj andra riktningen på raden. Kalibrera först, med slappt ansikte och stängd mun.</p>
@@ -659,8 +665,9 @@
     <div class="panel" data-panel="display">
       <fieldset class="access-set">
         <legend data-icon="view">Utseende och reglage</legend>
+        <p class="hint">Hur appen ser ut: storlek, pekare, kontrast och rörelse.</p>
         <label class="slider">
-          <span class="lbl">Storlek</span>
+          <span class="lbl" data-icon="textsize">Storlek</span>
           <select id="ui-size">
             <option value="1">Normal</option>
             <option value="1.25">Stor</option>
@@ -669,7 +676,7 @@
           <small class="desc">Större flikar, knappar och text.</small>
         </label>
         <label class="slider">
-          <span class="lbl">Synlig pekare</span>
+          <span class="lbl" data-icon="ring">Synlig pekare</span>
           <select id="show-pointer">
             <option value="off">Av</option>
             <option value="small">Liten</option>
@@ -679,7 +686,7 @@
           <small class="desc">En ring som följer pekaren och fylls under väntetiden.</small>
         </label>
         <label class="slider">
-        <span class="lbl">Gul markering</span>
+        <span class="lbl" data-icon="marker">Gul markering</span>
         <select id="mark-hide">
           <option value="keep">Alltid kvar</option>
           <option value="5">Döljs efter 5 s</option>
@@ -687,17 +694,20 @@
         </select>
         <small class="desc">Ramen som visar vald ruta när man stegar med joystick eller ansikte (Flytta markeringen). Kontaktstegningens ruta visas alltid.</small>
       </label>
-      <label class="check"><input type="checkbox" id="high-contrast" /> <span>Hög kontrast<small>Svart bakgrund, vita kanter, gul markering.</small></span></label>
-        <label class="check"><input type="checkbox" id="reduce-motion" /> <span>Minska rörelse<small>Inga zoom- och studseffekter.</small></span></label>
-        <label class="check"><input type="checkbox" id="steppers" /> <span>Stora − och + knappar<small>Ändra alla värden utan att dra eller öppna listor.</small></span></label>
+      <label class="check"><input type="checkbox" id="high-contrast" /> <span data-icon="contrast">Hög kontrast<small>Svart bakgrund, vita kanter, gul markering.</small></span></label>
+        <label class="check"><input type="checkbox" id="reduce-motion" /> <span data-icon="motion">Minska rörelse<small>Inga zoom- och studseffekter.</small></span></label>
+        <label class="check"><input type="checkbox" id="steppers" /> <span data-icon="plusminus">Stora − och + knappar<small>Ändra alla värden utan att dra eller öppna listor.</small></span></label>
       </fieldset>
       <fieldset class="access-set" id="lock-set">
-        <legend>Låst spelyta</legend>
-      <p class="hint" data-i18n="lock-hint"><strong>🔒 Lås</strong> uppe till höger visar bara rutorna – klicka på den, eller vila pekaren på den i två sekunder. Lås upp genom att <strong>hålla inne</strong> knappen i två sekunder, eller <strong>vila pekaren</strong> på den i tre (ögonstyrning, muspekarstyrning).</p>
+        <legend data-icon="lock">Låst spelyta</legend>
+      <ul class="lock-steps" data-i18n="lock-hint">
+          <li><strong>Så låser du</strong> Klicka på Lås-knappen uppe till höger, eller vila pekaren på den i två sekunder. Då visas bara rutorna.</li>
+          <li><strong>Så låser du upp</strong> Håll inne knappen i två sekunder, eller vila pekaren på den i tre (ögonstyrning, muspekarstyrning).</li>
+        </ul>
         <!-- Avancerat: det som får synas på en låst spelyta (js/access.js: refreshAccess, css: body.locked.lock-…) -->
         <div class="lock-keep" id="lock-keep">
-          <label class="check"><input type="checkbox" id="lock-sound" /> <span>Visa ljudlistan när spelytan är låst<small>Ljud (på XY: Klang) går att byta, men inget annat.</small></span></label>
-          <label class="check"><input type="checkbox" id="lock-presets" /> <span>Visa Mina presets när spelytan är låst<small>Byt preset med ◀ ▶ – också om raden inte visas annars.</small></span></label>
+          <label class="check"><input type="checkbox" id="lock-sound" /> <span data-icon="list">Visa ljudlistan när spelytan är låst<small>Ljud (på XY: Klang) går att byta, men inget annat.</small></span></label>
+          <label class="check"><input type="checkbox" id="lock-presets" /> <span data-icon="mine">Visa Mina presets när spelytan är låst<small>Byt preset med ◀ ▶ – också om raden inte visas annars.</small></span></label>
         </div>
       </fieldset>
     </div>
@@ -1003,46 +1013,46 @@
     <p id="log" aria-live="off" data-kind="file-hint">Dra en ljudfil (wav/mp3) till en ruta på sidan Toner för att byta dess ljud.</p>
   </footer>
 
-  <script src="js/synth.js?v=218"></script>
-  <script src="js/fm-library.js?v=218"></script>
-  <script src="js/pm-library.js?v=218"></script>
-  <script src="js/wt-library.js?v=218"></script>
-  <script src="js/vwg-library.js?v=218"></script>
-  <script src="js/lib-levels.js?v=218"></script>
-  <script src="js/sound-library.js?v=218"></script>
-  <script src="js/layout.js?v=218"></script>
-  <script src="js/core.js?v=218"></script>
-  <script src="js/audio.js?v=218"></script>
-  <script src="js/drums.js?v=218"></script>
-  <script src="js/fx.js?v=218"></script>
-  <script src="js/pads.js?v=218"></script>
-  <script src="js/osc.js?v=218"></script>
-  <script src="js/arp.js?v=218"></script>
-  <script src="js/seq.js?v=218"></script>
-  <script src="js/xy.js?v=218"></script>
-  <script src="js/vibrato.js?v=218"></script>
-  <script src="js/position.js?v=218"></script>
-  <script src="js/notes.js?v=218"></script>
-  <script src="js/chords.js?v=218"></script>
-  <script src="js/sound.js?v=218"></script>
-  <script src="js/view.js?v=218"></script>
-  <script src="js/controls.js?v=218"></script>
-  <script src="js/access.js?v=218"></script>
-  <script src="js/settings.js?v=218"></script>
-  <script src="js/user-presets.js?v=218"></script>
-  <script src="js/wizard.js?v=218"></script>
-  <script src="js/quick.js?v=218"></script>
-  <script src="js/pwa.js?v=218"></script>
-  <script src="js/micrec.js?v=218"></script>
-  <script src="js/livein.js?v=218"></script>
-  <script src="js/fxpad.js?v=218"></script>
-  <script src="js/xyfx.js?v=218"></script>
-  <script src="js/xyrec.js?v=218"></script>
-  <script src="js/padrec.js?v=218"></script>
-  <script src="js/ball.js?v=218"></script>
-  <script src="js/gamepad.js?v=218"></script>
-  <script src="js/face.js?v=218"></script>
-  <script src="js/shortcuts.js?v=218"></script>
-  <script src="js/main.js?v=218"></script>
+  <script src="js/synth.js?v=222"></script>
+  <script src="js/fm-library.js?v=222"></script>
+  <script src="js/pm-library.js?v=222"></script>
+  <script src="js/wt-library.js?v=222"></script>
+  <script src="js/vwg-library.js?v=222"></script>
+  <script src="js/lib-levels.js?v=222"></script>
+  <script src="js/sound-library.js?v=222"></script>
+  <script src="js/layout.js?v=222"></script>
+  <script src="js/core.js?v=222"></script>
+  <script src="js/audio.js?v=222"></script>
+  <script src="js/drums.js?v=222"></script>
+  <script src="js/fx.js?v=222"></script>
+  <script src="js/pads.js?v=222"></script>
+  <script src="js/osc.js?v=222"></script>
+  <script src="js/arp.js?v=222"></script>
+  <script src="js/seq.js?v=222"></script>
+  <script src="js/xy.js?v=222"></script>
+  <script src="js/vibrato.js?v=222"></script>
+  <script src="js/position.js?v=222"></script>
+  <script src="js/notes.js?v=222"></script>
+  <script src="js/chords.js?v=222"></script>
+  <script src="js/sound.js?v=222"></script>
+  <script src="js/view.js?v=222"></script>
+  <script src="js/controls.js?v=222"></script>
+  <script src="js/access.js?v=222"></script>
+  <script src="js/settings.js?v=222"></script>
+  <script src="js/user-presets.js?v=222"></script>
+  <script src="js/wizard.js?v=222"></script>
+  <script src="js/quick.js?v=222"></script>
+  <script src="js/pwa.js?v=222"></script>
+  <script src="js/micrec.js?v=222"></script>
+  <script src="js/livein.js?v=222"></script>
+  <script src="js/fxpad.js?v=222"></script>
+  <script src="js/xyfx.js?v=222"></script>
+  <script src="js/xyrec.js?v=222"></script>
+  <script src="js/padrec.js?v=222"></script>
+  <script src="js/ball.js?v=222"></script>
+  <script src="js/gamepad.js?v=222"></script>
+  <script src="js/face.js?v=222"></script>
+  <script src="js/shortcuts.js?v=222"></script>
+  <script src="js/main.js?v=222"></script>
 </body>
 </html>

@@ -327,6 +327,17 @@ const EN = {
   'Tysta allt': 'Silence everything',
   'Kortkommandon': 'Shortcuts',
   'Styrning': 'Control',
+  'Funktioner (kortkommandon)': 'Functions (shortcuts)',
+  'För ögonstyrning och mus: pekaren sveper över rutorna. Här ställer du in hur den ska reagera, så att man kan titta runt utan att allt låter. Att trycka eller dra spelar alltid direkt.': 'For eye gaze and mouse: the pointer hovers over the pads. Set how it should react here, so you can look around without everything sounding. Pressing or dragging always plays straight away.',
+  'För dig som spelar med en eller två kontakter (switchar).': 'For playing with one or two switches.',
+  'Hur länge blicken eller pekaren ska vila på en ruta innan den spelar. Direkt = ingen väntan.': 'How long the gaze or pointer has to rest on a pad before it plays. Direct = no wait.',
+  'Hur länge pekaren får glida utanför kanten utan att tonen släpps. Bra vid darriga rörelser.': 'How long the pointer may slide outside the edge without the note being released. Good for shaky movements.',
+  'Samma ruta kan inte spelas om förrän tiden gått – skyddar mot dubbelspel.': 'The same pad cannot play again until the time has passed – protects against double plays.',
+  'Hur länge varje ruta är markerad innan nästa.': 'How long each pad is highlighted before the next.',
+  'Slå på kameran och kalibrera': 'Turn on the camera and calibrate',
+  'Visa kameran och värdena när du spelar': 'Show the camera and the values while you play',
+  'Koppla rörelser till funktioner': 'Map movements to functions',
+  'Hur appen ser ut: storlek, pekare, kontrast och rörelse.': 'How the app looks: size, pointer, contrast and motion.',
   'Gul markering': 'Yellow marker',
   'Alltid kvar': 'Always visible',
   'Döljs efter 5 s': 'Hidden after 5 s',
@@ -1105,7 +1116,7 @@ const EN_HTML = {
   'face-hint': 'Control the app with your face through the camera: turn, nod and tilt your head, blink, open your mouth, the width of your mouth corners, smile and stick out your tongue. You choose which movement controls what. The picture is processed on the device only and is never stored. The camera is only on while you have turned it on yourself.',
   'face-tips': '<strong>Threshold</strong> is how far the movement has to go (0–100 %) to count. <strong>Hold</strong> is how long it has to be held before anything happens – set a few hundred ms on blinking, so an ordinary blink does not count. Sliders (volume, vibrato, tempo …) follow the movement between <strong>From</strong> and <strong>To</strong>. If a direction goes the wrong way: pick the other direction on the row. Calibrate first, with a relaxed face and your mouth closed.',
   'gamepad-hint': 'Connect a joystick or game controller (USB or Bluetooth) and press a button. Two ways to use it:',
-  'gamepad-ways': '<li><strong>Fixed buttons:</strong> every button or stick direction can be learned for a function (above), for a pad (Keys for the pads) or as Switch 1 and 2 (Control → Switch). Keys work the same way.</li><li><strong>Step and confirm:</strong> buttons that are not learned move a marker – the stick or d-pad – between the pads and the buttons on the play page, and <strong>A</strong> (or B, X, Y) confirms: plays the pad or presses the button. <strong>B</strong> closes an open box. With scanning on (Control → Switch) the stick steps instead and the buttons select.</li>',
+  'gamepad-ways': '<li><strong>Fixed buttons</strong> Every button or stick direction can be learned for a function (see Keyboard), for a pad (Keys for the pads) or as Switch 1 and 2 (Control → Switch). Keys work the same way.</li><li><strong>Step and confirm</strong> Buttons that are not learned move a marker – the stick or d-pad – between the pads and the buttons on the play page, and <strong>A</strong> (or B, X, Y) confirms: plays the pad or presses the button. <strong>B</strong> closes an open box. With scanning on (Control → Switch) the stick steps instead and the buttons select.</li>',
   'pos-hint': `Move the pointer over the pad while it is sounding.
     <strong>Grid and Honeycomb:</strong> from the bottom edge upwards.
     <strong>Circle, Ring and Arc:</strong> from the inner edge (towards the middle) outwards.
@@ -1117,8 +1128,8 @@ const EN_HTML = {
     MIDI sends the same: CC74 (filter), CC11 (volume), CC1 (vibrato), CC2 and CC71 (the engine’s own) or pitch bend.`,
   'xy-fx-hint': 'The same effects as the pads’ sound, but separate for the XY pad. The effects under <em>Sound</em> only apply to the pads.',
   'xy-hint': 'The right edge is C7. Moving up opens the filter. Sine, Triangle and Warm also get FM upwards (more overtones), and Sine vibrato too. Tone and effects can also be set on the XY page.',
-  'access-hint': 'Choose a profile and fine-tune below. Everything is saved in <em>My presets</em>.',
-  'lock-hint': '<strong>🔒 Lock</strong> at the top right shows only the pads – click it, or rest the pointer on it for two seconds. Unlock by <strong>holding</strong> the button for two seconds, or <strong>resting the pointer</strong> on it for three (eye gaze, head or mouse pointer control).',
+  'access-hint': 'Start here: pick a ready-made profile that suits how you play. Then fine-tune under Gaze &amp; mouse, Switch and Display. Everything is included in <em>My presets</em>.',
+  'lock-hint': '<li><strong>How to lock</strong> Click the Lock button at the top right, or rest the pointer on it for two seconds. Then only the pads are shown.</li><li><strong>How to unlock</strong> Hold the button for two seconds, or rest the pointer on it for three (eye gaze, head or mouse pointer control).</li>',
   'switch-learn-msg': 'Press <strong>Learn</strong> and then the switch or key to use.',
   'key-learn-msg': 'Pads 1–10 are played with <kbd>1</kbd>–<kbd>9</kbd> and <kbd>0</kbd>. Press a pad here (<strong>Learn</strong>) and then the switch or key that should play it instead.',
   'keys': `<li><kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> play pads 1–10 directly – on the Chords page chord pads 1–10 (pads 11 and 12 get their own keys under Keys for the pads). Several can be held at once, so several switches (through a switch interface that sends numbers) can each play a chord. Hold for a long note.</li>

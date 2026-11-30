@@ -90,10 +90,10 @@ function showSettingsPanel(panel) {
   localStorage.setItem('hoverPadsSettingsTab', panel);
 }
 
-// Styrning: en undermeny (Blick & mus, Kontakt, Tangentbord, Joystick, Ansikte) visar en sak i taget
-const CONTROL_SUBS = ['mouse', 'switch', 'keys', 'gamepad', 'face'];
+// Styrning: en undermeny (Snabbval, Blick & mus, Kontakt, Tangentbord, Joystick, Ansikte) visar en sak i taget
+const CONTROL_SUBS = ['quick', 'mouse', 'switch', 'keys', 'gamepad', 'face'];
 function showControlSub(sub) {
-  if (!CONTROL_SUBS.includes(sub)) sub = 'mouse';
+  if (!CONTROL_SUBS.includes(sub)) sub = 'quick';
   document.querySelectorAll('#control-nav button').forEach((b) => {
     b.classList.toggle('on', b.dataset.sub === sub);
     b.setAttribute('aria-selected', b.dataset.sub === sub);
@@ -103,7 +103,7 @@ function showControlSub(sub) {
 }
 function setupControlNav() {
   document.querySelectorAll('#control-nav button').forEach((b) => b.addEventListener('click', () => showControlSub(b.dataset.sub)));
-  showControlSub(localStorage.getItem('hoverPadsControlSub') || 'mouse');
+  showControlSub(localStorage.getItem('hoverPadsControlSub') || 'quick');
 }
 
 // ---------- Formation (layout.js räknar ut positionerna) ----------

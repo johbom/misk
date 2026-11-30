@@ -339,7 +339,7 @@ async function faceStart() {
     face.on = true;
     document.body.classList.add('face-on');
     $('face-toggle').setAttribute('aria-pressed', 'true');
-    $('face-toggle').textContent = t('Stäng av kameran');
+    $('face-toggle').querySelector('span').textContent = t('Stäng av kameran');
     $('face-calibrate').disabled = false;
     $('face-view').hidden = false;
     faceApplyView();
@@ -363,7 +363,7 @@ function faceStop() {
   const v = $('face-video');
   if (v) v.srcObject = null;
   const tg = $('face-toggle');
-  if (tg) { tg.setAttribute('aria-pressed', 'false'); tg.textContent = t('Slå på kameran'); }
+  if (tg) { tg.setAttribute('aria-pressed', 'false'); tg.querySelector('span').textContent = t('Slå på kameran'); }
   if ($('face-calibrate')) $('face-calibrate').disabled = true;
   if ($('face-view')) $('face-view').hidden = true;
   faceApplyView();
