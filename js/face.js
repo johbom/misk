@@ -327,6 +327,7 @@ async function faceStart() {
     $('face-toggle').textContent = t('Stäng av kameran');
     $('face-calibrate').disabled = false;
     $('face-view').hidden = false;
+    faceApplyView();
     faceStatus('Kameran är på. Titta rakt fram och tryck på Kalibrera.');
     log(t('Ansiktsstyrning på.'));
   } catch (err) {
@@ -350,6 +351,7 @@ function faceStop() {
   if (tg) { tg.setAttribute('aria-pressed', 'false'); tg.textContent = t('Slå på kameran'); }
   if ($('face-calibrate')) $('face-calibrate').disabled = true;
   if ($('face-view')) $('face-view').hidden = true;
+  faceApplyView();
   faceStatus('Kameran är av.');
 }
 
@@ -361,6 +363,24 @@ async function faceCalibrate() {
   $('face-calibrate').disabled = false;
   faceStatus('Kalibrerad. Rörelserna räknas nu från det här läget.');
   log(t('Ansiktsstyrning kalibrerad.'));
+}
+
+// ---------- Kameran som bakgrund eller infälld bild på spelsidan ----------
+// En andra videoruta visar samma ström (spegelvänd). Bakgrund: bakom rutorna, som täcker hela sidan.
+// Infälld bild: liten bild i hörnet. Båda släpper igenom pekaren, så att spelandet aldrig störs.
+function faceApplyView() {
+  const v = $('face-bg');
+  if (!v) return;
+  const mode = ui.faceShow.value;
+  const pct = Number(ui.faceOpacity.value) || 40;
+  $('face-opacity-value').textContent = `${pct} %`;
+  document.documentElement.style.setProperty('--face-opacity', pct / 100);
+  const show = face.on && mode !== 'off';
+  if (show && v.srcObject !== face.fc.stream) { v.srcObject = face.fc.stream; v.play().catch(() => {}); }
+  if (!show) v.srcObject = null;
+  v.hidden = !show;
+  document.body.classList.toggle('face-bg', show && mode === 'bg');
+  document.body.classList.toggle('face-pip', show && mode === 'pip');
 }
 
 // ---------- Gränssnittet ----------
@@ -476,6 +496,9 @@ function setupFace() {
   }
   $('face-toggle').addEventListener('click', () => (face.on ? faceStop() : faceStart()));
   $('face-calibrate').addEventListener('click', faceCalibrate);
+  ui.faceShow.addEventListener('change', faceApplyView);
+  ui.faceOpacity.addEventListener('input', faceApplyView);
+  faceApplyView();
   $('face-add').addEventListener('click', () => {
     const all = faceRows();
     all.push({ ...FACE_DEFAULT_ROW });

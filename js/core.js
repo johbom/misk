@@ -83,6 +83,8 @@ const ui = {
   seqHold: $('seq-hold'),
   shortcutKeys: $('shortcut-keys'),
   faceMap: $('face-map'),
+  faceShow: $('face-show'),
+  faceOpacity: $('face-opacity'),
   seqAdvance: $('seq-advance'),
   xySound: $('xy-sound'),
   xyQuantize: $('xy-quantize'),
