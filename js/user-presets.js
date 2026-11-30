@@ -80,6 +80,12 @@ function applySnapshot(data) {
   applyGap();
   applyFormationOpts();
   refreshAccess();
+  syncSeqBpm(ui.arpBpm); // tempot delas med sequencern (reglaget och texten där)
+  ui.lineInLevel.dispatchEvent(new Event('input')); // Line-in: texten (och nivån om det spelar)
+  $('pos-hint').hidden = !posOn(); // Läge på rutan: hjälptexten och motorns val
+  syncPosOptions();
+  syncXyQuant(); // XY: knappen Skala
+  renderShortcuts(); // Kortkommandon: listan och Återställ-knappen
   buildNotePads();
   buildChordPads();
   ui.xyReverb.dispatchEvent(new Event('input')); // XY:s reverb: ljud och värdetext
