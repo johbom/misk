@@ -24,8 +24,16 @@ function migrateSpace(s) {
   if (!('ringSpace' in s) && 'ringGap' in s) ui.ringSpace.value = Math.min(75, Math.round(Number(s.ringGap) / 1.2));
 }
 
+// Sparade inställningar som gått sönder (ogiltig JSON, fel form) ska aldrig hindra appen från att starta
+function savedSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem('hoverPads') || '{}');
+    return s && typeof s === 'object' && !Array.isArray(s) ? s : {};
+  } catch { return {}; }
+}
+
 function loadSettings() {
-  const s = JSON.parse(localStorage.getItem('hoverPads') || '{}');
+  const s = savedSettings();
   for (const k of SAVED) {
     if (!(k in s)) continue;
     if (ui[k].type === 'checkbox') ui[k].checked = s[k];

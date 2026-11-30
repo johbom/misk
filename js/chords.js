@@ -25,7 +25,7 @@ function normalizeChord(c, i) {
 
 // Sparade listor kan vara kortare (förr fanns bara 8 eller 10 ackord): resten fylls med standardackorden
 function isChordList(list) {
-  return Array.isArray(list) && list.length >= 1 && list.length <= MAX_CHORDS;
+  return Array.isArray(list) && list.length >= 1 && list.length <= MAX_CHORDS && list.every((c) => c && typeof c === 'object');
 }
 function fillChords(list) {
   return [...list, ...DEFAULT_CHORDS.slice(list.length)].map(normalizeChord);
