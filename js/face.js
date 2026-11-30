@@ -117,7 +117,20 @@ const FACE_REPEAT = 200;
 const faceClamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 // Är det läge att styra spelet just nu? (som gamepad.js)
-const faceCanAct = () => !learning && isPlayTab() && $('start-overlay').classList.contains('hidden') && !document.querySelector('dialog[open]');
+const faceBase = () => !learning && $('start-overlay').classList.contains('hidden') && !document.querySelector('dialog[open]');
+const faceCanAct = () => faceBase() && isPlayTab();
+// Provspela: inne i Inställningar går det att spela och styra ljudet (rutor, rutval, ljud, reglage), så att man hör vad
+// kopplingarna gör medan man ställer in dem. Rutorna är då de på den sida man senast spelade på (Toner eller Ackord).
+const faceCanPlay = () => faceBase() && (isPlayTab() || document.body.dataset.tab === 'settings');
+function facePlayPage() {
+  const tab = document.body.dataset.tab;
+  if (tab === 'notes' || tab === 'chords') return tab;
+  try {
+    const last = localStorage.getItem('hoverPadsPadsTab') || localStorage.getItem('hoverPadsPlayTab');
+    return last === 'chords' ? 'chords' : 'notes';
+  } catch { return 'notes'; }
+}
+const facePads = () => (isPlayTab() ? visiblePads() : facePlayPage() === 'chords' ? chordPads : notePads);
 
 // Styrkan 0…1 som raden ser (på/av-jämförelsen och mätaren)
 function faceMag(row, p) {
@@ -135,10 +148,11 @@ function faceKey(type, n) {
 
 function faceDown(row, st) {
   const tg = faceTarget(row.tgt);
-  if (!tg || !faceCanAct()) return;
   const [kind, arg] = row.tgt.split(':');
+  const sound = kind === 'pad' || (kind === 'sc' && !/^tab/.test(arg)); // (det som låter går att prova i Inställningar)
+  if (!tg || !(sound ? faceCanPlay() : faceCanAct())) return;
   if (kind === 'pad') {
-    const pad = visiblePads()[Number(arg) - 1];
+    const pad = facePads()[Number(arg) - 1];
     if (!pad) return;
     st.pad = pad;
     if (scanning()) return;
@@ -220,7 +234,7 @@ function faceSetPos(frac) {
 
 // Ruta väljs av rörelsens läge: fördelat över N rutor (0 = alla som visas). Spelar bara när grinden är på.
 function faceZone(row, p, st) {
-  const pads = visiblePads();
+  const pads = facePads();
   const n = Math.min(pads.length, Number(row.n) > 0 ? Number(row.n) : pads.length);
   const v = p.values[row.src];
   let t = FACE_SRC[row.src].bi ? (v + 1) / 2 : v;
@@ -236,7 +250,7 @@ function faceZone(row, p, st) {
     st.gate = st.gate ? g > th * 0.7 : g > th;
     gateOn = st.gate;
   }
-  const want = gateOn && faceCanAct() && n > 0 ? idx : null;
+  const want = gateOn && faceCanPlay() && n > 0 ? idx : null;
   st.zone = idx;
   st.f = (idx + 0.5) / Math.max(1, n);
   st.txt = `${idx + 1}/${n}${pads[idx] ? ` · ${pads[idx].label()}` : ''}`;
@@ -472,6 +486,7 @@ function faceRowHtml(row) {
     : `
       <label class="face-f"><span>${t('Tröskel (%)')}</span><input type="number" data-k="on" min="10" max="90" step="5" value="${row.on}"></label>
       <label class="face-f"><span>${t('Håll (ms)')}</span><input type="number" data-k="hold" min="0" max="3000" step="50" value="${row.hold}"></label>`}
+    <output class="face-val" aria-live="off"></output>
     ${tg?.pos && !posOn() ? `<p class="face-warn">${t('Välj först en parameter under Inställningar → Läge på rutan, annars händer inget.')}</p>` : ''}
     <div class="face-meter" aria-hidden="true"><i></i>${cont ? '' : `<b style="left:${row.on}%"></b>`}</div>
     <button type="button" class="face-del" aria-label="${t('Ta bort kopplingen')}">✕</button>
@@ -508,6 +523,17 @@ function faceRender() {
   });
   $('face-clear').disabled = !rows.length;
   faceHudBuild();
+  faceTryHint();
+}
+
+// Provspela: säger vilken sida rutorna spelar på när man är inne i Inställningar
+function faceTryHint() {
+  const el = $('face-try');
+  if (!el) return;
+  const msg = facePlayPage() === 'chords'
+    ? 'Prova direkt här: rutorna spelar på Ackord, den sida du senast spelade på.'
+    : 'Prova direkt här: rutorna spelar på Toner, den sida du senast spelade på.';
+  if (el.dataset.msg !== msg) { el.dataset.msg = msg; el.textContent = t(msg); }
 }
 
 // Live: värdet per källa (så man ser vad som rör sig) och mätaren på varje rad
@@ -529,6 +555,7 @@ function faceRenderLive() {
     el.querySelector('output').textContent = v.toFixed(2);
   });
   const rows = faceRows();
+  faceTryHint();
   faceHudUpdate(rows, p);
   document.querySelectorAll('#face-rows .face-row').forEach((el, i) => {
     const row = rows[i];
@@ -536,6 +563,11 @@ function faceRenderLive() {
     const tg = faceTarget(row.tgt);
     const m = tracking ? (tg?.cont ? (FACE_SRC[row.src].bi ? (p.values[row.src] + 1) / 2 : p.values[row.src]) : faceMag(row, p)) : 0;
     el.querySelector('.face-meter i').style.width = `${faceClamp(m, 0, 1) * 100}%`;
+    // Värdet i klartext på raden (t.ex. "7/12 · B4", "5.3 kHz", "på"), så att man ser vad kopplingen gör medan man provar
+    const stt = face.st[i];
+    const txt = !tracking || !stt ? '' : tg?.cont ? (stt.txt ?? '') : stt.active ? t('på') : '';
+    const vEl = el.querySelector('.face-val');
+    if (vEl && vEl.textContent !== txt) vEl.textContent = txt;
     el.classList.toggle('on', !!face.st[i]?.active);
   });
 }

@@ -327,6 +327,8 @@ const EN = {
   'Tysta allt': 'Silence everything',
   'Kortkommandon': 'Shortcuts',
   'Styrning': 'Control',
+  'Prova direkt här: rutorna spelar på Ackord, den sida du senast spelade på.': 'Try it right here: the pads play on Chords, the page you last played on.',
+  'Prova direkt här: rutorna spelar på Toner, den sida du senast spelade på.': 'Try it right here: the pads play on Notes, the page you last played on.',
   'Funktioner (kortkommandon)': 'Functions (shortcuts)',
   'För ögonstyrning och mus: pekaren sveper över rutorna. Här ställer du in hur den ska reagera, så att man kan titta runt utan att allt låter. Att trycka eller dra spelar alltid direkt.': 'For eye gaze and mouse: the pointer hovers over the pads. Set how it should react here, so you can look around without everything sounding. Pressing or dragging always plays straight away.',
   'För dig som spelar med en eller två kontakter (switchar).': 'For playing with one or two switches.',

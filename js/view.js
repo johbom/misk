@@ -28,10 +28,12 @@ function showTab(tab) {
   );
   localStorage.setItem('hoverPadsTab', tab);
   if (tab !== 'settings') localStorage.setItem('hoverPadsPlayTab', tab); // senaste spelsidan
+  if (tab === 'notes' || tab === 'chords') localStorage.setItem('hoverPadsPadsTab', tab); // senaste av Toner och Ackord (för att prova i Inställningar)
   layoutPads();
   xyShow(tab === 'xy');
   renderSeq(); // Toner och Ackord har var sitt mönster
   if (typeof gpSyncMark === 'function') gpSyncMark(); // joystickens markering
+  if (typeof faceTryHint === 'function') faceTryHint(); // Ansikte: vilken sida rutorna spelar på när man provar i Inställningar
 }
 
 // ---------- Om-rutan ----------

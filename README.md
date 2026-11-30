@@ -194,7 +194,7 @@ Allt sparas i webbläsaren.
 
 ## Tillgänglighet och ögonstyrning
 
-Under *Inställningar → Styrning* (hur man spelar) och *Inställningar → Visning* (hur appen ser ut). Styrning har en undermeny med symboler: **Snabbval** (färdiga profiler, första gången du öppnar fliken), **Blick & mus**, **Kontakt**, **Tangentbord** (rutornas tangenter först, sedan funktionerna), **Joystick** och **Ansikte** (i tre numrerade steg: kamera, visa på skärmen, kopplingar); den man senast använde minns appen. Varje inställning har en symbol framför namnet. Ögonstyrning styr muspekaren, så allt man tittar på "hovras". Inställningarna gör att man kan titta utan att allt låter, och använda hela appen utan att klicka.
+Under *Inställningar → Styrning* (hur man spelar) och *Inställningar → Visning* (hur appen ser ut). Styrning har en undermeny med symboler: **Snabbval** (färdiga profiler, första gången du öppnar fliken), **Blick & mus**, **Kontakt**, **Tangentbord** (rutornas tangenter först, sedan funktionerna), **Joystick** och **Ansikte** (i tre numrerade steg: kamera, visa på skärmen, kopplingar); den man senast använde minns appen. Varje inställning har en symbol framför namnet. **Provspela:** inne i Inställningar spelar ansiktskopplingarna (rutor, rutval, ljud och reglage) på den sida man senast spelade på, Toner eller Ackord, och varje rad visar sitt värde, så man hör och ser vad en koppling gör medan man ställer in den. Ögonstyrning styr muspekaren, så allt man tittar på "hovras". Inställningarna gör att man kan titta utan att allt låter, och använda hela appen utan att klicka.
 
 **Snabbval** – färdiga profiler att börja från:
 
