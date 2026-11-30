@@ -79,6 +79,7 @@ async function resetApp(all) {
 
 // ---------- Underflikar i Inställningar ----------
 function showSettingsPanel(panel) {
+  if (['access', 'keys'].includes(panel)) panel = 'control'; // gamla flikar (Tillgänglighet och Alt. styrning är nu Styrning och Visning)
   if (['notes', 'chords', 'surfaces'].includes(panel)) panel = 'play'; // gamla flikar (Spelytor ligger nu under Instrument)
   if (!document.querySelector(`#settings .panel[data-panel="${panel}"]`)) panel = 'play';
   if (panel === 'io' && simpleApp()) panel = 'play'; // Ut, MIDI & OSC finns inte i den enkla versionen
@@ -87,6 +88,22 @@ function showSettingsPanel(panel) {
   document.querySelectorAll('#settings .panel').forEach((p) =>
     p.classList.toggle('on', p.dataset.panel === panel));
   localStorage.setItem('hoverPadsSettingsTab', panel);
+}
+
+// Styrning: en undermeny (Blick & mus, Kontakt, Tangentbord, Joystick, Ansikte) visar en sak i taget
+const CONTROL_SUBS = ['mouse', 'switch', 'keys', 'gamepad', 'face'];
+function showControlSub(sub) {
+  if (!CONTROL_SUBS.includes(sub)) sub = 'mouse';
+  document.querySelectorAll('#control-nav button').forEach((b) => {
+    b.classList.toggle('on', b.dataset.sub === sub);
+    b.setAttribute('aria-selected', b.dataset.sub === sub);
+  });
+  document.querySelectorAll('#settings .control-sub').forEach((s) => { s.hidden = s.dataset.sub !== sub; });
+  try { localStorage.setItem('hoverPadsControlSub', sub); } catch { /* ingen lagring */ }
+}
+function setupControlNav() {
+  document.querySelectorAll('#control-nav button').forEach((b) => b.addEventListener('click', () => showControlSub(b.dataset.sub)));
+  showControlSub(localStorage.getItem('hoverPadsControlSub') || 'mouse');
 }
 
 // ---------- Formation (layout.js räknar ut positionerna) ----------

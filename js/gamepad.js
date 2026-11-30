@@ -2,7 +2,7 @@
 //
 // Varje knapp och varje riktning på spaken eller styrkorset blir en "tangent" med en egen kod
 // (Gamepad0 … Gamepad15, GamepadUp/Down/Left/Right). Det betyder att de går att lära in precis som
-// tangenter: som Kontakt 1 eller 2 (Tillgänglighet → Kontakt) och för enskilda rutor (→ Tangentbord).
+// tangenter: som Kontakt 1 eller 2 (Styrning → Kontakt) och för enskilda rutor (→ Tangentbord).
 // Inlärda knappar skickas vidare som tangenttryck, så allt som fungerar med tangentbordet fungerar.
 //
 // Knappar som inte är inlärda har ett förval:

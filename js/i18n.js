@@ -326,7 +326,13 @@ const EN = {
   'Volym ned': 'Volume down',
   'Tysta allt': 'Silence everything',
   'Kortkommandon': 'Shortcuts',
-  'Alt. styrning': 'Alt. control',
+  'Styrning': 'Control',
+  'Visning': 'Display',
+  'Blick & mus': 'Gaze & mouse',
+  'Ansikte': 'Face',
+  'Blick och svävande mus': 'Gaze and hover mouse',
+  'Utseende och reglage': 'Appearance and controls',
+  'Låst spelyta': 'Locked play surface',
   'Funktioner': 'Functions',
   'Tangent': 'Key',
   'Joystick': 'Joystick',
@@ -1094,7 +1100,7 @@ const EN_HTML = {
   'face-hint': 'Control the app with your face through the camera: turn, nod and tilt your head, blink, open your mouth, the width of your mouth corners, smile and stick out your tongue. You choose which movement controls what. The picture is processed on the device only and is never stored. The camera is only on while you have turned it on yourself.',
   'face-tips': '<strong>Threshold</strong> is how far the movement has to go (0–100 %) to count. <strong>Hold</strong> is how long it has to be held before anything happens – set a few hundred ms on blinking, so an ordinary blink does not count. Sliders (volume, vibrato, tempo …) follow the movement between <strong>From</strong> and <strong>To</strong>. If a direction goes the wrong way: pick the other direction on the row. Calibrate first, with a relaxed face and your mouth closed.',
   'gamepad-hint': 'Connect a joystick or game controller (USB or Bluetooth) and press a button. Two ways to use it:',
-  'gamepad-ways': '<li><strong>Fixed buttons:</strong> every button or stick direction can be learned for a function (above), for a pad (Keys for the pads) or as Switch 1 and 2 (Accessibility → Switch). Keys work the same way.</li><li><strong>Step and confirm:</strong> buttons that are not learned move a marker – the stick or d-pad – between the pads and the buttons on the play page, and <strong>A</strong> (or B, X, Y) confirms: plays the pad or presses the button. <strong>B</strong> closes an open box. With scanning on (Accessibility → Switch) the stick steps instead and the buttons select.</li>',
+  'gamepad-ways': '<li><strong>Fixed buttons:</strong> every button or stick direction can be learned for a function (above), for a pad (Keys for the pads) or as Switch 1 and 2 (Control → Switch). Keys work the same way.</li><li><strong>Step and confirm:</strong> buttons that are not learned move a marker – the stick or d-pad – between the pads and the buttons on the play page, and <strong>A</strong> (or B, X, Y) confirms: plays the pad or presses the button. <strong>B</strong> closes an open box. With scanning on (Control → Switch) the stick steps instead and the buttons select.</li>',
   'pos-hint': `Move the pointer over the pad while it is sounding.
     <strong>Grid and Honeycomb:</strong> from the bottom edge upwards.
     <strong>Circle, Ring and Arc:</strong> from the inner edge (towards the middle) outwards.
@@ -1154,7 +1160,7 @@ const EN_HTML = {
     microphone is on. The recording stays on the device: it is not uploaded or sent to TFH or anyone else, and it is not
     included in presets or exported preset files. It stays until you remove it (<em>✕ Delete</em> on Notes, a new recording,
     or <em>Erase stored data</em> below).</li>
-    <li><strong>The camera – only for face control, and only when you turn it on:</strong> under Settings → Alt. control → Face control you can control the app with your face. Only then does the browser ask for permission to use the camera. The picture is processed entirely on the device, by a model that comes with the app; it is not stored, not recorded and not sent to TFH or anyone else. The camera is closed when you turn the function off or when the app is hidden. Eye gaze is handled by the device's own eye-gaze system, like an ordinary mouse pointer – the app only sees where the pointer is and does not store it.</li>
+    <li><strong>The camera – only for face control, and only when you turn it on:</strong> under Settings → Control → Face you can control the app with your face. Only then does the browser ask for permission to use the camera. The picture is processed entirely on the device, by a model that comes with the app; it is not stored, not recorded and not sent to TFH or anyone else. The camera is closed when you turn the function off or when the app is hidden. Eye gaze is handled by the device's own eye-gaze system, like an ordinary mouse pointer – the app only sees where the pointer is and does not store it.</li>
     <li><strong>MIDI:</strong> if you connect a MIDI instrument, the browser asks for permission first. The notes only go to
     your own connected devices.</li>
     <li><strong>Links</strong> to specialneedstoys.com and other websites lead to pages with their own terms and their own statistics.</li>`,
