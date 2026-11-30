@@ -95,6 +95,7 @@ function gpPress(code) {
   }
   const el = gp.markEl && gpItems().includes(gp.markEl) ? gp.markEl : null;
   if (!el) { gpMark(gpItems()[0] || null); return; } // första trycket: markera
+  if (gp.hidden) { gpMark(el); return; } // ramen var dold: visa den först, spela inte
   const pad = allPads().find((p) => p.el === el);
   if (pad && padRecOn() && notePads.includes(pad)) { padRecPick(pad); return; } // inspelningsläget på Toner
   if (pad) { gp.held.set(code, pad); activate(pad); return; } // en ruta spelar så länge knappen hålls in
@@ -137,17 +138,24 @@ function gpLabel(el) {
   return (el.getAttribute('aria-label') || el.textContent || el.title || '').replace(/\s+/g, ' ').trim();
 }
 
+// Den gula ramen (Visning → Gul markering): alltid kvar, döljs efter 5 s utan tryck, eller visas inte alls.
+// Markeringen finns kvar även när ramen är dold: nästa tryck visar bara ramen igen, utan att flytta eller spela.
 function gpMark(el) {
   gp.markEl?.classList.remove('gp-mark');
+  clearTimeout(gp.hideT);
   gp.markEl = el;
+  gp.hidden = false;
   if (!el) return;
-  el.classList.add('gp-mark');
+  const mode = ui.markHide.value;
+  if (mode !== 'never') el.classList.add('gp-mark');
+  if (mode === '5') gp.hideT = setTimeout(() => { gp.markEl?.classList.remove('gp-mark'); gp.hidden = true; }, 5000);
   if (!el.classList.contains('pad')) el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   log(t(`Markerad: ${gpLabel(el)}`));
 }
 
 // Närmaste åt det håll man trycker (efter platsen på skärmen, så det fungerar i alla formationer)
 function gpMove(code) {
+  if (gp.hidden && gp.markEl && gpItems().includes(gp.markEl)) { gpMark(gp.markEl); return; } // ramen var dold: visa den
   const items = gpItems();
   if (!items.length) return;
   const cur = items.includes(gp.markEl) ? gp.markEl : null;
@@ -208,6 +216,7 @@ function gpStatus() {
 }
 
 function setupGamepad() {
+  ui.markHide.addEventListener('change', () => gpMark(gp.markEl && gp.markEl.isConnected ? gp.markEl : null));
   if (!navigator.getGamepads) { gpStatus(); return; }
   window.addEventListener('gamepadconnected', (e) => {
     gpStatus();

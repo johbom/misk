@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Hover Pads" />
   <meta name="theme-color" content="#12131a" />
   <title>Hover Pads – ljud &amp; MIDI</title>
-  <link rel="stylesheet" href="css/style.css?v=217" />
+  <link rel="stylesheet" href="css/style.css?v=218" />
   <script>
     // Visa fel direkt på skärmen (t.ex. på iPhone där konsolen inte syns)
     // Gick en av appens filer inte att hämta (nätet svek, eller uppdatering mitt i)? Då saknas delar av appen
@@ -50,7 +50,7 @@
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
   <!-- Språk: svenska eller engelska (översätter sidan när den körs) -->
-  <script src="js/i18n.js?v=217"></script>
+  <script src="js/i18n.js?v=218"></script>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -678,7 +678,16 @@
           </select>
           <small class="desc">En ring som följer pekaren och fylls under väntetiden.</small>
         </label>
-        <label class="check"><input type="checkbox" id="high-contrast" /> <span>Hög kontrast<small>Svart bakgrund, vita kanter, gul markering.</small></span></label>
+        <label class="slider">
+        <span class="lbl">Gul markering</span>
+        <select id="mark-hide">
+          <option value="keep">Alltid kvar</option>
+          <option value="5">Döljs efter 5 s</option>
+          <option value="never">Visa inte</option>
+        </select>
+        <small class="desc">Ramen som visar vald ruta när man stegar med joystick eller ansikte (Flytta markeringen). Kontaktstegningens ruta visas alltid.</small>
+      </label>
+      <label class="check"><input type="checkbox" id="high-contrast" /> <span>Hög kontrast<small>Svart bakgrund, vita kanter, gul markering.</small></span></label>
         <label class="check"><input type="checkbox" id="reduce-motion" /> <span>Minska rörelse<small>Inga zoom- och studseffekter.</small></span></label>
         <label class="check"><input type="checkbox" id="steppers" /> <span>Stora − och + knappar<small>Ändra alla värden utan att dra eller öppna listor.</small></span></label>
       </fieldset>
@@ -994,46 +1003,46 @@
     <p id="log" aria-live="off" data-kind="file-hint">Dra en ljudfil (wav/mp3) till en ruta på sidan Toner för att byta dess ljud.</p>
   </footer>
 
-  <script src="js/synth.js?v=217"></script>
-  <script src="js/fm-library.js?v=217"></script>
-  <script src="js/pm-library.js?v=217"></script>
-  <script src="js/wt-library.js?v=217"></script>
-  <script src="js/vwg-library.js?v=217"></script>
-  <script src="js/lib-levels.js?v=217"></script>
-  <script src="js/sound-library.js?v=217"></script>
-  <script src="js/layout.js?v=217"></script>
-  <script src="js/core.js?v=217"></script>
-  <script src="js/audio.js?v=217"></script>
-  <script src="js/drums.js?v=217"></script>
-  <script src="js/fx.js?v=217"></script>
-  <script src="js/pads.js?v=217"></script>
-  <script src="js/osc.js?v=217"></script>
-  <script src="js/arp.js?v=217"></script>
-  <script src="js/seq.js?v=217"></script>
-  <script src="js/xy.js?v=217"></script>
-  <script src="js/vibrato.js?v=217"></script>
-  <script src="js/position.js?v=217"></script>
-  <script src="js/notes.js?v=217"></script>
-  <script src="js/chords.js?v=217"></script>
-  <script src="js/sound.js?v=217"></script>
-  <script src="js/view.js?v=217"></script>
-  <script src="js/controls.js?v=217"></script>
-  <script src="js/access.js?v=217"></script>
-  <script src="js/settings.js?v=217"></script>
-  <script src="js/user-presets.js?v=217"></script>
-  <script src="js/wizard.js?v=217"></script>
-  <script src="js/quick.js?v=217"></script>
-  <script src="js/pwa.js?v=217"></script>
-  <script src="js/micrec.js?v=217"></script>
-  <script src="js/livein.js?v=217"></script>
-  <script src="js/fxpad.js?v=217"></script>
-  <script src="js/xyfx.js?v=217"></script>
-  <script src="js/xyrec.js?v=217"></script>
-  <script src="js/padrec.js?v=217"></script>
-  <script src="js/ball.js?v=217"></script>
-  <script src="js/gamepad.js?v=217"></script>
-  <script src="js/face.js?v=217"></script>
-  <script src="js/shortcuts.js?v=217"></script>
-  <script src="js/main.js?v=217"></script>
+  <script src="js/synth.js?v=218"></script>
+  <script src="js/fm-library.js?v=218"></script>
+  <script src="js/pm-library.js?v=218"></script>
+  <script src="js/wt-library.js?v=218"></script>
+  <script src="js/vwg-library.js?v=218"></script>
+  <script src="js/lib-levels.js?v=218"></script>
+  <script src="js/sound-library.js?v=218"></script>
+  <script src="js/layout.js?v=218"></script>
+  <script src="js/core.js?v=218"></script>
+  <script src="js/audio.js?v=218"></script>
+  <script src="js/drums.js?v=218"></script>
+  <script src="js/fx.js?v=218"></script>
+  <script src="js/pads.js?v=218"></script>
+  <script src="js/osc.js?v=218"></script>
+  <script src="js/arp.js?v=218"></script>
+  <script src="js/seq.js?v=218"></script>
+  <script src="js/xy.js?v=218"></script>
+  <script src="js/vibrato.js?v=218"></script>
+  <script src="js/position.js?v=218"></script>
+  <script src="js/notes.js?v=218"></script>
+  <script src="js/chords.js?v=218"></script>
+  <script src="js/sound.js?v=218"></script>
+  <script src="js/view.js?v=218"></script>
+  <script src="js/controls.js?v=218"></script>
+  <script src="js/access.js?v=218"></script>
+  <script src="js/settings.js?v=218"></script>
+  <script src="js/user-presets.js?v=218"></script>
+  <script src="js/wizard.js?v=218"></script>
+  <script src="js/quick.js?v=218"></script>
+  <script src="js/pwa.js?v=218"></script>
+  <script src="js/micrec.js?v=218"></script>
+  <script src="js/livein.js?v=218"></script>
+  <script src="js/fxpad.js?v=218"></script>
+  <script src="js/xyfx.js?v=218"></script>
+  <script src="js/xyrec.js?v=218"></script>
+  <script src="js/padrec.js?v=218"></script>
+  <script src="js/ball.js?v=218"></script>
+  <script src="js/gamepad.js?v=218"></script>
+  <script src="js/face.js?v=218"></script>
+  <script src="js/shortcuts.js?v=218"></script>
+  <script src="js/main.js?v=218"></script>
 </body>
 </html>
