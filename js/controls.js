@@ -62,6 +62,27 @@ const SETTINGS_ICONS = {
   switch: ICON_SWITCH,
   gamepad: '<path d="M7 9h4M9 7v4"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none"/><circle cx="17.5" cy="11" r="1" fill="currentColor" stroke="none"/><path d="M6.5 4.5h11a4 4 0 0 1 4 4.2l-.6 7.3a2.6 2.6 0 0 1-4.6 1.4L14 15h-4l-2.3 2.4a2.6 2.6 0 0 1-4.6-1.4l-.6-7.3a4 4 0 0 1 4-4.2z"/>',
   face: '<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.1" fill="currentColor" stroke="none"/><path d="M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/>',
+  panic: '<rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/>',
+  timer: '<circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V9.5M9.5 3.5h5M18.5 6.5l1.3-1.3"/>',
+  wobble: '<path d="M2.5 12h3l2.2-6 3.3 12 3.3-12 2.2 6h5"/>',
+  hourglass: '<path d="M6.5 3.5h11M6.5 20.5h11M7.5 3.5c0 5 4.5 5.5 4.5 8.5s-4.5 3.5-4.5 8.5M16.5 3.5c0 5-4.5 5.5-4.5 8.5s4.5 3.5 4.5 8.5"/>',
+  click: '<path d="M8.5 7.5 19 13l-4.4 1.3-2 4.2z"/><path d="M5.5 5 4 3.5M4.5 10H2.5M10 4.5v-2"/>',
+  scan: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  speed: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>',
+  textsize: '<path d="M2.5 19 7 6.5l4.5 12.5M4.2 14.5h5.6"/><path d="M13.5 19l3.5-9 3.5 9M14.9 16.2h4.2"/>',
+  ring: '<circle cx="12" cy="12" r="9" stroke-dasharray="2.6 3"/><path d="M10 9l5.5 3.8-2.4.6-1.3 2.5z" fill="currentColor"/>',
+  marker: '<rect x="3.5" y="5" width="17" height="14" rx="3" stroke-width="3"/>',
+  contrast: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>',
+  motion: '<path d="M3 9c2-3 4-3 6 0s4 3 6 0 3-2 6-1M3 15c2-3 4-3 6 0s4 3 6 0 3-2 6-1"/>',
+  plusminus: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/>',
+  camera: '<path d="M3.5 8a2 2 0 0 1 2-2h2L9 4h6l1.5 2h2a2 2 0 0 1 2 2v9.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/>',
+  video: '<rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>',
+  opacity: '<path d="M12 3.5s6 6 6 10.5a6 6 0 0 1-12 0C6 9.5 12 3.5 12 3.5z"/>',
+  target: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  chart: '<path d="M5 20v-8M12 20V5M19 20v-5"/>',
+  link: '<path d="M9.5 14.5l5-5"/><path d="M11 6.5l1.2-1.2a3.5 3.5 0 0 1 5 5L16 11.5M13 17.5l-1.2 1.2a3.5 3.5 0 0 1-5-5L8 12.5"/>',
   keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h0M10 10h0M14 10h0M17.5 10h0M7.5 14h9"/>',
   library: '<rect x="3.5" y="4" width="4.5" height="16" rx="1"/><rect x="9.5" y="4" width="4.5" height="16" rx="1"/><path d="m15.6 5.6 3.6-1 3.3 14.4-3.6 1z"/>',
   tweak: '<circle cx="12" cy="13.5" r="7"/><path d="M12 13.5l3.6-3.6M3.6 6l1.6 1.6M20.4 6l-1.6 1.6M12 2.5v2.2"/>',
@@ -201,6 +222,8 @@ function setupSegments() {
   segmentSelect(ui.showPointer);
   segmentSelect(ui.uiSize);
   segmentSelect(ui.scanMode);
+  segmentSelect(ui.markHide);
+  segmentSelect(ui.faceShow);
   // Hjälpmedel → Tangentbord: Toner / Ackord, med menyns symboler
   const tabIcon = (tab) => document.querySelector(`#tabs [data-tab="${tab}"] svg`)?.innerHTML || '';
   segmentSelect(ui.keyPage, 'seg-pages', { notes: tabIcon('notes'), chords: tabIcon('chords') });

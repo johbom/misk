@@ -23,6 +23,12 @@ const SHORTCUTS = [
   { id: 'volDown', name: 'Volym ned', key: 'NumpadSubtract', pad: '', rep: true },
   { id: 'panic', name: 'Tysta allt', key: 'Backspace', pad: '' },
 ];
+// Symbol framför varje funktion i listan (Styrning → Tangentbord)
+const SHORTCUT_ICONS = {
+  soundPrev: 'sound', soundNext: 'sound', presetPrev: 'mine', presetNext: 'mine',
+  tabNotes: 'notes', tabChords: 'chords', tabXY: 'xy', arp: 'arp',
+  seqPlay: 'seq', seqRec: 'seq', seqRest: 'seq', volUp: 'sound', volDown: 'sound', panic: 'panic',
+};
 const SHORTCUT_BY_ID = Object.fromEntries(SHORTCUTS.map((s) => [s.id, s]));
 const isPadCode = (code) => /^Gamepad/.test(code || '');
 
@@ -131,7 +137,10 @@ function renderShortcuts() {
         <button type="button" class="key-cell sc-cell" data-col="key"><kbd></kbd><span class="kc-learn"></span></button>
         <button type="button" class="key-cell sc-cell" data-col="pad"><kbd></kbd><span class="kc-learn"></span></button>
         <button type="button" class="sc-clear" aria-label="">✕</button>`;
-      row.querySelector('.sc-name').textContent = t(s.name);
+      const nameEl = row.querySelector('.sc-name');
+      nameEl.textContent = t(s.name);
+      const ic = SHORTCUT_ICONS[s.id];
+      if (ic && typeof settingsIcon === 'function') nameEl.insertAdjacentHTML('afterbegin', settingsIcon(ic));
       row.querySelectorAll('.sc-cell').forEach((b) => b.addEventListener('click', () => {
         const col = b.dataset.col;
         startLearning('shortcut', s.id, b, 'shortcut-msg',

@@ -28,10 +28,12 @@ function showTab(tab) {
   );
   localStorage.setItem('hoverPadsTab', tab);
   if (tab !== 'settings') localStorage.setItem('hoverPadsPlayTab', tab); // senaste spelsidan
+  if (tab === 'notes' || tab === 'chords') localStorage.setItem('hoverPadsPadsTab', tab); // senaste av Toner och Ackord (för att prova i Inställningar)
   layoutPads();
   xyShow(tab === 'xy');
   renderSeq(); // Toner och Ackord har var sitt mönster
   if (typeof gpSyncMark === 'function') gpSyncMark(); // joystickens markering
+  if (typeof faceTryHint === 'function') faceTryHint(); // Ansikte: vilken sida rutorna spelar på när man provar i Inställningar
 }
 
 // ---------- Om-rutan ----------
@@ -90,10 +92,10 @@ function showSettingsPanel(panel) {
   localStorage.setItem('hoverPadsSettingsTab', panel);
 }
 
-// Styrning: en undermeny (Blick & mus, Kontakt, Tangentbord, Joystick, Ansikte) visar en sak i taget
-const CONTROL_SUBS = ['mouse', 'switch', 'keys', 'gamepad', 'face'];
+// Styrning: en undermeny (Snabbval, Blick & mus, Kontakt, Tangentbord, Joystick, Ansikte) visar en sak i taget
+const CONTROL_SUBS = ['quick', 'mouse', 'switch', 'keys', 'gamepad', 'face'];
 function showControlSub(sub) {
-  if (!CONTROL_SUBS.includes(sub)) sub = 'mouse';
+  if (!CONTROL_SUBS.includes(sub)) sub = 'quick';
   document.querySelectorAll('#control-nav button').forEach((b) => {
     b.classList.toggle('on', b.dataset.sub === sub);
     b.setAttribute('aria-selected', b.dataset.sub === sub);
@@ -103,7 +105,7 @@ function showControlSub(sub) {
 }
 function setupControlNav() {
   document.querySelectorAll('#control-nav button').forEach((b) => b.addEventListener('click', () => showControlSub(b.dataset.sub)));
-  showControlSub(localStorage.getItem('hoverPadsControlSub') || 'mouse');
+  showControlSub(localStorage.getItem('hoverPadsControlSub') || 'quick');
 }
 
 // ---------- Formation (layout.js räknar ut positionerna) ----------
