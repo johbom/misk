@@ -921,6 +921,7 @@ const EN = {
   'Spela ruta 9': 'Play pad 9',
   'Spela ruta 10': 'Play pad 10',
   'Spela ruta 11': 'Play pad 11',
+  'Vanligast för den här rörelsen': 'Most common for this movement',
   'Spela ruta 12': 'Play pad 12',
   'Tonhöjd / ackord': 'Pitch / chord',
   'Välj ruta – fördelat över flera rutor (tonhöjd på Toner, ackord på Ackord)': 'Choose pad – spread over several pads (pitch on Notes, chord on Chords)',

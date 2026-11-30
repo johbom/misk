@@ -42,6 +42,9 @@ const FACE_SYNTH = [
   ['cutoff', 'Filter (Hz) – nya toner'], ['q', 'Filter: resonans – nya toner'], ['reverbMix', 'Reverb'], ['delayMix', 'Delay'],
   ['drive', 'Drive'], ['chorus', 'Chorus'], ['lfoDepth', 'LFO: djup'], ['lfoRate', 'LFO: hastighet'],
 ];
+// Vilka mål som står först i listan för en källa (förstaval, andraval). Nickning: spela igenom tonerna/ackorden
+// utspridda över hela omfånget, sedan Läge på rutan.
+const FACE_PREFER = { pitch: ['zone', 'pos'] };
 const FACE_MOVES = { Left: 'vänster', Right: 'höger', Up: 'upp', Down: 'ned' };
 const FACE_PADS = 12;
 
@@ -75,10 +78,11 @@ const FACE_SUGGEST = [
   { src: 'mouthOpen', side: '+', tgt: 'confirm', on: 50, hold: 0 },
   { src: 'blinkR', side: '+', tgt: 'back', on: 60, hold: 500 },
 ];
-// Förslag för spelsätt med kontinuerlig tonhöjd: vrid huvudet för att välja ruta, öppna munnen för att spela
+// Förslag för spelsätt med kontinuerlig tonhöjd: nicka för att välja ruta, öppna munnen för att spela
+// (nicka = välj ruta över hela omfånget, vrida = filter, luta = volym)
 const FACE_SUGGEST_ZONE = [
-  { src: 'yaw', tgt: 'zone', n: 0, gate: 'mouthOpen', gon: 40 },
-  { src: 'pitch', tgt: 'sy:cutoff', from: 10, to: 100 },
+  { src: 'pitch', tgt: 'zone', n: 0, gate: 'mouthOpen', gon: 40 },
+  { src: 'yaw', tgt: 'sy:cutoff', from: 10, to: 100 },
   { src: 'roll', tgt: 'sl:volume', from: 20, to: 100 },
 ];
 
@@ -362,11 +366,14 @@ async function faceCalibrate() {
 // ---------- Gränssnittet ----------
 const faceOpt = (v, label, sel) => `<option value="${v}"${sel ? ' selected' : ''}>${label}</option>`;
 
-function faceTargetOptions(cur) {
+function faceTargetOptions(cur, src) {
+  const all = faceTargetList || (faceTargetList = faceTargets());
+  const first = (FACE_PREFER[src] || []).map((id) => all.find((x) => x.id === id)).filter(Boolean);
   const groups = {};
-  (faceTargetList || (faceTargetList = faceTargets())).forEach((x) => { (groups[x.group] ||= []).push(x); });
-  return Object.entries(groups).map(([g, list]) =>
-    `<optgroup label="${t(g)}">${list.map((x) => faceOpt(x.id, t(x.name), x.id === cur)).join('')}</optgroup>`).join('');
+  all.filter((x) => !first.includes(x)).forEach((x) => { (groups[x.group] ||= []).push(x); });
+  const opt = (x) => faceOpt(x.id, t(x.name), x.id === cur);
+  return (first.length ? `<optgroup label="${t('Vanligast för den här rörelsen')}">${first.map(opt).join('')}</optgroup>` : '')
+    + Object.entries(groups).map(([g, list]) => `<optgroup label="${t(g)}">${list.map(opt).join('')}</optgroup>`).join('');
 }
 
 function faceRowHtml(row) {
@@ -382,7 +389,7 @@ function faceRowHtml(row) {
       <select data-k="src">${FACE_SOURCES.map((x) => faceOpt(x.id, t(x.name), x.id === row.src)).join('')}</select></label>
     ${s.bi && !cont ? `<label class="face-f"><span>${t('Riktning')}</span><select data-k="side">${sideOpts}</select></label>` : ''}
     <label class="face-f face-wide"><span>${t('styr')}</span>
-      <select data-k="tgt">${faceTargetOptions(row.tgt)}</select></label>
+      <select data-k="tgt">${faceTargetOptions(row.tgt, row.src)}</select></label>
     ${zone ? `
       <label class="face-f"><span>${t('Antal rutor (0 = alla)')}</span><input type="number" data-k="n" min="0" max="32" step="1" value="${row.n}"></label>
       <label class="face-f"><span>${t('Spela när')}</span><select data-k="gate">${faceOpt('', t('Alltid'), !row.gate)}${FACE_SOURCES.map((x) => faceOpt(x.id, t(x.name), x.id === row.gate)).join('')}</select></label>
@@ -412,7 +419,11 @@ function faceRender() {
       const r = all[i];
       const k = inp.dataset.k;
       r[k] = inp.type === 'checkbox' ? inp.checked : inp.type === 'number' ? Number(inp.value) : inp.value;
-      if (k === 'src') r.side = '+';
+      if (k === 'src') {
+        r.side = '+';
+        // Har rörelsen ett förstaval och målet är det orörda förvalet: börja med förstavalet
+        if (FACE_PREFER[r.src] && r.tgt === FACE_DEFAULT_ROW.tgt) r.tgt = FACE_PREFER[r.src][0];
+      }
       faceReleaseAll();
       faceSaveRows(all);
       if (k === 'src' || k === 'tgt') faceRender();
