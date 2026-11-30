@@ -85,6 +85,7 @@ const ui = {
   faceMap: $('face-map'),
   faceShow: $('face-show'),
   faceOpacity: $('face-opacity'),
+  faceHud: $('face-hud-on'),
   seqAdvance: $('seq-advance'),
   xySound: $('xy-sound'),
   xyQuantize: $('xy-quantize'),

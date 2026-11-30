@@ -926,6 +926,8 @@ const EN = {
   'Bakgrund': 'Background',
   'Infälld bild': 'Inset picture',
   'Synlighet': 'Visibility',
+  'Visa värden på spelsidan': 'Show values on the play page',
+  'på': 'on',
   'Spela ruta 12': 'Play pad 12',
   'Tonhöjd / ackord': 'Pitch / chord',
   'Välj ruta – fördelat över flera rutor (tonhöjd på Toner, ackord på Ackord)': 'Choose pad – spread over several pads (pitch on Notes, chord on Chords)',

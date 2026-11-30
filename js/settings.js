@@ -6,7 +6,7 @@ const SAVED = ['outAudio', 'outMidi', 'outOsc', 'oscUrl', 'oscPrefix', 'playMode
   // Tillgänglighet
   'noteLength', 'vibrato', 'posParam', 'ballOn', 'ballCount', 'ballSize', 'ballTilt', 'ballGravity', 'ballBounce', 'arpOn', 'arpPattern', 'arpBpm', 'arpRate', 'arpOctaves', 'arpGate', 'arpRetrig', 'seqOn', 'seqSteps', 'seqRate', 'seqGate', 'seqAdvance', 'seqAskClear', 'seqFollow', 'seqHold', 'fxpadOn', 'fxpadX', 'fxpadY', 'fxpadHold', 'lineInLevel', 'xyOctaves', 'xySound', 'xyReverb', 'xyFxParams', 'xyQuantize', 'dwell', 'releaseDelay', 'lockout', 'showPointer', 'dwellClick', 'uiSize', 'steppers',
   'highContrast', 'reduceMotion', 'scanMode', 'scanSpeed', 'switch1Key', 'switch2Key', 'noteKeys', 'chordKeys', 'showKeys',
-  'lockSound', 'lockPresets', 'shortcutKeys', 'faceMap', 'faceShow', 'faceOpacity'];
+  'lockSound', 'lockPresets', 'shortcutKeys', 'faceMap', 'faceShow', 'faceOpacity', 'faceHud'];
 
 // Äldre värden som bytt namn (sparade inställningar och presets)
 function normalizeSetting(k, v) {
