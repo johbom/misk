@@ -1172,12 +1172,21 @@ html.steppers #chord-editor { grid-template-columns: repeat(auto-fill, minmax(mi
 html.steppers.fixed-screen #play-bar { flex-wrap: wrap !important; }
 html.steppers #play-bar label { min-width: 0; }
 
-/* Panelen Tillgänglighet */
-#settings .panel[data-panel="access"] > fieldset { flex: 1 1 360px; }
-#settings .panel[data-panel="access"] > #access-quick { flex-basis: 100%; display: block; }
-/* Tangentbord: hela bredden, och block i stället för kolumnflex – flexen mäter rutnätet (en knapp per ruta)
-   vid fel bredd och lämnar ett tomrum under det */
-#settings .panel[data-panel="keys"] > fieldset { flex-basis: 100%; display: block; }
+/* Panelen Styrning: Snabbval, undermeny och en sektion i taget. Sektionerna är bara omslag (display: contents),
+   så fältrutorna ligger kvar som flexobjekt i panelen */
+#settings .panel[data-panel="control"] > #access-quick { flex-basis: 100%; display: block; }
+#control-nav { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+#control-nav button { padding: 7px 14px; border-radius: 999px; }
+#control-nav button.on { background: var(--panel); border-color: var(--accent); color: var(--text); }
+html.high-contrast #control-nav button.on { background: #ffd400; color: #000; }
+#settings .control-sub { display: none; }
+#settings .control-sub:not([hidden]) { display: contents; }
+#settings .control-sub:is([data-sub="mouse"], [data-sub="switch"]) > fieldset { flex: 1 1 360px; max-width: 640px; }
+/* Tangentbord, joystick och ansikte: hela bredden, och block i stället för kolumnflex – flexen mäter rutnätet
+   (en knapp per ruta) vid fel bredd och lämnar ett tomrum under det */
+#settings .control-sub:is([data-sub="keys"], [data-sub="gamepad"], [data-sub="face"]) > fieldset { flex-basis: 100%; display: block; }
+/* Panelen Visning */
+#settings .panel[data-panel="display"] > fieldset { flex: 1 1 360px; max-width: 640px; }
 /* Kortkommandon: funktion | tangent | joystick | ✕ */
 .sc-head, .sc-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(6.5em, 9em) minmax(6.5em, 9em) 2.6em; gap: 6px 8px; align-items: center; }
 .sc-head { margin-top: 10px; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }

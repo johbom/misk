@@ -1,6 +1,6 @@
 // Ansiktsstyrning: kameran läser huvudets vridning, nick och lutning samt blinkningar, mun, mungipor och
 // tunga (MediaPipe Face Landmarker, helt på enheten – bilden lämnar aldrig webbläsaren och sparas inte).
-// Man väljer själv vilken ansiktsparameter som styr vad (Inställningar → Alt. styrning → Ansiktsstyrning).
+// Man väljer själv vilken ansiktsparameter som styr vad (Inställningar → Styrning → Ansikte).
 //
 // En koppling (rad) har en källa (ansiktsparameter) och ett mål:
 //  - Händelse (på/av): spela ruta, Kontakt 1/2, flytta markeringen, bekräfta, tillbaka, kortkommandon.
