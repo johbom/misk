@@ -1,6 +1,6 @@
 // Ansiktsstyrning: kameran läser huvudets vridning, nick och lutning samt blinkningar, mun, mungipor och
 // tunga (MediaPipe Face Landmarker, helt på enheten – bilden lämnar aldrig webbläsaren och sparas inte).
-// Man väljer själv vilken ansiktsparameter som styr vad (Inställningar → Kortkommandon → Ansiktsstyrning).
+// Man väljer själv vilken ansiktsparameter som styr vad (Inställningar → Alt. styrning → Ansiktsstyrning).
 //
 // En koppling (rad) har en källa (ansiktsparameter) och ett mål:
 //  - Händelse (på/av): spela ruta, Kontakt 1/2, flytta markeringen, bekräfta, tillbaka, kortkommandon.
@@ -57,6 +57,7 @@ const FACE_PADS = 12;
 // Alla mål: id, namn, grupp, typ (act = på/av, sl = reglage), upprepas när den hålls
 function faceTargets() {
   const out = [];
+  out.push({ id: 'zone', name: 'Välj ruta – fördelat över flera rutor (tonhöjd på Toner, ackord på Ackord)', group: 'Tonhöjd / ackord', cont: true, zone: true });
   for (let i = 1; i <= FACE_PADS; i++) out.push({ id: `pad:${i}`, name: `Spela ruta ${i}`, group: 'Spela', hold: true });
   out.push({ id: 'confirm', name: 'Spela markerad ruta / tryck (som A på joysticken)', group: 'Spela', hold: true });
   out.push({ id: 'back', name: 'Tillbaka – stäng ruta (som B)', group: 'Spela' });
@@ -64,7 +65,6 @@ function faceTargets() {
   out.push({ id: 'switch2', name: 'Kontakt 2 (välj)', group: 'Spela', hold: true });
   Object.entries(FACE_MOVES).forEach(([d, n]) => out.push({ id: `move:${d}`, name: `Flytta markeringen ${n}`, group: 'Markering', rep: true }));
   SHORTCUTS.forEach((s) => out.push({ id: `sc:${s.id}`, name: s.name, group: 'Kortkommandon', rep: !!s.rep }));
-  out.push({ id: 'zone', name: 'Välj ruta – fördelat över flera rutor (tonhöjd på Toner, ackord på Ackord)', group: 'Tonhöjd / ackord', cont: true, zone: true });
   out.push({ id: 'pos', name: 'Läge på rutan (filter, volym, vibrato … enligt Inställningar → Läge på rutan)', group: 'Ljud', cont: true, pos: true });
   FACE_SYNTH.forEach(([key, name]) => out.push({ id: `sy:${key}`, name, group: 'Ljud', cont: true, synth: key }));
   FACE_SLIDERS.forEach(([id, name]) => out.push({ id: `sl:${id}`, name, group: 'Reglage', cont: true, slider: true }));

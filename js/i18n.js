@@ -326,6 +326,7 @@ const EN = {
   'Volym ned': 'Volume down',
   'Tysta allt': 'Silence everything',
   'Kortkommandon': 'Shortcuts',
+  'Alt. styrning': 'Alt. control',
   'Funktioner': 'Functions',
   'Tangent': 'Key',
   'Joystick': 'Joystick',
@@ -1153,7 +1154,7 @@ const EN_HTML = {
     microphone is on. The recording stays on the device: it is not uploaded or sent to TFH or anyone else, and it is not
     included in presets or exported preset files. It stays until you remove it (<em>✕ Delete</em> on Notes, a new recording,
     or <em>Erase stored data</em> below).</li>
-    <li><strong>The camera – only for face control, and only when you turn it on:</strong> under Settings → Shortcuts → Face control you can control the app with your face. Only then does the browser ask for permission to use the camera. The picture is processed entirely on the device, by a model that comes with the app; it is not stored, not recorded and not sent to TFH or anyone else. The camera is closed when you turn the function off or when the app is hidden. Eye gaze is handled by the device's own eye-gaze system, like an ordinary mouse pointer – the app only sees where the pointer is and does not store it.</li>
+    <li><strong>The camera – only for face control, and only when you turn it on:</strong> under Settings → Alt. control → Face control you can control the app with your face. Only then does the browser ask for permission to use the camera. The picture is processed entirely on the device, by a model that comes with the app; it is not stored, not recorded and not sent to TFH or anyone else. The camera is closed when you turn the function off or when the app is hidden. Eye gaze is handled by the device's own eye-gaze system, like an ordinary mouse pointer – the app only sees where the pointer is and does not store it.</li>
     <li><strong>MIDI:</strong> if you connect a MIDI instrument, the browser asks for permission first. The notes only go to
     your own connected devices.</li>
     <li><strong>Links</strong> to specialneedstoys.com and other websites lead to pages with their own terms and their own statistics.</li>`,
