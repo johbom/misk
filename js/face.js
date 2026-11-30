@@ -109,12 +109,22 @@ const FACE_SUGGEST_GP = [
   { src: 'gpLT', tgt: 'sl:volume', from: 100, to: 20, inv: false },
 ];
 
+// Kopplingarna läses många gånger per sekund, så texten tolkas bara när den ändrats. Returnera aldrig något man ändrar i:
+// för redigering finns faceRowsEdit (en kopia).
+let faceRowsKey = null;
+let faceRowsCache = [];
 function faceRows() {
-  try {
-    const a = JSON.parse(ui.faceMap.value || '[]');
-    return Array.isArray(a) ? a.filter((r) => r && FACE_SRC[r.src]).map((r) => ({ ...FACE_DEFAULT_ROW, ...r })) : [];
-  } catch { return []; }
+  const key = ui.faceMap.value;
+  if (key !== faceRowsKey) {
+    faceRowsKey = key;
+    try {
+      const a = JSON.parse(key || '[]');
+      faceRowsCache = Array.isArray(a) ? a.filter((r) => r && FACE_SRC[r.src]).map((r) => ({ ...FACE_DEFAULT_ROW, ...r })) : [];
+    } catch { faceRowsCache = []; }
+  }
+  return faceRowsCache;
 }
+const faceRowsEdit = () => faceRows().map((r) => ({ ...r }));
 function faceSaveRows(rows) {
   ui.faceMap.value = rows.length ? JSON.stringify(rows) : '';
   saveSettings();
@@ -131,6 +141,32 @@ const face = {
   rangeMs: { prep: 1200, measure: 3500 }, // tider i kalibreringen av rörelseomfånget
 };
 const FACE_GP_DEAD_DEFAULT = 0.12;
+
+// ---------- Spara processorkraft: spåra bara när det behövs ----------
+// Att läsa ansiktet ur kamerabilden är det som kostar mest processorkraft i appen. Kameran kan vara på (för att visa bilden)
+// utan att något behöver ansiktets värden: då hoppas spårningen över. Den körs när någon koppling använder ansiktet, när
+// kamera- och kalibreringsvyn syns, eller medan en kalibrering pågår. Stapelmåtten uppdateras bara medan de syns.
+face.viewVisible = false; // kamerabilden och värdena under Ansikte syns
+face.rowsVisible = false; // raderna under Kopplingar syns
+face.gpVisible = false; // joystickens värden under Joystick syns
+face.calibrating = false;
+face.rangeBusy = false;
+const faceUsesFace = () => faceRows().some((r) => faceFamily(r.src) === 'face' || (r.gate && faceFamily(r.gate) === 'face'));
+function faceUpdateTracking() {
+  if (!face.fc) return;
+  const need = faceUsesFace() || face.viewVisible || face.calibrating || face.rangeBusy;
+  face.fc.active = need;
+  face.fc.tongueOn = face.viewVisible || face.calibrating || faceRows().some((r) => r.src === 'tongueOut' || r.gate === 'tongueOut');
+  if (!need && face.last) { face.last = null; faceReleaseAll('face'); faceRenderRows(); }
+}
+function faceWatch(id, key) {
+  const el = $(id);
+  if (!el || !('IntersectionObserver' in window)) { face[key] = true; return; }
+  new IntersectionObserver((entries) => {
+    face[key] = entries[entries.length - 1].isIntersecting;
+    if (key === 'viewVisible') faceUpdateTracking();
+  }).observe(el);
+}
 
 // Alla källors senaste värden: kamerans (om ansiktet syns) och joystickens. Saknas ett värde räknas det som 0.
 const faceValues = () => ({ ...(face.last?.tracking ? face.last.values : {}), ...(face.lastGp?.values || {}) });
@@ -390,6 +426,7 @@ async function faceStart() {
     $('face-calibrate-range').disabled = false;
     $('face-view').hidden = false;
     faceApplyView();
+    faceUpdateTracking();
     faceStatus(reused ? 'Kameran är på. Sparad kalibrering används – tryck på Kalibrera om den inte stämmer.' : 'Kameran är på. Titta rakt fram och tryck på Kalibrera.');
     log(t('Ansiktsstyrning på.'));
   } catch (err) {
@@ -423,7 +460,9 @@ async function faceCalibrate() {
   if (!face.on) return;
   $('face-calibrate').disabled = true;
   faceStatus('Kalibrerar … titta rakt fram med slappt ansikte och stängd mun.');
-  await face.fc.calibrate(2000);
+  face.calibrating = true;
+  faceUpdateTracking();
+  try { await face.fc.calibrate(2000); } finally { face.calibrating = false; faceUpdateTracking(); }
   $('face-calibrate').disabled = false;
   faceCalStore();
   faceStatus('Kalibrerad. Rörelserna räknas nu från det här läget.');
@@ -467,7 +506,7 @@ function faceHudBuild() {
 }
 
 function faceHudUpdate(rows) {
-  if (!face.hud || !ui.faceHud.checked) return;
+  if (!face.hud || !ui.faceHud.checked || !document.body.classList.contains('face-hud')) return;
   const p = { values: faceValues() };
   face.hud.forEach((h, i) => {
     const row = rows[i];
@@ -545,7 +584,7 @@ function faceRender() {
   box.innerHTML = rows.length ? rows.map(faceRowHtml).join('') : `<p class="hint">${t('Inga kopplingar än. Lägg till en, eller börja från förslaget.')}</p>`;
   box.querySelectorAll('.face-row').forEach((el, i) => {
     el.querySelectorAll('[data-k]').forEach((inp) => inp.addEventListener('change', () => {
-      const all = faceRows();
+      const all = faceRowsEdit();
       const r = all[i];
       const k = inp.dataset.k;
       r[k] = inp.type === 'checkbox' ? inp.checked : inp.type === 'number' ? Number(inp.value) : inp.value;
@@ -559,7 +598,7 @@ function faceRender() {
       if (k === 'src' || k === 'tgt') faceRender(); else faceHudBuild(); // (tröskeln m.m. syns i panelen)
     }));
     el.querySelector('.face-del').addEventListener('click', () => {
-      const all = faceRows();
+      const all = faceRowsEdit();
       all.splice(i, 1);
       faceReleaseAll();
       faceSaveRows(all);
@@ -569,6 +608,7 @@ function faceRender() {
   $('face-clear').disabled = !rows.length;
   faceHudBuild();
   faceTryHint();
+  faceUpdateTracking();
 }
 
 // Provspela: säger vilken sida rutorna spelar på när man är inne i Inställningar
@@ -585,7 +625,7 @@ function faceTryHint() {
 function faceRenderLive() {
   const p = face.last;
   const live = $('face-live');
-  if (live && face.on) {
+  if (live && face.on && face.viewVisible) {
     if (!live.children.length) {
       live.innerHTML = FACE_SOURCES.filter((s) => faceFamily(s.id) === 'face').map((s) => `<div class="face-lv" data-src="${s.id}"><span>${t(s.name)}</span><div class="bar${s.bi ? ' bi' : ''}"><i></i></div><output>0.00</output></div>`).join('');
     }
@@ -614,6 +654,7 @@ function faceRenderRows() {
   const values = faceValues();
   faceTryHint();
   faceHudUpdate(rows);
+  if (!face.rowsVisible) return; // raderna syns inte: inget att rita
   document.querySelectorAll('#face-rows .face-row').forEach((el, i) => {
     const row = rows[i];
     if (!row) return;
@@ -646,7 +687,7 @@ function faceGamepadFrame() {
     return;
   }
   const box = $('gp-live');
-  const liveVisible = !!box && box.offsetParent !== null;
+  const liveVisible = !!box && face.gpVisible;
   if (!faceUsesGp() && !liveVisible) return;
   const pad = pads[0];
   const d = (Number(ui.gpDead.value) || 0) / 100;
@@ -739,6 +780,8 @@ async function faceCalibrateRange() {
   $('face-calibrate').disabled = true;
   const stored = faceRangeStored();
   const result = [];
+  face.rangeBusy = true;
+  faceUpdateTracking();
   try {
     if (!face.fc.calibrated) await faceCalibrate(); // omfånget mäts från neutralläget
     for (let i = 0; i < FACE_RANGE_STEPS.length; i++) {
@@ -769,6 +812,8 @@ async function faceCalibrateRange() {
       log(t('Rörelseomfånget är kalibrerat.'));
     } else faceStatus('Avbrutet. Det som hann mätas är sparat.');
   } finally {
+    face.rangeBusy = false;
+    faceUpdateTracking();
     delete btn.dataset.running;
     btn.querySelector('span').textContent = t('Kalibrera rörelseomfång');
     if (face.on) $('face-calibrate').disabled = false;
@@ -810,13 +855,16 @@ function setupFace() {
   });
   $('gp-go-links').addEventListener('click', () => showControlSub('links'));
   window.addEventListener('gamepadconnected', faceApplyView); // panelen på spelsidan följer om joysticken syns
+  faceWatch('face-view', 'viewVisible');
+  faceWatch('links-set', 'rowsVisible');
+  faceWatch('gamepad-set', 'gpVisible');
   faceRangeRender();
   ui.faceShow.addEventListener('change', faceApplyView);
   ui.faceHud.addEventListener('change', faceApplyView);
   ui.faceOpacity.addEventListener('input', faceApplyView);
   faceApplyView();
   $('face-add').addEventListener('click', () => {
-    const all = faceRows();
+    const all = faceRowsEdit();
     all.push({ ...FACE_DEFAULT_ROW });
     faceSaveRows(all);
     faceRender();

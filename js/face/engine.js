@@ -41,6 +41,9 @@ export class FaceControl {
       // Trösklar (på/av med hysteres) för digitala tillstånd
       thresholds: { blinkL: [0.6, 0.4], blinkR: [0.6, 0.4], mouthOpen: [0.35, 0.2], smile: [0.5, 0.3], tongueOut: [0.5, 0.3] },
       tongueScale: 0.06, // hur mycket rödare (R−G)/summa ska vara än hakans hud för att tungan räknas som fullt ute
+      minInterval: 30, // ms mellan två spårningar (cirka 30 bilder i sekunden som mest)
+      searchInterval: 100, // ms mellan två försök när inget ansikte syns
+      busyFactor: 0, // 0 = av. T.ex. 1.25: spårningen tar högst 80 % av huvudtråden (kan sänka bildfrekvensen på en långsam enhet)
       filter: { minCutoff: 1.2, beta: 0.02 },
       channel: null, // BroadcastChannel-namn (av i Hover Pads)
       ...opts,
@@ -54,18 +57,22 @@ export class FaceControl {
     this.running = false;
     this.last = null;
     this.bc = null;
+    this.active = true; // spårar kameran just nu? (js/face.js slår av det när ingen koppling eller vy behöver det)
+    this.tongueOn = true; // mäta tungan i bilden? (kostar en bildläsning per bild; av när ingen använder den)
     if (this.opts.channel) { try { this.bc = new BroadcastChannel(this.opts.channel); } catch { /* ingen */ } }
   }
 
   async init() {
     const fileset = await FilesetResolver.forVisionTasks(this.opts.assetBase);
-    this.landmarker = await FaceLandmarker.createFromOptions(fileset, {
-      baseOptions: { modelAssetPath: this.opts.assetBase + "face_landmarker.task", delegate: "GPU" },
+    const make = (delegate) => FaceLandmarker.createFromOptions(fileset, {
+      baseOptions: { modelAssetPath: this.opts.assetBase + "face_landmarker.task", delegate },
       runningMode: "VIDEO",
       numFaces: 1,
       outputFaceBlendshapes: true,
       outputFacialTransformationMatrixes: true,
     });
+    // Grafikkortet först (snabbast och snålast); går det inte (äldre enhet, drivrutin) tar processorn över
+    try { this.landmarker = await make("GPU"); this.delegate = "GPU"; } catch { this.landmarker = await make("CPU"); this.delegate = "CPU"; }
   }
 
   async start(video) {
@@ -95,11 +102,25 @@ export class FaceControl {
   _loop() {
     if (!this.running) return;
     const v = this.video;
-    if (v.readyState >= 2 && v.currentTime !== this._lastTime) {
+    const now = performance.now();
+    // Spårningen är det som kostar processorkraft. Den hoppas över när ingen behöver den (active = false, se js/face.js
+    // faceUpdateTracking) och begränsas till cirka 30 bilder i sekunden, även om kameran levererar fler. Rörelserna jämnas
+    // ändå ut av filtret, så det märks inte.
+    // Syns inget ansikte finns inget att styra med: leta lugnare (cirka 10 gånger i sekunden) tills det syns igen
+    let gap = this.last && this.last.tracking === false ? this.opts.searchInterval : this.opts.minInterval;
+    // Valfritt skydd för långsamma enheter (busyFactor > 0): spårningen väntar minst busyFactor × så länge som en bild tog, så att
+    // den inte tar all tid på huvudtråden. Av som standard, eftersom det kan sänka bildfrekvensen på en enhet som inte hinner med.
+    if (this.opts.busyFactor) gap = Math.max(gap, (this._cost || 0) * this.opts.busyFactor);
+    if (this.active && v.readyState >= 2 && v.currentTime !== this._lastTime && now - (this._lastDetect || 0) >= gap) {
       this._lastTime = v.currentTime;
-      const now = performance.now();
+      this._lastDetect = now;
       const res = this.landmarker.detectForVideo(v, now);
       this._handle(res, now);
+      // Hur länge bilden tog (jämnas ut). Begränsad uppåt, så att den första bilden (modellen värms upp) eller ett enstaka hack
+      // inte får spårningen att stanna i flera sekunder.
+      const cost = Math.min(performance.now() - now, 120);
+      this._cost = this._cost ? this._cost * 0.7 + cost * 0.3 : cost;
+      this.frames = (this.frames || 0) + 1;
     }
     if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => this._loop());
     else requestAnimationFrame(() => this._loop());
@@ -133,7 +154,7 @@ export class FaceControl {
       smile: ((b.mouthSmileLeft ?? 0) + (b.mouthSmileRight ?? 0)) / 2,
       // MediaPipes modell har ingen tungparameter (kategorin tongueOut finns inte), så tungan hittas i bilden:
       // färgen på hakan under underläppen blir rödare när tungan sticker ut (se _tongue)
-      tongueOut: Math.max(b.tongueOut ?? 0, this._tongue(lm, b.jawOpen ?? 0)),
+      tongueOut: this.tongueOn ? Math.max(b.tongueOut ?? 0, this._tongue(lm, b.jawOpen ?? 0)) : (b.tongueOut ?? 0),
       mouthWidth,
     };
   }

@@ -83,7 +83,7 @@ async function resetApp(all) {
 function showSettingsPanel(panel) {
   if (['access', 'keys'].includes(panel)) panel = 'control'; // gamla flikar (Tillgänglighet och Alt. styrning är nu Styrning och Visning)
   if (['notes', 'chords', 'surfaces'].includes(panel)) panel = 'play'; // gamla flikar (Spelytor ligger nu under Instrument)
-  if (!document.querySelector(`#settings .panel[data-panel="${panel}"]`)) panel = 'play';
+  if (![...document.querySelectorAll('#settings .panel')].some((p) => p.dataset.panel === panel)) panel = 'play'; // (ingen väljare: ett skadat värde kan inte krascha)
   if (panel === 'io' && simpleApp()) panel = 'play'; // Ut, MIDI & OSC finns inte i den enkla versionen
   document.querySelectorAll('#settings-nav button').forEach((b) =>
     b.classList.toggle('on', b.dataset.panel === panel));

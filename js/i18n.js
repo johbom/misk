@@ -6,6 +6,34 @@
 // annars efter webbläsarens språk. Den som redan använt den svenska appen behåller svenska.
 // Laddas först av alla skript, i <head>.
 
+// Lagring som saknas eller vägras (privat läge, blockerade kakor, full kvot): appen ska fungera ändå, bara utan att komma
+// ihåg. Laddas först av alla skript, så att allt annat kan lita på att localStorage går att använda.
+(() => {
+  try { localStorage.setItem('__hp', '1'); localStorage.removeItem('__hp'); return; } catch { /* går inte att skriva */ }
+  try { // läsning fungerar men skrivning vägras (full kvot): behåll det som finns, svälj skrivfelet
+    localStorage.getItem('__hp');
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) { try { set.call(this, k, v); } catch { /* full eller avstängd */ } };
+    return;
+  } catch { /* ingen åtkomst alls */ }
+  const store = new Map();
+  const api = {
+    getItem: (k) => (store.has(String(k)) ? store.get(String(k)) : null),
+    setItem: (k, v) => { store.set(String(k), String(v)); },
+    removeItem: (k) => { store.delete(String(k)); },
+    clear: () => store.clear(),
+    key: (i) => [...store.keys()][i] ?? null,
+  };
+  const shim = new Proxy(api, {
+    get: (t, p) => (p === 'length' ? store.size : p in t ? t[p] : store.get(p)),
+    set: (t, p, v) => { store.set(String(p), String(v)); return true; },
+    has: (t, p) => p in t || store.has(p),
+    ownKeys: () => [...store.keys()],
+    getOwnPropertyDescriptor: (t, p) => (store.has(p) ? { value: store.get(p), enumerable: true, configurable: true, writable: true } : undefined),
+  });
+  try { Object.defineProperty(window, 'localStorage', { value: shim, configurable: true }); } catch { /* kan inte ersättas */ }
+})();
+
 // Första gången appen öppnas i den här webbläsaren: inget sparat än (läses innan något skript sparar något).
 // Då startar appen i den enkla versionen (js/view.js setupAppLevel).
 const FIRST_VISIT = (() => {

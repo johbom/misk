@@ -428,6 +428,25 @@ python3 -m http.server 8080
 
 Öppna sedan http://localhost:8080. Lokalt används ingen offline-cache (så att ändringar syns direkt); lägg till `?pwa` i adressen för att prova service workern.
 
+Kameran (ansiktsstyrning) fungerar bara på `localhost` eller `https`. För att prova på en telefon: lägg ut appen (t.ex. på GitHub Pages) eller använd en https-tunnel.
+
+## Kontrollera
+
+Två kontroller finns i `tools/` och körs också automatiskt på GitHub vid varje ändring (`.github/workflows/check.yml`):
+
+```bash
+python3 tools/check.py          # snabb: syntax, offlinelistan, versionen, id:n, symboler och översättningen
+node tools/smoke-test.cjs       # webbläsartest (kräver: npm i playwright && npx playwright install chromium)
+```
+
+`check.py` fångar sådant som annars bara märks hos användarna: en fil som index.html laddar men som saknas i service workerns offlinelista (appen blir ofullständig offline), en fil i listan som inte finns (hela offlineinstallationen misslyckas då), att versionen i `sw.js` och `?v=` i `index.html` skiljer (användare får gamla filer), dubbla id:n, symboler som inte finns och dubbla nycklar i den engelska översättningen. `smoke-test.cjs` startar appen i en riktig Chromium, öppnar alla flikar, och kontrollerar att den startar även när sparade inställningar är trasiga (ogiltig JSON, fel form) eller lagringen är full eller nekad, att alla inställningar följer med i ett preset och att engelska fungerar. Kör `python3 tools/bump_version.py` före varje release.
+
+## Driftsäkerhet och processorkraft
+
+- **Lagring:** trasiga sparade inställningar hindrar aldrig appen från att starta (de ignoreras). Är lagringen full eller nekad (privat läge, blockerade kakor) fungerar appen ändå, men kommer inte ihåg något (`js/i18n.js`, överst).
+- **Offline:** alla filer står i offlinelistan i `sw.js`. Ansiktsmodellen (cirka 19 MB) hämtas första gången kameran slås på och sparas då.
+- **Processor:** i vila tar appen under 1 % av en processorkärna. Kameran är det som kostar: att läsa ansiktet körs bara när en koppling använder det, när kamera- och kalibreringsvyn syns eller medan en kalibrering pågår (kameran kan vara på för att visa bilden utan att kosta något), högst cirka 30 gånger i sekunden, och bara cirka 10 gånger i sekunden medan inget ansikte syns. Tungan mäts i bilden bara när något använder den. Spårningen har ett valfritt skydd för långsamma enheter (`busyFactor` i `js/face/engine.js`, av som standard).
+
 ## Filer
 
 - `index.html` – sidan
@@ -450,6 +469,7 @@ python3 -m http.server 8080
 - `js/audio.js` – ljud- och MIDI-utgång
 - `js/osc.js` – OSC-utgång: kodar OSC-paket och skickar dem till bryggan
 - `tools/osc-bridge.mjs` – OSC-bryggan (WebSocket → UDP), serverar också appen lokalt
+- `tools/check.py` och `tools/smoke-test.cjs` – kontrollerna (se Kontrollera ovan)
 - `js/arp.js` – arpeggiatorn: tonpool, mönster och planering i ljudklockan
 - `js/seq.js` – stegsequencern: mönster, steg, notvärde och tonlängd per sida, inskrivning, inspelning och uppspelning i ljudklockan (en klocka per sida, samma tempo)
 - `js/xy.js` – XY-plattan: en oscillator per pekare, glödande spår

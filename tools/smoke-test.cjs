@@ -1,0 +1,125 @@
+#!/usr/bin/env node
+// Webbläsartest: startar appen i en riktig (headless) Chromium och kontrollerar att den håller.
+// Kör:  npm i playwright && npx playwright install chromium   (en gång)
+//       node tools/smoke-test.cjs
+// Testar att appen startar och att alla flikar går att öppna utan fel, att den startar även när lagrade inställningar är
+// trasiga eller lagringen vägras, att alla inställningar överlever att ett preset laddas, och att engelska fungerar.
+// Slutar med felkod 1 om något är fel.
+
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const ROOT = path.resolve(__dirname, '..');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.task': 'application/octet-stream' };
+
+const server = http.createServer((req, res) => {
+  const url = decodeURIComponent(req.url.split('?')[0]);
+  const file = path.join(ROOT, url === '/' ? 'index.html' : url);
+  if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+  res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
+  fs.createReadStream(file).pipe(res);
+});
+
+const failures = [];
+const ok = (name) => console.log(`  ok   ${name}`);
+const fail = (name, why) => { failures.push(`${name}: ${why}`); console.log(`  FEL  ${name}: ${why}`); };
+
+async function open(browser, base, { init, lang = 'sv' } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  if (init) await page.addInitScript(init.fn, init.arg);
+  await page.goto(`${base}/index.html?lang=${lang}`);
+  await page.waitForTimeout(500);
+  return { ctx, page, errors };
+}
+
+async function startApp(page) {
+  await page.click('#start-choices .start-choice[data-tab="notes"]', { timeout: 3000 });
+  await page.waitForTimeout(200);
+}
+
+(async () => {
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const browser = await chromium.launch();
+  try {
+    console.log('Start och flikar');
+    {
+      const { ctx, page, errors } = await open(browser, base, { init: { fn: () => localStorage.setItem('hoverPadsLevel', 'advanced') } });
+      try {
+        await startApp(page);
+        await page.evaluate(() => {
+          for (const t of ['chords', 'xy', 'settings', 'notes']) showTab(t);
+          showTab('settings');
+          document.querySelectorAll('#settings-nav button').forEach((b) => showSettingsPanel(b.dataset.panel));
+          showSettingsPanel('control');
+          if (typeof CONTROL_SUBS !== 'undefined') CONTROL_SUBS.forEach((s) => showControlSub(s));
+        });
+        errors.length ? fail('flikar', errors[0]) : ok('appen startar och alla flikar och underflikar går att öppna');
+      } catch (e) { fail('start', String(e.message).split('\n')[0]); }
+      await ctx.close();
+    }
+
+    console.log('Trasiga eller nekade inställningar');
+    const bad = ['{bad json', 'null', '[1,2]', '"str"'];
+    for (const key of ['hoverPads', 'hoverPadsChords', 'hoverPadsSettingsTab', 'hoverPadsUserPresets']) {
+      for (const v of bad) {
+        const { ctx, page, errors } = await open(browser, base, { init: { fn: ([k, val]) => { try { localStorage.setItem(k, val); } catch { /* */ } }, arg: [key, v] } });
+        try { await startApp(page); await page.evaluate(() => { showTab('chords'); showTab('settings'); showTab('notes'); }); } catch (e) { errors.push(String(e.message).split('\n')[0]); }
+        errors.length ? fail(`${key} = ${v}`, errors[0]) : ok(`${key} = ${v}`);
+        await ctx.close();
+      }
+    }
+    for (const [label, fn] of [
+      ['full lagringskvot (setItem kastar)', () => { Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); }; }],
+      ['lagringen nekas helt (SecurityError)', () => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError'); }, configurable: true }); }],
+    ]) {
+      const { ctx, page, errors } = await open(browser, base, { init: { fn } });
+      try { await startApp(page); await page.evaluate(() => { showTab('settings'); showTab('notes'); saveSettings(); }); } catch (e) { errors.push(String(e.message).split('\n')[0]); }
+      errors.length ? fail(label, errors[0]) : ok(label);
+      await ctx.close();
+    }
+
+    console.log('Preset: alla inställningar överlever');
+    {
+      const { ctx, page, errors } = await open(browser, base, { init: { fn: () => localStorage.setItem('hoverPadsLevel', 'advanced') } });
+      try {
+        await startApp(page);
+        const bad = await page.evaluate(() => {
+          const before = {};
+          for (const k of SAVED) before[k] = ui[k].type === 'checkbox' ? ui[k].checked : ui[k].value;
+          const snap = snapshot();
+          // ändra allt och ladda tillbaka: allt ska bli som i ögonblicksbilden
+          for (const k of SAVED) {
+            const el = ui[k];
+            if (el.type === 'checkbox') el.checked = !el.checked;
+            else if (el.tagName === 'SELECT') { const o = [...el.options].find((x) => x.value !== el.value && !x.disabled); if (o) el.value = o.value; }
+          }
+          applySnapshot(snap);
+          return SAVED.filter((k) => (ui[k].type === 'checkbox' ? ui[k].checked : ui[k].value) !== before[k]);
+        });
+        bad.length ? fail('preset', `följer inte med: ${bad.join(', ')}`) : ok(`alla ${await page.evaluate(() => SAVED.length)} inställningar följer med`);
+        errors.length && fail('preset', errors[0]);
+      } catch (e) { fail('preset', String(e.message).split('\n')[0]); }
+      await ctx.close();
+    }
+
+    console.log('Engelska');
+    {
+      const { ctx, page, errors } = await open(browser, base, { lang: 'en', init: { fn: () => localStorage.setItem('hoverPadsLevel', 'advanced') } });
+      try { await startApp(page); await page.evaluate(() => { showTab('settings'); document.querySelectorAll('#settings-nav button').forEach((b) => showSettingsPanel(b.dataset.panel)); }); } catch (e) { errors.push(String(e.message).split('\n')[0]); }
+      errors.length ? fail('engelska', errors[0]) : ok('engelska läget startar och alla flikar öppnas');
+      await ctx.close();
+    }
+  } finally {
+    await browser.close();
+    server.close();
+  }
+  if (failures.length) { console.log(`\n${failures.length} fel`); process.exit(1); }
+  console.log('\nAllt fungerar.');
+})();

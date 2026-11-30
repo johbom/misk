@@ -1,0 +1,23 @@
+# Kontrollerar appen vid varje ändring: att filerna hänger ihop (python3 tools/check.py) och att den startar och tål
+# trasig lagring i en riktig webbläsare (node tools/smoke-test.cjs). Se README, avsnittet "Kontrollera".
+name: Kontroll
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Statisk kontroll
+        run: python3 tools/check.py
+      - name: Installera Playwright
+        run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Webbläsartest
+        run: node tools/smoke-test.cjs
