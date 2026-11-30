@@ -43,6 +43,7 @@ setupSettingsIcons();
 setupAccess();
 setupShortcuts();
 setupGamepad();
+setupFace();
 setupAppLevel();
 showTab(localStorage.getItem('hoverPadsTab') || 'notes');
 

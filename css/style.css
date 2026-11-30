@@ -2139,3 +2139,31 @@ html.high-contrast #ball-layer .ball { background: var(--ball-color); box-shadow
 #quick-pop > #ball-set label.check { align-items: center; }
 #quick-pop > #ball-set label.check.ball-power { font-weight: 600; }
 #quick-pop > #ball-set label.slider { grid-template-columns: 6.5em minmax(0, 1fr) auto; gap: 4px 8px; }
+
+/* ---------- Ansiktsstyrning (js/face.js) ---------- */
+#face-set > :not(legend) + * { margin-top: 12px; }
+.face-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.face-h { margin: 14px 0 6px; font-size: 1rem; }
+#face-view { display: grid; grid-template-columns: minmax(120px, 200px) minmax(0, 1fr); gap: 12px; align-items: start; }
+#face-view[hidden] { display: none; }
+#face-video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transform: scaleX(-1); background: #000; border-radius: 10px; }
+#face-view.lost #face-video { opacity: .4; }
+#face-live { display: grid; gap: 4px; }
+.face-lv { display: grid; grid-template-columns: minmax(7em, 11em) minmax(0, 1fr) 3em; gap: 8px; align-items: center; font-size: 0.85rem; }
+.face-lv output { font-variant-numeric: tabular-nums; text-align: right; }
+.face-lv .bar, .face-meter { position: relative; height: 8px; background: rgba(128, 128, 128, .25); border-radius: 4px; overflow: hidden; }
+.face-lv .bar i, .face-meter i { position: absolute; top: 0; bottom: 0; background: currentColor; opacity: .75; }
+.face-lv .bar.bi::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: currentColor; opacity: .5; }
+.face-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: 8px; align-items: end; padding: 10px; border: 1px solid rgba(128, 128, 128, .35); border-radius: 10px; position: relative; }
+.face-row.on { border-color: #3ddc84; box-shadow: 0 0 0 1px #3ddc84 inset; }
+.face-row.on .face-meter i { background: #3ddc84; opacity: 1; }
+.face-f { display: grid; gap: 3px; font-size: 0.85rem; }
+.face-f select, .face-f input[type="number"] { width: 100%; min-width: 0; }
+.face-wide { grid-column: span 2; }
+.face-chk { display: flex; align-items: center; gap: 6px; }
+.face-meter { grid-column: 1 / -1; height: 6px; }
+.face-meter b { position: absolute; top: -1px; bottom: -1px; width: 2px; background: currentColor; }
+.face-del { position: absolute; top: 4px; right: 4px; padding: 2px 8px; }
+@media (max-width: 520px) { #face-view { grid-template-columns: 1fr; } .face-lv { grid-template-columns: 7em minmax(0, 1fr) 2.6em; } }
+
+.face-warn { grid-column: 1 / -1; margin: 0; font-size: 0.85rem; color: #f5a623; }

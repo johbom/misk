@@ -1,0 +1,194 @@
+// FaceControl – läser huvudpose + ansiktsuttryck från kameran (MediaPipe Face Landmarker)
+// och ger normaliserade styrparametrar. Allt körs lokalt i webbläsaren.
+import { FaceLandmarker, FilesetResolver } from "./vendor/vision_bundle.mjs";
+
+// ---------- One Euro-filter: jämnar ut brus men behåller snabba rörelser ----------
+class OneEuro {
+  constructor(minCutoff = 1.2, beta = 0.02, dCutoff = 1) {
+    Object.assign(this, { minCutoff, beta, dCutoff });
+    this.x = null; this.dx = 0; this.t = null;
+  }
+  static alpha(cutoff, dt) { const tau = 1 / (2 * Math.PI * cutoff); return 1 / (1 + tau / dt); }
+  filter(v, t) {
+    if (this.x === null) { this.x = v; this.t = t; return v; }
+    const dt = Math.max((t - this.t) / 1000, 1e-3); this.t = t;
+    const dx = (v - this.x) / dt;
+    this.dx += OneEuro.alpha(this.dCutoff, dt) * (dx - this.dx);
+    const cutoff = this.minCutoff + this.beta * Math.abs(this.dx);
+    this.x += OneEuro.alpha(cutoff, dt) * (v - this.x);
+    return this.x;
+  }
+}
+
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0));
+
+// Rå parametrar vi följer. Pose i grader, övriga 0..1 (mungipsbredd är en kvot).
+const RAW_KEYS = ["yaw", "pitch", "roll", "blinkL", "blinkR", "mouthOpen", "mouthWidth", "smile", "tongueOut"];
+
+export class FaceControl {
+  constructor(opts = {}) {
+    this.opts = {
+      assetBase: new URL("./vendor/", import.meta.url).href,
+      // Vinkelutslag (grader) som motsvarar 1.0 efter kalibrering
+      range: { yaw: 30, pitch: 20, roll: 25 },
+      // Hur mycket uttryck över neutralt som motsvarar 1.0 (blendshape-enheter)
+      expressionRange: { blinkL: 0.6, blinkR: 0.6, mouthOpen: 0.5, smile: 0.5, tongueOut: 0.4, mouthWidth: 0.25 },
+      // Tecken per pose-axel – justera om en riktning känns åt fel håll
+      sign: { yaw: 1, pitch: 1, roll: 1 },
+      // Trösklar (på/av med hysteres) för digitala tillstånd
+      thresholds: { blinkL: [0.6, 0.4], blinkR: [0.6, 0.4], mouthOpen: [0.35, 0.2], smile: [0.5, 0.3], tongueOut: [0.5, 0.3] },
+      filter: { minCutoff: 1.2, beta: 0.02 },
+      channel: null, // BroadcastChannel-namn (av i Hover Pads)
+      ...opts,
+    };
+    this.listeners = new Set();
+    this.neutral = Object.fromEntries(RAW_KEYS.map((k) => [k, 0]));
+    this.neutral.mouthWidth = 0; // sätts vid kalibrering; 0 = ej kalibrerad
+    this.filters = Object.fromEntries(RAW_KEYS.map((k) => [k, new OneEuro(this.opts.filter.minCutoff, this.opts.filter.beta)]));
+    this.state = {};
+    this.calib = null;
+    this.running = false;
+    this.last = null;
+    this.bc = null;
+    if (this.opts.channel) { try { this.bc = new BroadcastChannel(this.opts.channel); } catch { /* ingen */ } }
+  }
+
+  async init() {
+    const fileset = await FilesetResolver.forVisionTasks(this.opts.assetBase);
+    this.landmarker = await FaceLandmarker.createFromOptions(fileset, {
+      baseOptions: { modelAssetPath: this.opts.assetBase + "face_landmarker.task", delegate: "GPU" },
+      runningMode: "VIDEO",
+      numFaces: 1,
+      outputFaceBlendshapes: true,
+      outputFacialTransformationMatrixes: true,
+    });
+  }
+
+  async start(video) {
+    this.video = video;
+    this.stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
+      audio: false,
+    });
+    video.srcObject = this.stream;
+    await video.play();
+    this.running = true;
+    this._loop();
+  }
+
+  stop() {
+    this.running = false;
+    this.stream?.getTracks().forEach((t) => t.stop());
+  }
+
+  onUpdate(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
+
+  // Samla ~2 s med neutralt ansikte (blicka rakt fram, mun stängd, slappt ansikte)
+  calibrate(ms = 2000) {
+    return new Promise((resolve) => { this.calib = { until: performance.now() + ms, sum: {}, n: 0, resolve }; });
+  }
+
+  _loop() {
+    if (!this.running) return;
+    const v = this.video;
+    if (v.readyState >= 2 && v.currentTime !== this._lastTime) {
+      this._lastTime = v.currentTime;
+      const now = performance.now();
+      const res = this.landmarker.detectForVideo(v, now);
+      this._handle(res, now);
+    }
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => this._loop());
+    else requestAnimationFrame(() => this._loop());
+  }
+
+  _extractRaw(res) {
+    const lm = res.faceLandmarks?.[0];
+    const bs = res.faceBlendshapes?.[0]?.categories;
+    const mat = res.facialTransformationMatrixes?.[0]?.data;
+    if (!lm || !bs || !mat) return null;
+    const b = {}; for (const c of bs) b[c.categoryName] = c.score;
+
+    // Rotationsmatris (kolumnvis 4x4), normalisera kolumner om skala ingår
+    const col = (i) => { const x = mat[i * 4], y = mat[i * 4 + 1], z = mat[i * 4 + 2]; const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+    const [c0, c1, c2] = [col(0), col(1), col(2)];
+    const R = [[c0[0], c1[0], c2[0]], [c0[1], c1[1], c2[1]], [c0[2], c1[2], c2[2]]];
+    const deg = 180 / Math.PI;
+    const pitch = Math.asin(clamp(-R[1][2], -1, 1)) * deg; // nick (upp/ned)
+    const yaw = Math.atan2(R[0][2], R[2][2]) * deg;        // vrid (vänster/höger)
+    const roll = Math.atan2(R[1][0], R[1][1]) * deg;       // lutning (öra mot axel)
+
+    // Mungipsbredd: avstånd mungipa–mungipa delat med avstånd mellan ögonens yttre hörn
+    // (skalinvariant, oberoende av avstånd till kameran)
+    const mouthWidth = dist(lm[61], lm[291]) / (dist(lm[33], lm[263]) || 1);
+
+    const s = this.opts.sign;
+    return {
+      yaw: yaw * s.yaw, pitch: pitch * s.pitch, roll: roll * s.roll,
+      blinkL: b.eyeBlinkLeft ?? 0, blinkR: b.eyeBlinkRight ?? 0,
+      mouthOpen: b.jawOpen ?? 0,
+      smile: ((b.mouthSmileLeft ?? 0) + (b.mouthSmileRight ?? 0)) / 2,
+      tongueOut: b.tongueOut ?? 0,
+      mouthWidth,
+    };
+  }
+
+  _handle(res, t) {
+    const raw = this._extractRaw(res);
+    if (!raw) {
+      this.last = { t, tracking: false };
+      this._emit(this.last);
+      return;
+    }
+    // Filtrera
+    const f = {}; for (const k of RAW_KEYS) f[k] = this.filters[k].filter(raw[k], t);
+
+    // Kalibrering
+    if (this.calib) {
+      for (const k of RAW_KEYS) this.calib.sum[k] = (this.calib.sum[k] || 0) + raw[k];
+      this.calib.n++;
+      if (t >= this.calib.until && this.calib.n > 5) {
+        for (const k of RAW_KEYS) this.neutral[k] = this.calib.sum[k] / this.calib.n;
+        this.calibrated = true;
+        this.calib.resolve({ ...this.neutral });
+        this.calib = null;
+      }
+    }
+
+    const r = this.opts.range, er = this.opts.expressionRange, n = this.neutral;
+    const pose = (k) => clamp((f[k] - n[k]) / r[k], -1, 1);
+    const expr = (k) => clamp((f[k] - n[k]) / er[k], 0, 1);
+    // Mungipsbredd: -1 (smal/pucklad) .. +1 (bred)
+    const width = clamp((f.mouthWidth - n.mouthWidth) / er.mouthWidth, -1, 1);
+
+    const values = {
+      yaw: pose("yaw"), pitch: pose("pitch"), roll: pose("roll"),
+      blinkL: expr("blinkL"), blinkR: expr("blinkR"),
+      mouthOpen: expr("mouthOpen"), smile: expr("smile"), tongueOut: expr("tongueOut"),
+      mouthWidth: width,
+    };
+    // Raw blendshapes behöver ej neutral-subtraheras om ej kalibrerad -> använd direkt
+    if (!this.calibrated) for (const k of ["blinkL", "blinkR", "mouthOpen", "smile", "tongueOut"]) values[k] = clamp(f[k] / er[k], 0, 1);
+
+    // Digitala tillstånd med hysteres
+    const th = this.opts.thresholds;
+    for (const k of Object.keys(th)) {
+      const [on, off] = th[k];
+      const was = !!this.state[k];
+      this.state[k] = was ? values[k] > off : values[k] > on;
+    }
+
+    this.last = {
+      t, tracking: true, calibrated: !!this.calibrated,
+      values, // alla -1..1 (pose, mouthWidth) eller 0..1 (övriga)
+      degrees: { yaw: f.yaw - n.yaw, pitch: f.pitch - n.pitch, roll: f.roll - n.roll },
+      state: { ...this.state }, // true/false: blinkL, blinkR, mouthOpen, smile, tongueOut
+    };
+    this._emit(this.last);
+  }
+
+  _emit(p) {
+    for (const fn of this.listeners) fn(p);
+    this.bc?.postMessage(p);
+  }
+}
