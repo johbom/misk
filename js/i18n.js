@@ -327,6 +327,44 @@ const EN = {
   'Tysta allt': 'Silence everything',
   'Kortkommandon': 'Shortcuts',
   'Styrning': 'Control',
+  'Kopplingar – vad styr vad': 'Mappings – what controls what',
+  'Förslag: joystick': 'Suggestion: joystick',
+  'Kalibrera rörelseomfång': 'Calibrate range of movement',
+  'Anpassa rörelserna till dig': 'Fit the movements to you',
+  'Vrida (±grader)': 'Turn (±degrees)',
+  'Nicka (±grader)': 'Nod (±degrees)',
+  'Luta (±grader)': 'Tilt (±degrees)',
+  'Återställ omfång': 'Reset range',
+  'Dödzon': 'Dead zone',
+  'Små rörelser kring mitten räknas som stillastående. Höj den om markeringen darrar.': 'Small movements around the middle count as standing still. Raise it if the marker jitters.',
+  'Spara kalibreringen på den här enheten': 'Save the calibration on this device',
+  'Då behöver du inte kalibrera om varje gång. Det som sparas är några tal om ditt neutrala ansikte – ingen bild. Omfånget och dödzonen sparas med inställningarna.': 'Then you do not have to calibrate every time. What is saved is a few numbers about your neutral face – no picture. The range and dead zone are saved with the settings.',
+  'Spakar och avtryckare': 'Sticks and triggers',
+  'Dödzon för spakarna': 'Dead zone for the sticks',
+  'Tar bort darr och drift kring mitten. Höj den om spaken ger värden fast du inte rör den.': 'Removes jitter and drift around the middle. Raise it if the stick gives values when you are not touching it.',
+  'Öppna Kopplingar': 'Open Mappings',
+  'Skärm': 'Screen',
+  'Håll skärmen tänd': 'Keep the screen on',
+  'Skärmen går inte i vila medan appen är öppen och startad – bra när man spelar med ögon, kontakt eller ansikte och inte rör skärmen. Släpps när appen döljs.': 'The screen does not go to sleep while the app is open and started – good when playing with eyes, a switch or your face without touching the screen. Released when the app is hidden.',
+  'Den här webbläsaren kan inte hålla skärmen tänd.': 'This browser cannot keep the screen on.',
+  'Vänster spak – sidled': 'Left stick – sideways',
+  'Vänster spak – höjd': 'Left stick – up/down',
+  'Höger spak – sidled': 'Right stick – sideways',
+  'Höger spak – höjd': 'Right stick – up/down',
+  'Vänster avtryckare': 'Left trigger',
+  'Höger avtryckare': 'Right trigger',
+  'Avbryt': 'Cancel',
+  'ingen rörelse märktes': 'no movement detected',
+  'Omfånget är inställt:': 'The range is set:',
+  'Rörelseomfånget är kalibrerat.': 'The range of movement is calibrated.',
+  'Avbrutet. Det som hann mätas är sparat.': 'Cancelled. What was measured is saved.',
+  'Rörelseomfånget är som från början.': 'The range of movement is back to the defaults.',
+  'Kameran är på. Sparad kalibrering används – tryck på Kalibrera om den inte stämmer.': 'The camera is on. The saved calibration is used – press Calibrate if it does not fit.',
+  'Vrid huvudet så långt du kan åt båda hållen': 'Turn your head as far as you can in both directions',
+  'Nicka så långt du kan uppåt och nedåt': 'Nod as far as you can up and down',
+  'Luta huvudet så långt du kan åt båda hållen': 'Tilt your head as far as you can in both directions',
+  'Öppna munnen så mycket du kan': 'Open your mouth as wide as you can',
+  'Le så brett du kan': 'Smile as wide as you can',
   'Prova direkt här: rutorna spelar på Ackord, den sida du senast spelade på.': 'Try it right here: the pads play on Chords, the page you last played on.',
   'Prova direkt här: rutorna spelar på Toner, den sida du senast spelade på.': 'Try it right here: the pads play on Notes, the page you last played on.',
   'Funktioner (kortkommandon)': 'Functions (shortcuts)',
@@ -1115,6 +1153,9 @@ Object.assign(EN, {
 
 // Längre stycken med länkar och fetstil: hela innehållet byts (data-i18n i index.html)
 const EN_HTML = {
+  'links-hint': 'Map a movement – with your face or the joystick sticks and triggers – to a function: play a pad, choose a pad across the whole range, control the sound or a slider. You can mix sources, for example choose the pad with the stick and play with your mouth.',
+  'face-fit-hint': 'The range is how far a movement has to go to count as full. If you cannot reach that far, lower the numbers, or press Calibrate range of movement and make your biggest movement in each direction.',
+  'gp-axes-hint': 'The sticks and triggers can control smoothly, not just on and off: choose a pad across the whole range, the sound and sliders. Add mappings under Mappings. Here you see what is measured right now (move the stick).',
   'face-hint': 'Control the app with your face through the camera: turn, nod and tilt your head, blink, open your mouth, the width of your mouth corners, smile and stick out your tongue. You choose which movement controls what. The picture is processed on the device only and is never stored. The camera is only on while you have turned it on yourself.',
   'face-tips': '<strong>Threshold</strong> is how far the movement has to go (0–100 %) to count. <strong>Hold</strong> is how long it has to be held before anything happens – set a few hundred ms on blinking, so an ordinary blink does not count. Sliders (volume, vibrato, tempo …) follow the movement between <strong>From</strong> and <strong>To</strong>. If a direction goes the wrong way: pick the other direction on the row. Calibrate first, with a relaxed face and your mouth closed.',
   'gamepad-hint': 'Connect a joystick or game controller (USB or Bluetooth) and press a button. Two ways to use it:',
@@ -1178,7 +1219,7 @@ const EN_HTML = {
     microphone is on. The recording stays on the device: it is not uploaded or sent to TFH or anyone else, and it is not
     included in presets or exported preset files. It stays until you remove it (<em>✕ Delete</em> on Notes, a new recording,
     or <em>Erase stored data</em> below).</li>
-    <li><strong>The camera – only for face control, and only when you turn it on:</strong> under Settings → Control → Face you can control the app with your face. Only then does the browser ask for permission to use the camera. The picture is processed entirely on the device, by a model that comes with the app; it is not stored, not recorded and not sent to TFH or anyone else. The camera is closed when you turn the function off or when the app is hidden. Eye gaze is handled by the device's own eye-gaze system, like an ordinary mouse pointer – the app only sees where the pointer is and does not store it.</li>
+    <li><strong>The camera – only for face control, and only when you turn it on:</strong> under Settings → Control → Face you can control the app with your face. Only then does the browser ask for permission to use the camera. The picture is processed entirely on the device, by a model that comes with the app; it is not stored, not recorded and not sent to TFH or anyone else. The camera is closed when you turn the function off or when the app is hidden. If you yourself turn on Save the calibration, a few numbers about your neutral face (no picture) are stored on the device until you turn it off. Eye gaze is handled by the device's own eye-gaze system, like an ordinary mouse pointer – the app only sees where the pointer is and does not store it.</li>
     <li><strong>MIDI:</strong> if you connect a MIDI instrument, the browser asks for permission first. The notes only go to
     your own connected devices.</li>
     <li><strong>Links</strong> to specialneedstoys.com and other websites lead to pages with their own terms and their own statistics.</li>`,

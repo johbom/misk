@@ -25,8 +25,18 @@ const FACE_SOURCES = [
   { id: 'mouthWidth', name: 'Bredd på mungipor', bi: true, plus: 'bred', minus: 'smal' },
   { id: 'smile', name: 'Le', bi: false },
   { id: 'tongueOut', name: 'Tunga ut', bi: false },
+  // Joystick: spakar (−1…+1) och avtryckare (0…1). Upp och höger är plus.
+  { id: 'gpLX', family: 'gp', name: 'Vänster spak – sidled', bi: true, plus: 'åt höger', minus: 'åt vänster' },
+  { id: 'gpLY', family: 'gp', name: 'Vänster spak – höjd', bi: true, plus: 'uppåt', minus: 'nedåt' },
+  { id: 'gpRX', family: 'gp', name: 'Höger spak – sidled', bi: true, plus: 'åt höger', minus: 'åt vänster' },
+  { id: 'gpRY', family: 'gp', name: 'Höger spak – höjd', bi: true, plus: 'uppåt', minus: 'nedåt' },
+  { id: 'gpLT', family: 'gp', name: 'Vänster avtryckare', bi: false },
+  { id: 'gpRT', family: 'gp', name: 'Höger avtryckare', bi: false },
 ];
 const FACE_SRC = Object.fromEntries(FACE_SOURCES.map((s) => [s.id, s]));
+// Källorna kommer från två håll: kameran (ansikte) och joysticken (gp). Varje håll har sin egen mätning.
+const faceFamily = (id) => FACE_SRC[id]?.family || 'face';
+const FACE_FAMILY_NAMES = { face: 'Ansikte', gp: 'Joystick' };
 
 // ---------- Mål ----------
 // Reglage som går att styra kontinuerligt (id på <input type="range">)
@@ -91,6 +101,13 @@ const FACE_SUGGEST_ZONE = [
   { src: 'yaw', tgt: 'pos', from: 0, to: 100 },
   { src: 'roll', tgt: 'sl:volume', from: 20, to: 100 },
 ];
+// Förslag för joystick: vänster spak sidled väljer ruta när höger avtryckare hålls, höger spak höjd ger läge på rutan,
+// vänster avtryckare styr volymen
+const FACE_SUGGEST_GP = [
+  { src: 'gpLX', tgt: 'zone', n: 0, gate: 'gpRT', gon: 40 },
+  { src: 'gpRY', tgt: 'pos', from: 0, to: 100 },
+  { src: 'gpLT', tgt: 'sl:volume', from: 100, to: 20, inv: false },
+];
 
 function faceRows() {
   try {
@@ -109,8 +126,15 @@ const face = {
   on: false, // kameran är igång
   busy: false,
   st: [], // körtillstånd per rad (följer faceRows() i ordning)
-  last: null, // senaste mätningen
+  last: null, // senaste mätningen från kameran
+  lastGp: null, // senaste mätningen från joysticken
+  rangeMs: { prep: 1200, measure: 3500 }, // tider i kalibreringen av rörelseomfånget
 };
+const FACE_GP_DEAD_DEFAULT = 0.12;
+
+// Alla källors senaste värden: kamerans (om ansiktet syns) och joystickens. Saknas ett värde räknas det som 0.
+const faceValues = () => ({ ...(face.last?.tracking ? face.last.values : {}), ...(face.lastGp?.values || {}) });
+const faceTracking = (family) => (family === 'gp' ? !!face.lastGp?.tracking : !!face.last?.tracking);
 const FACE_REPEAT_DELAY = 420;
 const FACE_REPEAT = 200;
 
@@ -134,7 +158,7 @@ const facePads = () => (isPlayTab() ? visiblePads() : facePlayPage() === 'chords
 
 // Styrkan 0…1 som raden ser (på/av-jämförelsen och mätaren)
 function faceMag(row, p) {
-  const v = p.values[row.src];
+  const v = p.values[row.src] ?? 0;
   const s = FACE_SRC[row.src];
   const x = s.bi ? (row.side === '-' ? -v : v) : v;
   return faceClamp(x, 0, 1);
@@ -186,15 +210,18 @@ function faceUp(row, st) {
   else if (row.tgt === 'switch2') faceKey('keyup', 2);
 }
 
-// Släpp allt som hålls (ansiktet försvann, kameran stängs, kopplingarna ändras)
-function faceReleaseAll() {
+// Släpp allt som hålls (ansiktet försvann, kameran stängs, kopplingarna ändras). Med familj ('face' eller 'gp') bara
+// kopplingarna från den källan (t.ex. när joysticken kopplas bort men kameran är kvar).
+function faceReleaseAll(family) {
   const rows = faceRows();
   face.st.forEach((st, i) => {
     if (!st) return;
+    if (family && rows[i] && faceFamily(rows[i].src) !== family) return;
     if (rows[i] && (st.down || rows[i].tgt === 'zone')) faceUp(rows[i], st);
     faceRestoreSynth(st);
+    if (family) face.st[i] = undefined;
   });
-  face.st = [];
+  if (!family) face.st = [];
 }
 
 // ---------- Reglage ----------
@@ -236,7 +263,7 @@ function faceSetPos(frac) {
 function faceZone(row, p, st) {
   const pads = facePads();
   const n = Math.min(pads.length, Number(row.n) > 0 ? Number(row.n) : pads.length);
-  const v = p.values[row.src];
+  const v = p.values[row.src] ?? 0;
   let t = FACE_SRC[row.src].bi ? (v + 1) / 2 : v;
   if (row.inv) t = 1 - t;
   const raw = faceClamp(t, 0, 0.9999) * n;
@@ -245,7 +272,8 @@ function faceZone(row, p, st) {
   if (st.zone != null && st.zone < n && raw > st.zone - 0.15 && raw < st.zone + 1.15) idx = st.zone;
   let gateOn = true;
   if (row.gate) {
-    const g = FACE_SRC[row.gate].bi ? Math.abs(p.values[row.gate]) : p.values[row.gate];
+    const gv = p.values[row.gate] ?? 0;
+    const g = FACE_SRC[row.gate].bi ? Math.abs(gv) : gv;
     const th = faceClamp(Number(row.gon) / 100, 0.05, 0.95);
     st.gate = st.gate ? g > th * 0.7 : g > th;
     gateOn = st.gate;
@@ -278,22 +306,24 @@ function faceRestoreSynth(st) {
 }
 
 // ---------- Varje mätning ----------
-function faceHandle(p) {
-  face.last = p;
+function faceHandle(p0, family = 'face') {
+  if (family === 'gp') face.lastGp = p0; else face.last = p0;
   const rows = faceRows();
-  if (!p.tracking) {
-    faceReleaseAll();
+  if (!p0.tracking) {
+    faceReleaseAll(family);
     faceRenderLive();
     return;
   }
+  const p = { ...p0, values: faceValues() }; // (båda källornas värden, så att t.ex. en grind kan komma från ett annat håll)
   const now = p.t;
   rows.forEach((row, i) => {
+    if (faceFamily(row.src) !== family) return;
     const st = face.st[i] || (face.st[i] = { active: false, since: 0, fired: false, next: 0, down: false });
     const tg = faceTarget(row.tgt);
     if (!tg) return;
     if (tg.zone) { faceZone(row, p, st); return; }
     if (tg.cont) {
-      const v = p.values[row.src];
+      const v = p.values[row.src] ?? 0;
       let x = FACE_SRC[row.src].bi ? (v + 1) / 2 : v;
       if (row.inv) x = 1 - x;
       const a = faceClamp(Number(row.from) / 100, 0, 1), b = faceClamp(Number(row.to) / 100, 0, 1);
@@ -345,19 +375,22 @@ async function faceStart() {
     if (!face.fc) {
       const mod = await import('./face/engine.js');
       face.fc = new mod.FaceControl();
-      face.fc.onUpdate(faceHandle);
+      face.fc.onUpdate((p) => faceHandle(p, 'face'));
       await face.fc.init();
     }
+    faceApplyRange();
     faceStatus('Startar kameran …');
     await face.fc.start($('face-video'));
+    const reused = faceCalLoad(); // sparad kalibrering (bara om man själv slagit på det)
     face.on = true;
     document.body.classList.add('face-on');
     $('face-toggle').setAttribute('aria-pressed', 'true');
     $('face-toggle').querySelector('span').textContent = t('Stäng av kameran');
     $('face-calibrate').disabled = false;
+    $('face-calibrate-range').disabled = false;
     $('face-view').hidden = false;
     faceApplyView();
-    faceStatus('Kameran är på. Titta rakt fram och tryck på Kalibrera.');
+    faceStatus(reused ? 'Kameran är på. Sparad kalibrering används – tryck på Kalibrera om den inte stämmer.' : 'Kameran är på. Titta rakt fram och tryck på Kalibrera.');
     log(t('Ansiktsstyrning på.'));
   } catch (err) {
     faceStatus(`Det gick inte: ${err.message || err}`);
@@ -379,6 +412,8 @@ function faceStop() {
   const tg = $('face-toggle');
   if (tg) { tg.setAttribute('aria-pressed', 'false'); tg.querySelector('span').textContent = t('Slå på kameran'); }
   if ($('face-calibrate')) $('face-calibrate').disabled = true;
+  if ($('face-calibrate-range')) $('face-calibrate-range').disabled = true;
+  faceRangeRun++; // avbryter en pågående mätning av omfånget
   if ($('face-view')) $('face-view').hidden = true;
   faceApplyView();
   faceStatus('Kameran är av.');
@@ -390,6 +425,7 @@ async function faceCalibrate() {
   faceStatus('Kalibrerar … titta rakt fram med slappt ansikte och stängd mun.');
   await face.fc.calibrate(2000);
   $('face-calibrate').disabled = false;
+  faceCalStore();
   faceStatus('Kalibrerad. Rörelserna räknas nu från det här läget.');
   log(t('Ansiktsstyrning kalibrerad.'));
 }
@@ -404,7 +440,7 @@ function faceApplyView() {
   const pct = Number(ui.faceOpacity.value) || 40;
   $('face-opacity-value').textContent = `${pct} %`;
   document.documentElement.style.setProperty('--face-opacity', pct / 100);
-  document.body.classList.toggle('face-hud', face.on && ui.faceHud.checked && faceRows().length > 0);
+  document.body.classList.toggle('face-hud', ui.faceHud.checked && faceRows().some((r) => (faceFamily(r.src) === 'gp' ? gpConnected().length > 0 : face.on)));
   const show = face.on && mode !== 'off';
   if (show && v.srcObject !== face.fc.stream) { v.srcObject = face.fc.stream; v.play().catch(() => {}); }
   if (!show) v.srcObject = null;
@@ -430,8 +466,9 @@ function faceHudBuild() {
   faceApplyView();
 }
 
-function faceHudUpdate(rows, p) {
+function faceHudUpdate(rows) {
   if (!face.hud || !ui.faceHud.checked) return;
+  const p = { values: faceValues() };
   face.hud.forEach((h, i) => {
     const row = rows[i];
     const st = face.st[i];
@@ -439,7 +476,7 @@ function faceHudUpdate(rows, p) {
     const tg = faceTarget(row.tgt);
     let w, txt, on = false;
     if (tg?.cont) { w = st.f ?? 0; txt = st.txt ?? ''; on = !!st.live; }
-    else { w = p?.tracking ? faceMag(row, p) : 0; on = !!st.active; txt = on ? t('på') : ''; }
+    else { w = faceTracking(faceFamily(row.src)) ? faceMag(row, p) : 0; on = !!st.active; txt = on ? t('på') : ''; }
     const wp = Math.round(faceClamp(w, 0, 1) * 100);
     if (wp !== h.w) { h.w = wp; h.bar.style.width = `${wp}%`; }
     if (txt !== h.txt) { h.txt = txt; h.val.textContent = txt; }
@@ -449,6 +486,14 @@ function faceHudUpdate(rows, p) {
 
 // ---------- Gränssnittet ----------
 const faceOpt = (v, label, sel) => `<option value="${v}"${sel ? ' selected' : ''}>${label}</option>`;
+
+// Källor i grupper (Ansikte / Joystick)
+function faceSourceOptions(cur, withEmpty) {
+  const groups = {};
+  FACE_SOURCES.forEach((x) => { (groups[faceFamily(x.id)] ||= []).push(x); });
+  return (withEmpty ? faceOpt('', t('Alltid'), !cur) : '')
+    + Object.entries(groups).map(([g, list]) => `<optgroup label="${t(FACE_FAMILY_NAMES[g])}">${list.map((x) => faceOpt(x.id, t(x.name), x.id === cur)).join('')}</optgroup>`).join('');
+}
 
 function faceTargetOptions(cur, src) {
   const all = faceTargetList || (faceTargetList = faceTargets());
@@ -470,13 +515,13 @@ function faceRowHtml(row) {
     : '';
   return `<div class="face-row" role="group">
     <label class="face-f"><span>${t('När jag')}</span>
-      <select data-k="src">${FACE_SOURCES.map((x) => faceOpt(x.id, t(x.name), x.id === row.src)).join('')}</select></label>
+      <select data-k="src">${faceSourceOptions(row.src)}</select></label>
     ${s.bi && !cont ? `<label class="face-f"><span>${t('Riktning')}</span><select data-k="side">${sideOpts}</select></label>` : ''}
     <label class="face-f face-wide"><span>${t('styr')}</span>
       <select data-k="tgt">${faceTargetOptions(row.tgt, row.src)}</select></label>
     ${zone ? `
       <label class="face-f"><span>${t('Antal rutor (0 = alla)')}</span><input type="number" data-k="n" min="0" max="32" step="1" value="${row.n}"></label>
-      <label class="face-f"><span>${t('Spela när')}</span><select data-k="gate">${faceOpt('', t('Alltid'), !row.gate)}${FACE_SOURCES.map((x) => faceOpt(x.id, t(x.name), x.id === row.gate)).join('')}</select></label>
+      <label class="face-f"><span>${t('Spela när')}</span><select data-k="gate">${faceSourceOptions(row.gate, true)}</select></label>
       ${row.gate ? `<label class="face-f"><span>${t('Tröskel (%)')}</span><input type="number" data-k="gon" min="10" max="90" step="5" value="${row.gon}"></label>` : ''}
       <label class="face-f face-chk"><input type="checkbox" data-k="inv"${row.inv ? ' checked' : ''}> <span>${t('Omvänt')}</span></label>`
     : cont ? `
@@ -536,32 +581,46 @@ function faceTryHint() {
   if (el.dataset.msg !== msg) { el.dataset.msg = msg; el.textContent = t(msg); }
 }
 
-// Live: värdet per källa (så man ser vad som rör sig) och mätaren på varje rad
+// Live: värdet per ansiktskälla (så man ser vad som rör sig), och mätare och värde på varje rad
 function faceRenderLive() {
   const p = face.last;
   const live = $('face-live');
-  if (!live || !face.on) return;
-  if (!live.children.length) {
-    live.innerHTML = FACE_SOURCES.map((s) => `<div class="face-lv" data-src="${s.id}"><span>${t(s.name)}</span><div class="bar${s.bi ? ' bi' : ''}"><i></i></div><output>0.00</output></div>`).join('');
+  if (live && face.on) {
+    if (!live.children.length) {
+      live.innerHTML = FACE_SOURCES.filter((s) => faceFamily(s.id) === 'face').map((s) => `<div class="face-lv" data-src="${s.id}"><span>${t(s.name)}</span><div class="bar${s.bi ? ' bi' : ''}"><i></i></div><output>0.00</output></div>`).join('');
+    }
+    const tracking = !!p?.tracking;
+    $('face-view').classList.toggle('lost', !tracking);
+    faceLiveBars(live, tracking ? p.values : null);
   }
-  const tracking = !!p?.tracking;
-  $('face-view').classList.toggle('lost', !tracking);
-  live.querySelectorAll('.face-lv').forEach((el) => {
+  faceRenderRows();
+}
+
+// Staplarna för en lista med källor (ansikte eller joystick). values = null: allt noll.
+function faceLiveBars(box, values) {
+  box.querySelectorAll('.face-lv').forEach((el) => {
     const s = FACE_SRC[el.dataset.src];
-    const v = tracking ? p.values[s.id] : 0;
+    const v = values ? (values[s.id] ?? 0) : 0;
     const bar = el.querySelector('i');
     if (s.bi) { bar.style.left = v < 0 ? `${50 + v * 50}%` : '50%'; bar.style.width = `${Math.abs(v) * 50}%`; }
     else { bar.style.left = '0'; bar.style.width = `${v * 100}%`; }
     el.querySelector('output').textContent = v.toFixed(2);
   });
+}
+
+// Raderna under Kopplingar och panelen på spelsidan (både ansikte och joystick)
+function faceRenderRows() {
   const rows = faceRows();
+  const values = faceValues();
   faceTryHint();
-  faceHudUpdate(rows, p);
+  faceHudUpdate(rows);
   document.querySelectorAll('#face-rows .face-row').forEach((el, i) => {
     const row = rows[i];
     if (!row) return;
     const tg = faceTarget(row.tgt);
-    const m = tracking ? (tg?.cont ? (FACE_SRC[row.src].bi ? (p.values[row.src] + 1) / 2 : p.values[row.src]) : faceMag(row, p)) : 0;
+    const tracking = faceTracking(faceFamily(row.src));
+    const v = values[row.src] ?? 0;
+    const m = tracking ? (tg?.cont ? (FACE_SRC[row.src].bi ? (v + 1) / 2 : v) : faceMag(row, { values })) : 0;
     el.querySelector('.face-meter i').style.width = `${faceClamp(m, 0, 1) * 100}%`;
     // Värdet i klartext på raden (t.ex. "7/12 · B4", "5.3 kHz", "på"), så att man ser vad kopplingen gör medan man provar
     const stt = face.st[i];
@@ -572,6 +631,151 @@ function faceRenderLive() {
   });
 }
 
+// ---------- Joystick: spakar och avtryckare som kontinuerlig styrning ----------
+// Anropas av js/gamepad.js varje bildruta medan en joystick är ansluten. Mäter bara när någon koppling eller
+// joystickpanelen behöver det. Dödzonen (Styrning → Joystick) tar bort darr och drift kring mitten.
+const gpDeadzone = (v, d) => (Math.abs(v) <= d ? 0 : Math.sign(v) * (Math.abs(v) - d) / (1 - d));
+const faceUsesGp = () => faceRows().some((r) => faceFamily(r.src) === 'gp' || (r.gate && faceFamily(r.gate) === 'gp'));
+// Vänster spak används av en koppling: då ska den inte också flytta markeringen (js/gamepad.js)
+const faceUsesLeftStick = () => faceRows().some((r) => r.src === 'gpLX' || r.src === 'gpLY' || r.gate === 'gpLX' || r.gate === 'gpLY');
+
+function faceGamepadFrame() {
+  const pads = typeof gpConnected === 'function' ? gpConnected() : [];
+  if (!pads.length) {
+    if (face.lastGp) { face.lastGp = null; faceReleaseAll('gp'); faceRenderRows(); faceApplyView(); }
+    return;
+  }
+  const box = $('gp-live');
+  const liveVisible = !!box && box.offsetParent !== null;
+  if (!faceUsesGp() && !liveVisible) return;
+  const pad = pads[0];
+  const d = (Number(ui.gpDead.value) || 0) / 100;
+  const ax = pad.axes || [];
+  const trig = (i) => {
+    const b = pad.buttons?.[i];
+    return b ? faceClamp(b.value ?? (b.pressed ? 1 : 0), 0, 1) : 0;
+  };
+  const values = {
+    gpLX: gpDeadzone(faceClamp(ax[0] ?? 0, -1, 1), d), gpLY: gpDeadzone(faceClamp(-(ax[1] ?? 0), -1, 1), d),
+    gpRX: gpDeadzone(faceClamp(ax[2] ?? 0, -1, 1), d), gpRY: gpDeadzone(faceClamp(-(ax[3] ?? 0), -1, 1), d),
+    gpLT: trig(6), gpRT: trig(7),
+  };
+  const first = !face.lastGp;
+  if (liveVisible) {
+    if (!box.children.length) {
+      box.innerHTML = FACE_SOURCES.filter((s) => faceFamily(s.id) === 'gp').map((s) => `<div class="face-lv" data-src="${s.id}"><span>${t(s.name)}</span><div class="bar${s.bi ? ' bi' : ''}"><i></i></div><output>0.00</output></div>`).join('');
+    }
+    faceLiveBars(box, values);
+  }
+  faceHandle({ t: performance.now(), tracking: true, values }, 'gp');
+  if (first) faceApplyView(); // (panelen på spelsidan visas när joysticken börjar mätas)
+}
+
+// ---------- Rörelseomfång, dödzon och sparad kalibrering ----------
+// Utslaget som räknas som "fullt" är som standard ±30° vridning, ±20° nick och ±25° lutning. Den som inte når så långt kan
+// mäta sitt eget omfång: Kalibrera rörelseomfång ber om största rörelsen åt varje håll och ställer in skalan efter den.
+// Omfånget sparas med inställningarna (följer med i Mina presets). Själva kalibreringen (neutralläget) sparas bara på
+// enheten och bara om man själv slår på det (Spara kalibreringen), och kan aldrig innehålla någon bild.
+const FACE_RANGE_DEF = { yaw: 30, pitch: 20, roll: 25 };
+const FACE_EXP_DEF = { mouthOpen: 0.5, smile: 0.5 };
+const FACE_RANGE_STEPS = [
+  { key: 'yaw', bi: true, text: 'Vrid huvudet så långt du kan åt båda hållen' },
+  { key: 'pitch', bi: true, text: 'Nicka så långt du kan uppåt och nedåt' },
+  { key: 'roll', bi: true, text: 'Luta huvudet så långt du kan åt båda hållen' },
+  { key: 'mouthOpen', bi: false, text: 'Öppna munnen så mycket du kan' },
+  { key: 'smile', bi: false, text: 'Le så brett du kan' },
+];
+const FACE_CAL_KEY = 'hoverPadsFaceCal';
+
+function faceRangeStored() {
+  try { const o = JSON.parse(ui.faceRange.value || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; }
+}
+function faceRangeSave(o) {
+  ui.faceRange.value = Object.keys(o).length ? JSON.stringify(o) : '';
+  saveSettings();
+}
+// Motorn följer de sparade värdena (anropas när motorn skapas, när omfånget ändras och efter ett laddat preset)
+function faceApplyRange() {
+  const dead = (Number(ui.faceDead.value) || 0) / 100;
+  $('face-dead-value').textContent = `${Math.round(dead * 100)} %`;
+  $('gp-dead-value').textContent = `${Number(ui.gpDead.value) || 0} %`;
+  if (!face.fc) return;
+  const r = faceRangeStored(), o = face.fc.opts;
+  for (const k of Object.keys(FACE_RANGE_DEF)) { o.range[k] = Number(r[k]) > 0 ? Number(r[k]) : FACE_RANGE_DEF[k]; o.dead[k] = dead; }
+  for (const k of Object.keys(FACE_EXP_DEF)) o.expressionRange[k] = Number(r[k]) > 0 ? Number(r[k]) : FACE_EXP_DEF[k];
+}
+// Siffrorna under Anpassa följer det sparade omfånget
+function faceRangeRender() {
+  const r = faceRangeStored();
+  for (const k of Object.keys(FACE_RANGE_DEF)) {
+    const el = $(`face-range-${k}`);
+    if (el && document.activeElement !== el) el.value = Number(r[k]) > 0 ? r[k] : FACE_RANGE_DEF[k];
+  }
+  faceApplyRange();
+  if ($('face-range-reset')) $('face-range-reset').disabled = !ui.faceRange.value;
+}
+
+function faceCalSaved() { try { return JSON.parse(localStorage.getItem(FACE_CAL_KEY) || 'null'); } catch { return null; } }
+function faceCalStore() {
+  if (!$('face-savecal').checked) return;
+  const neutral = face.fc?.calibrated ? face.fc.getNeutral() : (faceCalSaved()?.neutral ?? null);
+  try { localStorage.setItem(FACE_CAL_KEY, JSON.stringify({ neutral, t: Date.now() })); } catch { /* ingen lagring */ }
+}
+function faceCalLoad() {
+  const c = faceCalSaved();
+  if (!c?.neutral || !face.fc) return false;
+  face.fc.setNeutral(c.neutral);
+  return true;
+}
+
+let faceRangeRun = 0; // ökas när en körning startar eller avbryts
+async function faceCalibrateRange() {
+  const btn = $('face-calibrate-range');
+  if (faceRangeRun && btn.dataset.running) { faceRangeRun++; return; } // andra trycket avbryter
+  if (!face.on) return;
+  const run = ++faceRangeRun;
+  btn.dataset.running = '1';
+  btn.querySelector('span').textContent = t('Avbryt');
+  $('face-calibrate').disabled = true;
+  const stored = faceRangeStored();
+  const result = [];
+  try {
+    if (!face.fc.calibrated) await faceCalibrate(); // omfånget mäts från neutralläget
+    for (let i = 0; i < FACE_RANGE_STEPS.length; i++) {
+      const s = FACE_RANGE_STEPS[i];
+      const label = `${i + 1}/${FACE_RANGE_STEPS.length} ${t(s.text)}`;
+      faceStatus(`${label} …`);
+      await new Promise((r) => setTimeout(r, face.rangeMs.prep));
+      if (run !== faceRangeRun) break;
+      let top = 0;
+      const t0 = performance.now();
+      while (performance.now() - t0 < face.rangeMs.measure) {
+        if (run !== faceRangeRun) break;
+        const rel = face.last?.rel?.[s.key];
+        if (Number.isFinite(rel)) top = Math.max(top, s.bi ? Math.abs(rel) : rel);
+        faceStatus(`${label} – ${Math.ceil((face.rangeMs.measure - (performance.now() - t0)) / 1000)} s`);
+        await new Promise((r) => setTimeout(r, 80));
+      }
+      if (run !== faceRangeRun) break;
+      if (s.bi ? top >= 3 : top >= 0.05) { // en märkbar rörelse: skalan blir 85 % av den största
+        stored[s.key] = s.bi ? faceClamp(Math.round(top * 0.85), 5, 60) : faceClamp(Math.round(top * 0.85 * 100) / 100, 0.08, 1);
+        result.push(s.bi ? `${t(FACE_SRC[s.key].name)} ±${stored[s.key]}°` : `${t(FACE_SRC[s.key].name)} ${Math.round(stored[s.key] * 100)} %`);
+      } else result.push(`${t(FACE_SRC[s.key].name)}: ${t('ingen rörelse märktes')}`);
+      faceRangeSave(stored);
+      faceRangeRender();
+    }
+    if (run === faceRangeRun) {
+      faceStatus(`${t('Omfånget är inställt:')} ${result.join(', ')}.`);
+      log(t('Rörelseomfånget är kalibrerat.'));
+    } else faceStatus('Avbrutet. Det som hann mätas är sparat.');
+  } finally {
+    delete btn.dataset.running;
+    btn.querySelector('span').textContent = t('Kalibrera rörelseomfång');
+    if (face.on) $('face-calibrate').disabled = false;
+    faceCalStore();
+  }
+}
+
 function setupFace() {
   if (!$('face-set')) return;
   if (!navigator.mediaDevices?.getUserMedia) {
@@ -580,6 +784,33 @@ function setupFace() {
   }
   $('face-toggle').addEventListener('click', () => (face.on ? faceStop() : faceStart()));
   $('face-calibrate').addEventListener('click', faceCalibrate);
+  $('face-calibrate-range').addEventListener('click', faceCalibrateRange);
+  // Rörelseomfånget för hand (grader som motsvarar fullt utslag)
+  for (const k of Object.keys(FACE_RANGE_DEF)) {
+    $(`face-range-${k}`).addEventListener('change', (e) => {
+      const o = faceRangeStored();
+      o[k] = faceClamp(Math.round(Number(e.target.value)) || FACE_RANGE_DEF[k], 5, 60);
+      faceRangeSave(o);
+      faceRangeRender();
+    });
+  }
+  $('face-range-reset').addEventListener('click', () => { ui.faceRange.value = ''; saveSettings(); faceRangeRender(); faceStatus('Rörelseomfånget är som från början.'); });
+  ui.faceDead.addEventListener('input', faceApplyRange);
+  ui.gpDead.addEventListener('input', faceApplyRange);
+  // Spara kalibreringen på den här enheten (valfritt)
+  $('face-savecal').checked = !!faceCalSaved();
+  $('face-savecal').addEventListener('change', () => {
+    if ($('face-savecal').checked) faceCalStore();
+    else { try { localStorage.removeItem(FACE_CAL_KEY); } catch { /* ingen lagring */ } }
+  });
+  $('face-suggest-gp').addEventListener('click', () => {
+    faceReleaseAll();
+    faceSaveRows(FACE_SUGGEST_GP.map((r) => ({ ...FACE_DEFAULT_ROW, ...r })));
+    faceRender();
+  });
+  $('gp-go-links').addEventListener('click', () => showControlSub('links'));
+  window.addEventListener('gamepadconnected', faceApplyView); // panelen på spelsidan följer om joysticken syns
+  faceRangeRender();
   ui.faceShow.addEventListener('change', faceApplyView);
   ui.faceHud.addEventListener('change', faceApplyView);
   ui.faceOpacity.addEventListener('input', faceApplyView);

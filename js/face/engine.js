@@ -34,6 +34,8 @@ export class FaceControl {
       range: { yaw: 30, pitch: 20, roll: 25 },
       // Hur mycket uttryck över neutralt som motsvarar 1.0 (blendshape-enheter)
       expressionRange: { blinkL: 0.6, blinkR: 0.6, mouthOpen: 0.5, smile: 0.5, tongueOut: 1, mouthWidth: 0.1 },
+      // Dödzon (andel av utslaget): små rörelser kring neutralläget räknas som stillastående
+      dead: { yaw: 0.05, pitch: 0.05, roll: 0.05 },
       // Tecken per pose-axel – justera om en riktning känns åt fel håll
       sign: { yaw: -1, pitch: -1, roll: 1 }, // (testat: utan vändning blev vridning och nick spegelvända)
       // Trösklar (på/av med hysteres) för digitala tillstånd
@@ -184,7 +186,8 @@ export class FaceControl {
     }
 
     const r = this.opts.range, er = this.opts.expressionRange, n = this.neutral;
-    const pose = (k) => clamp((f[k] - n[k]) / r[k], -1, 1);
+    const dz = (v, d) => (Math.abs(v) <= d ? 0 : Math.sign(v) * (Math.abs(v) - d) / (1 - d));
+    const pose = (k) => dz(clamp((f[k] - n[k]) / r[k], -1, 1), this.opts.dead[k] || 0);
     const expr = (k) => clamp((f[k] - n[k]) / er[k], 0, 1);
     // Mungipsbredd: -1 (smal/pucklad) .. +1 (bred)
     // (utan kalibrering finns ingen neutral bredd att jämföra med: 0)
@@ -211,9 +214,17 @@ export class FaceControl {
       t, tracking: true, calibrated: !!this.calibrated,
       values, // alla -1..1 (pose, mouthWidth) eller 0..1 (övriga)
       degrees: { yaw: f.yaw - n.yaw, pitch: f.pitch - n.pitch, roll: f.roll - n.roll },
+      rel: Object.fromEntries(RAW_KEYS.map((k) => [k, f[k] - n[k]])), // avvikelse från neutralläget (grader eller uttrycksenheter), för att mäta omfånget
       state: { ...this.state }, // true/false: blinkL, blinkR, mouthOpen, smile, tongueOut
     };
     this._emit(this.last);
+  }
+
+  // Neutralläget (kalibreringen) kan sparas och läsas in igen
+  getNeutral() { return { ...this.neutral }; }
+  setNeutral(n) {
+    for (const k of RAW_KEYS) if (Number.isFinite(n?.[k])) this.neutral[k] = n[k];
+    this.calibrated = true;
   }
 
   _emit(p) {

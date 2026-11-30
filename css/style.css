@@ -1183,7 +1183,7 @@ html.high-contrast #control-nav button.on { background: #ffd400; color: #000; }
 #settings .control-sub:is([data-sub="mouse"], [data-sub="switch"]) > fieldset { flex: 1 1 360px; max-width: 640px; }
 /* Tangentbord, joystick och ansikte: hela bredden, och block i stället för kolumnflex – flexen mäter rutnätet
    (en knapp per ruta) vid fel bredd och lämnar ett tomrum under det */
-#settings .control-sub:is([data-sub="keys"], [data-sub="gamepad"], [data-sub="face"]) > fieldset { flex-basis: 100%; display: block; }
+#settings .control-sub:is([data-sub="keys"], [data-sub="gamepad"], [data-sub="face"], [data-sub="links"]) > fieldset { flex-basis: 100%; display: block; }
 /* Panelen Visning */
 #settings .panel[data-panel="display"] > fieldset { flex: 1 1 360px; max-width: 640px; }
 /* Kortkommandon: funktion | tangent | joystick | ✕ */
@@ -2238,3 +2238,13 @@ h4.step .set-icon { width: 20px; height: 20px; color: var(--accent); }
 
 .face-val { grid-column: 1 / -1; min-height: 1.15em; text-align: right; font-weight: 600; font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--accent); }
 .face-row.on .face-val { color: #3ddc84; }
+
+/* Joystickens spakar, rörelseomfång och Kopplingar */
+#gp-live { display: grid; gap: 4px; margin: 8px 0 12px; max-width: 560px; }
+.face-fit { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 8px 0 12px; }
+.face-fit .face-f { min-width: 7.5em; }
+.face-fit input[type="number"] { width: 6em; }
+#face-set .slider, #gamepad-set .slider { max-width: 560px; }
+#face-set label.check { margin-top: 10px; }
+#gamepad-set h4.step::before { display: none; }
+#links-set .face-btns { margin: 10px 0; }

@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Hover Pads" />
   <meta name="theme-color" content="#12131a" />
   <title>Hover Pads – ljud &amp; MIDI</title>
-  <link rel="stylesheet" href="css/style.css?v=225" />
+  <link rel="stylesheet" href="css/style.css?v=228" />
   <script>
     // Visa fel direkt på skärmen (t.ex. på iPhone där konsolen inte syns)
     // Gick en av appens filer inte att hämta (nätet svek, eller uppdatering mitt i)? Då saknas delar av appen
@@ -50,7 +50,7 @@
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
   <!-- Språk: svenska eller engelska (översätter sidan när den körs) -->
-  <script src="js/i18n.js?v=225"></script>
+  <script src="js/i18n.js?v=228"></script>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -511,6 +511,7 @@
         <button type="button" role="tab" data-sub="keys" data-icon="keyboard">Tangentbord</button>
         <button type="button" role="tab" data-sub="gamepad" data-icon="gamepad">Joystick</button>
         <button type="button" role="tab" data-sub="face" data-icon="face">Ansikte</button>
+        <button type="button" role="tab" data-sub="links" data-icon="link">Kopplingar</button>
       </div>
       <section class="control-sub" data-sub="quick">
       <fieldset id="access-quick">
@@ -624,6 +625,16 @@
           <li><strong>Fasta knappar</strong> Varje knapp eller spakriktning kan läras in för en funktion (se Tangentbord), för en ruta (Rutornas tangenter) eller som Kontakt 1 och 2 (Styrning → Kontakt). Samma sak går med tangenter.</li>
           <li><strong>Stega och bekräfta</strong> Knappar som inte är inlärda flyttar en markering – spaken eller styrkorset – mellan rutorna och knapparna på spelsidan, och <strong>A</strong> (eller B, X, Y) bekräftar: spelar rutan eller trycker på knappen. <strong>B</strong> stänger en öppen ruta. Med stegning på (Styrning → Kontakt) stegar spaken i stället och knapparna väljer.</li>
         </ul>
+        <h4 class="step">Spakar och avtryckare</h4>
+        <p class="hint" data-i18n="gp-axes-hint">Spakarna och avtryckarna kan styra jämnt, inte bara på och av: välja ruta över hela omfånget, ljud och reglage. Lägg till kopplingar under Kopplingar. Här ser du vad som mäts just nu (rör på spaken).</p>
+        <div id="gp-live"></div>
+        <label class="slider">
+          <span class="lbl" data-icon="deadzone">Dödzon för spakarna</span>
+          <input type="range" id="gp-dead" min="0" max="40" step="1" value="12" />
+          <output id="gp-dead-value" class="val">12 %</output>
+          <small class="desc">Tar bort darr och drift kring mitten. Höj den om spaken ger värden fast du inte rör den.</small>
+        </label>
+        <div class="face-btns"><button type="button" id="gp-go-links" data-icon="link"><span>Öppna Kopplingar</span></button></div>
       </fieldset>
       </section>
       <section class="control-sub" data-sub="face">
@@ -634,12 +645,28 @@
         <div class="face-btns">
           <button type="button" id="face-toggle" aria-pressed="false" data-icon="camera"><span>Slå på kameran</span></button>
           <button type="button" id="face-calibrate" disabled data-icon="target"><span>Kalibrera</span></button>
+          <button type="button" id="face-calibrate-range" disabled data-icon="ruler"><span>Kalibrera rörelseomfång</span></button>
         </div>
         <p class="gp-status" id="face-status" aria-live="polite"></p>
         <div id="face-view" hidden>
           <video id="face-video" playsinline muted></video>
           <div id="face-live"></div>
         </div>
+        <h4 class="step">Anpassa rörelserna till dig</h4>
+        <p class="hint" data-i18n="face-fit-hint">Omfånget är hur långt rörelsen ska gå för att räknas som fullt utslag. Den som inte når så långt kan sänka siffrorna, eller trycka på Kalibrera rörelseomfång och göra sin största rörelse åt varje håll.</p>
+        <div class="face-fit">
+          <label class="face-f"><span class="lbl" data-icon="ruler">Vrida (±grader)</span><input type="number" id="face-range-yaw" min="5" max="60" step="1" value="30"></label>
+          <label class="face-f"><span class="lbl" data-icon="ruler">Nicka (±grader)</span><input type="number" id="face-range-pitch" min="5" max="60" step="1" value="20"></label>
+          <label class="face-f"><span class="lbl" data-icon="ruler">Luta (±grader)</span><input type="number" id="face-range-roll" min="5" max="60" step="1" value="25"></label>
+          <button type="button" id="face-range-reset" class="switch-reset">Återställ omfång</button>
+        </div>
+        <label class="slider">
+          <span class="lbl" data-icon="deadzone">Dödzon</span>
+          <input type="range" id="face-dead" min="0" max="30" step="1" value="5" />
+          <output id="face-dead-value" class="val">5 %</output>
+          <small class="desc">Små rörelser kring mitten räknas som stillastående. Höj den om markeringen darrar.</small>
+        </label>
+        <label class="check"><input type="checkbox" id="face-savecal" /> <span data-icon="save">Spara kalibreringen på den här enheten<small>Då behöver du inte kalibrera om varje gång. Det som sparas är några tal om ditt neutrala ansikte – ingen bild. Omfånget och dödzonen sparas med inställningarna.</small></span></label>
         <h4 class="step">Visa kameran och värdena när du spelar</h4>
         <div class="face-show">
           <label class="face-f"><span class="lbl" data-icon="video">Kameran på spelsidan</span>
@@ -648,18 +675,25 @@
           <label class="face-f"><span class="lbl" data-icon="opacity">Synlighet</span>
             <span class="face-range"><input type="range" id="face-opacity" min="10" max="100" step="5" value="40"><output id="face-opacity-value">40 %</output></span></label>
         </div>
-        <h4 class="step">Koppla rörelser till funktioner</h4>
+      </fieldset>      </section>
+      <section class="control-sub" data-sub="links">
+      <fieldset id="links-set">
+        <legend data-icon="link">Kopplingar – vad styr vad</legend>
+        <p class="hint" data-i18n="links-hint">Koppla en rörelse – med ansiktet eller joystickens spakar och avtryckare – till en funktion: spela en ruta, välja ruta över hela omfånget, styra ljud eller ett reglage. Du kan blanda källor, till exempel välja ruta med spaken och spela med munnen.</p>
         <p class="hint" id="face-try"></p>
         <div id="face-rows"></div>
         <div class="face-btns">
           <button type="button" id="face-add">+ Lägg till koppling</button>
           <button type="button" id="face-suggest" data-icon="quick">Förslag: styra markering</button>
           <button type="button" id="face-suggest-zone" data-icon="quick">Förslag: välja ruta</button>
+          <button type="button" id="face-suggest-gp" data-icon="quick">Förslag: joystick</button>
           <button type="button" id="face-clear">Ta bort alla</button>
         </div>
         <p class="hint" data-i18n="face-tips"><strong>Tröskel</strong> är hur långt rörelsen ska gå (0–100 %) för att räknas. <strong>Håll</strong> är hur länge den ska hållas innan det händer – sätt några hundra ms på blinkning, så att en vanlig blinkning inte räknas. Reglage (volym, vibrato, tempo …) följer rörelsen mellan <strong>Från</strong> och <strong>Till</strong>. Går en riktning åt fel håll: välj andra riktningen på raden. Kalibrera först, med slappt ansikte och stängd mun.</p>
         <input type="hidden" id="face-map" />
-      </fieldset>      </section>
+        <input type="hidden" id="face-range-store" />
+      </fieldset>
+      </section>
     </div>
 
     <!-- Visning: storlek, kontrast och lås – hur appen ser ut (js/access.js refreshAccess) -->
@@ -698,6 +732,11 @@
       <label class="check"><input type="checkbox" id="high-contrast" /> <span data-icon="contrast">Hög kontrast<small>Svart bakgrund, vita kanter, gul markering.</small></span></label>
         <label class="check"><input type="checkbox" id="reduce-motion" /> <span data-icon="motion">Minska rörelse<small>Inga zoom- och studseffekter.</small></span></label>
         <label class="check"><input type="checkbox" id="steppers" /> <span data-icon="plusminus">Stora − och + knappar<small>Ändra alla värden utan att dra eller öppna listor.</small></span></label>
+      </fieldset>
+      <fieldset class="access-set" id="screen-set">
+        <legend data-icon="screen">Skärm</legend>
+        <label class="check"><input type="checkbox" id="keep-awake" checked /> <span data-icon="sun">Håll skärmen tänd<small>Skärmen går inte i vila medan appen är öppen och startad – bra när man spelar med ögon, kontakt eller ansikte och inte rör skärmen. Släpps när appen döljs.</small></span></label>
+        <p class="hint" id="keep-awake-note" hidden>Den här webbläsaren kan inte hålla skärmen tänd.</p>
       </fieldset>
       <fieldset class="access-set" id="lock-set">
         <legend data-icon="lock">Låst spelyta</legend>
@@ -935,7 +974,7 @@
         när mikrofonen är på. Inspelningen stannar på enheten: den laddas inte upp och skickas inte till TFH eller någon
         annan, och den följer inte med i presets eller exporterade presetfiler. Den finns kvar tills du tar bort den
         (<em>✕ Ta bort</em> på Toner, en ny inspelning, eller <em>Radera sparade uppgifter</em> nedan).</li>
-      <li><strong>Kameran – bara för ansiktsstyrning, och bara när du slår på den:</strong> under Inställningar → Styrning → Ansikte kan du styra appen med ansiktet. Först då frågar webbläsaren om lov att använda kameran. Bilden bearbetas helt på enheten, av en modell som följer med appen; den sparas inte, spelas inte in och skickas inte till TFH eller någon annan. Kameran stängs när du slår av funktionen eller när appen döljs. Ögonstyrning sköts av enhetens eget ögonstyrningssystem, som en vanlig muspekare – appen ser bara var pekaren är och sparar det inte.</li>
+      <li><strong>Kameran – bara för ansiktsstyrning, och bara när du slår på den:</strong> under Inställningar → Styrning → Ansikte kan du styra appen med ansiktet. Först då frågar webbläsaren om lov att använda kameran. Bilden bearbetas helt på enheten, av en modell som följer med appen; den sparas inte, spelas inte in och skickas inte till TFH eller någon annan. Kameran stängs när du slår av funktionen eller när appen döljs. Om du själv slår på Spara kalibreringen sparas några tal om ditt neutrala ansikte (ingen bild) på enheten tills du slår av det. Ögonstyrning sköts av enhetens eget ögonstyrningssystem, som en vanlig muspekare – appen ser bara var pekaren är och sparar det inte.</li>
       <li><strong>MIDI:</strong> ansluter du ett MIDI-instrument frågar webbläsaren först om lov. Tonerna går bara till dina
         egna anslutna enheter.</li>
       <li><strong>Länkar</strong> till tfhsensory.se och andra webbplatser leder till sidor med egna villkor och egen statistik.</li>
@@ -1014,46 +1053,47 @@
     <p id="log" aria-live="off" data-kind="file-hint">Dra en ljudfil (wav/mp3) till en ruta på sidan Toner för att byta dess ljud.</p>
   </footer>
 
-  <script src="js/synth.js?v=225"></script>
-  <script src="js/fm-library.js?v=225"></script>
-  <script src="js/pm-library.js?v=225"></script>
-  <script src="js/wt-library.js?v=225"></script>
-  <script src="js/vwg-library.js?v=225"></script>
-  <script src="js/lib-levels.js?v=225"></script>
-  <script src="js/sound-library.js?v=225"></script>
-  <script src="js/layout.js?v=225"></script>
-  <script src="js/core.js?v=225"></script>
-  <script src="js/audio.js?v=225"></script>
-  <script src="js/drums.js?v=225"></script>
-  <script src="js/fx.js?v=225"></script>
-  <script src="js/pads.js?v=225"></script>
-  <script src="js/osc.js?v=225"></script>
-  <script src="js/arp.js?v=225"></script>
-  <script src="js/seq.js?v=225"></script>
-  <script src="js/xy.js?v=225"></script>
-  <script src="js/vibrato.js?v=225"></script>
-  <script src="js/position.js?v=225"></script>
-  <script src="js/notes.js?v=225"></script>
-  <script src="js/chords.js?v=225"></script>
-  <script src="js/sound.js?v=225"></script>
-  <script src="js/view.js?v=225"></script>
-  <script src="js/controls.js?v=225"></script>
-  <script src="js/access.js?v=225"></script>
-  <script src="js/settings.js?v=225"></script>
-  <script src="js/user-presets.js?v=225"></script>
-  <script src="js/wizard.js?v=225"></script>
-  <script src="js/quick.js?v=225"></script>
-  <script src="js/pwa.js?v=225"></script>
-  <script src="js/micrec.js?v=225"></script>
-  <script src="js/livein.js?v=225"></script>
-  <script src="js/fxpad.js?v=225"></script>
-  <script src="js/xyfx.js?v=225"></script>
-  <script src="js/xyrec.js?v=225"></script>
-  <script src="js/padrec.js?v=225"></script>
-  <script src="js/ball.js?v=225"></script>
-  <script src="js/gamepad.js?v=225"></script>
-  <script src="js/face.js?v=225"></script>
-  <script src="js/shortcuts.js?v=225"></script>
-  <script src="js/main.js?v=225"></script>
+  <script src="js/synth.js?v=228"></script>
+  <script src="js/fm-library.js?v=228"></script>
+  <script src="js/pm-library.js?v=228"></script>
+  <script src="js/wt-library.js?v=228"></script>
+  <script src="js/vwg-library.js?v=228"></script>
+  <script src="js/lib-levels.js?v=228"></script>
+  <script src="js/sound-library.js?v=228"></script>
+  <script src="js/layout.js?v=228"></script>
+  <script src="js/core.js?v=228"></script>
+  <script src="js/audio.js?v=228"></script>
+  <script src="js/drums.js?v=228"></script>
+  <script src="js/fx.js?v=228"></script>
+  <script src="js/pads.js?v=228"></script>
+  <script src="js/osc.js?v=228"></script>
+  <script src="js/arp.js?v=228"></script>
+  <script src="js/seq.js?v=228"></script>
+  <script src="js/xy.js?v=228"></script>
+  <script src="js/vibrato.js?v=228"></script>
+  <script src="js/position.js?v=228"></script>
+  <script src="js/notes.js?v=228"></script>
+  <script src="js/chords.js?v=228"></script>
+  <script src="js/sound.js?v=228"></script>
+  <script src="js/view.js?v=228"></script>
+  <script src="js/controls.js?v=228"></script>
+  <script src="js/access.js?v=228"></script>
+  <script src="js/settings.js?v=228"></script>
+  <script src="js/user-presets.js?v=228"></script>
+  <script src="js/wizard.js?v=228"></script>
+  <script src="js/quick.js?v=228"></script>
+  <script src="js/pwa.js?v=228"></script>
+  <script src="js/micrec.js?v=228"></script>
+  <script src="js/livein.js?v=228"></script>
+  <script src="js/fxpad.js?v=228"></script>
+  <script src="js/xyfx.js?v=228"></script>
+  <script src="js/xyrec.js?v=228"></script>
+  <script src="js/padrec.js?v=228"></script>
+  <script src="js/ball.js?v=228"></script>
+  <script src="js/gamepad.js?v=228"></script>
+  <script src="js/face.js?v=228"></script>
+  <script src="js/wakelock.js?v=228"></script>
+  <script src="js/shortcuts.js?v=228"></script>
+  <script src="js/main.js?v=228"></script>
 </body>
 </html>

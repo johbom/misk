@@ -54,7 +54,7 @@ function applySnapshot(data) {
   migrateNotesKind(data.settings || {});
   migrateSpace(data.settings || {});
   saveSettings();
-  if (typeof faceRender === 'function') { faceReleaseAll(); faceRender(); faceApplyView(); }
+  if (typeof faceRender === 'function') { faceReleaseAll(); faceRender(); faceApplyView(); faceRangeRender(); }
 
   // Stegsequencerns mönster (äldre presets saknar det: då behålls det som finns)
   if (data.seq) { seqStopAll(); applySeqData(data.seq); saveSeq(); }
