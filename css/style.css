@@ -219,7 +219,8 @@ html.high-contrast .quick-roots button.on, html.high-contrast .quick-scales butt
 #settings .panel > fieldset { flex: 1 1 auto; }
 /* Små paneler: rutorna blir bara så breda som innehållet (inte hela skärmen i helskärm) */
 #settings .panel:is([data-panel="play"], [data-panel="io"]) > fieldset { flex: 0 1 auto; max-width: 100%; }
-#settings .panel > #chord-settings { flex-basis: 100%; }
+/* Ackord: en lagom bred ruta (innehållet är kort), så att den inte sträcker sig över hela en bred skärm; andra rutor får plats bredvid */
+#settings .panel > #chord-settings { flex: 0 1 1000px; max-width: 100%; }
 /* Speltoner (▶ C …) i loggen hör till Toner och Ackord – inte XY-plattan eller inställningarna */
 body:is([data-tab="settings"], [data-tab="xy"]) #log[data-kind="play"] { visibility: hidden; }
 /* Tipset om ljudfiler gäller bara rutorna på Toner-sidan */
@@ -425,7 +426,8 @@ body:not([data-tab="settings"]) .only-settings { display: none !important; }
 #chord-settings .row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
 #chord-editor {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  /* högst 4 kort i bredd (12 ackord blir tre rader), även på en bred skärm */
+  grid-template-columns: repeat(auto-fill, minmax(max(min(220px, 100%), calc((100% - 30px) / 4)), 1fr));
   gap: 10px;
 }
 /* Ett kort per ackord: färgad kant till vänster, huvud (nummer, namn, färg) och valen under */
@@ -570,7 +572,7 @@ code { font: 0.85em ui-monospace, Menlo, monospace; }
 
 /* Avancerat läge (voicing) */
 body:not(.advanced) .adv-only { display: none; }
-#chord-editor.adv { grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); }
+#chord-editor.adv { grid-template-columns: repeat(auto-fill, minmax(max(min(330px, 100%), calc((100% - 30px) / 4)), 1fr)); }
 #cp-voicings { grid-template-columns: repeat(3, 1fr); }
 #cp-shifts { grid-template-columns: repeat(3, 1fr); }
 #cp-basses button:first-child { grid-column: 1 / -1; }
@@ -1175,7 +1177,7 @@ html.steppers .stepper > input[type="number"] { min-height: 46px; width: 3.5em; 
 html.steppers .knob { grid-template-columns: 1fr auto; }
 html.steppers .knob output { grid-row: 1; grid-column: 2; }
 html.steppers .knob .stepper { grid-row: 2; grid-column: 1 / -1; }
-html.steppers #chord-editor { grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); }
+html.steppers #chord-editor { grid-template-columns: repeat(auto-fill, minmax(max(min(330px, 100%), calc((100% - 30px) / 4)), 1fr)); }
 html.steppers.fixed-screen #play-bar { flex-wrap: wrap !important; }
 html.steppers #play-bar label { min-width: 0; }
 
@@ -2253,7 +2255,6 @@ h4.step .set-icon { width: 20px; height: 20px; color: var(--accent); }
 .face-fit { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 8px 0 12px; }
 .face-fit .face-f { min-width: 7.5em; }
 .face-fit input[type="number"] { width: 6em; }
-#face-set .slider, #gamepad-set .slider { max-width: 560px; }
 #face-set label.check { margin-top: 10px; }
 #gamepad-set h4.step::before { display: none; }
 #links-set .face-btns { margin: 10px 0; }
@@ -2285,3 +2286,16 @@ body.resting #xy-pad { opacity: 0.4; }
 .et-kind { margin: 10px 0 0; font-weight: 600; }
 #eyetest-result .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 #eyetest-result .face-btns { margin-top: 16px; }
+#gamepad-set > .face-f { margin-top: 12px; max-width: 440px; }
+#gamepad-set > .face-f select { width: 100%; }
+#tobii-help { margin-top: 12px; }
+
+/* Reglage i Inställningar: en lagom lång rad (namn, värde och reglage hålls ihop) i stället för att sträcka sig över hela fältet.
+   Gäller inte snabbrutorna i spelraden (där styr de egna reglerna). */
+#settings label.slider { max-width: min(100%, 440px); }
+/* Läge på rutan under Effekter (snabbrutan): kompakt, utan den långa förklaringen (finns under Inställningar → Instrument) */
+#quick-pop > #pos-set { margin: 10px 0 0; padding: 10px 0 0; border: none; border-top: 1px solid var(--border); min-width: 0; width: min(380px, calc(100vw - 72px)); background: none; }
+#quick-pop > #pos-set > legend { padding: 0; margin: 0 0 6px; font-weight: 600; color: var(--text); }
+#quick-pop > #pos-set .adv-tag, #quick-pop > #pos-set > #pos-hint { display: none; }
+#quick-pop > #pos-set > label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; }
+#quick-pop > #pos-set select { width: 100%; min-width: 0; }

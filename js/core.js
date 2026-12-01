@@ -37,6 +37,26 @@ const DEFAULT_CHORDS = [[0, ''], [7, ''], [9, 'm'], [5, ''], [2, 'm'], [4, 'm'],
 // Färdig färgpreset: 1 röd, 2 gul, 3 grön, 4 blå, 5 orange, 6 lila, 7 rosa, 8 turkos, 9 limegrön, 10 brun, 11 indigo, 12 grå
 const CHORD_PALETTE = ['#e5484d', '#f5c518', '#3fb950', '#3b82f6', '#f97316', '#a855f7', '#ec4899', '#14b8a6', '#84cc16', '#a16207', '#6366f1', '#94a3b8'];
 
+// Boomwhackers: varje ton har en egen färg, så att man kan läsa noter och ackord på färg. De sju stamtonerna: C röd, D orange, E gul,
+// F ljusgrön, G mörkgrön, A mörkblå, B lila. Kors- och b-toner (C#, Eb, F# …) har ingen egen färg här: de får en blandning av
+// grannfärgerna (C# mellan röd och orange, Bb mellan mörkblå och lila). Ändra kulörerna här. Index = tonhöjdsklass (0 = C, 1 = C#/Db …).
+const BOOMWHACKERS_NATURALS = {
+  0: '#e53935', // C  röd
+  2: '#f7931e', // D  orange
+  4: '#ffd91a', // E  gul
+  5: '#7ac943', // F  ljusgrön
+  7: '#1b7a3a', // G  mörkgrön
+  9: '#1f3b99', // A  mörkblå
+  11: '#9b4fd0', // B  lila
+};
+const mixHex = (h1, h2) => {
+  const n = [h1, h2].map((h) => parseInt(h.slice(1), 16));
+  const ch = (shift) => Math.round(n.reduce((s, v) => s + ((v >> shift) & 255), 0) / 2);
+  return `#${((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, '0')}`;
+};
+const BOOMWHACKERS_COLORS = Array.from({ length: 12 }, (_, pc) =>
+  BOOMWHACKERS_NATURALS[pc] || mixHex(BOOMWHACKERS_NATURALS[(pc + 11) % 12] || mixHex(BOOMWHACKERS_NATURALS[(pc + 10) % 12], BOOMWHACKERS_NATURALS[(pc + 12) % 12]), BOOMWHACKERS_NATURALS[(pc + 1) % 12]));
+
 const NOTE_COUNT_MIN = 1;
 const NOTE_COUNT_DEFAULT = 12;
 const NOTE_COUNT_MAX = 32;
@@ -90,6 +110,7 @@ const ui = {
   faceRange: $('face-range-store'),
   faceDead: $('face-dead'),
   gpDead: $('gp-dead'),
+  gpDevice: $('gp-device'),
   keepAwake: $('keep-awake'),
   seqAdvance: $('seq-advance'),
   xySound: $('xy-sound'),
