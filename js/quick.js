@@ -3,6 +3,7 @@
 // Arp- och Sekv-knapparna öppnar samma ruta med arpeggiatorns/sequencerns inställningar när de slås på
 // (js/arp.js, js/seq.js): då flyttas själva inställningsrutan (#arp-set, #seq-set) dit, och tillbaka
 // när rutan stängs.
+// Effekter-knappen (Toner och Ackord) öppnar ljudets effekter och, under dem, Läge på rutan (var på rutan pekaren är styr ljudet).
 // Tonarten gäller hela instrumentet: ackorden flyttas med till den nya tonarten (transponeras),
 // oavsett vilken spelsida man byter på.
 
@@ -41,7 +42,7 @@ const QUICK_SETS = {
   arp: { btn: 'arp-toggle', set: 'arp-set', name: 'Arpeggiator', close: 'Stäng arpens inställningar', title: 'Stäng (arpen fortsätter)' },
   seq: { btn: 'seq-toggle', set: 'seq-set', name: 'Stegsequencer', close: 'Stäng sequencerns inställningar', title: 'Stäng (sequencern fortsätter)' },
   fxpad: { btn: 'fxpad-toggle', set: 'fxpad-set', name: 'Effektplatta', close: 'Stäng effektplattan', title: 'Stäng (effekterna ligger kvar)' },
-  fx: { btn: 'fx-toggle', set: 'synth-fx', name: 'Effekter', close: 'Stäng effekterna', title: 'Stäng' },
+  fx: { btn: 'fx-toggle', set: ['synth-fx', 'pos-set'], name: 'Effekter', close: 'Stäng effekterna', title: 'Stäng' }, // (flera rutor: de flyttas in tillsammans)
   ball: { btn: 'ball-toggle', set: 'ball-set', name: 'Bollar', close: 'Stäng bollarnas inställningar', title: 'Stäng (bollarna fortsätter)' },
   xyfx: { btn: 'xy-fx-toggle', set: 'xy-fx', name: 'Effekter för XY', close: 'Stäng effekterna', title: 'Stäng' },
 };
@@ -72,13 +73,14 @@ function closeQuick() {
   quickBtns().forEach((b) => b.setAttribute('aria-expanded', 'false'));
 }
 
-// Inställningsrutan (arp eller sequencer) tillbaka till sin plats under Inställningar → Instrument
-let quickSetSpot = null;
+// Inställningsrutorna (arp, sequencer, effekter …) tillbaka till sina platser under Inställningar → Instrument
+let quickSetSpots = [];
 function quickSetHome() {
-  if (!quickSetSpot) return;
-  const set = $(quickSetSpot.data);
-  if (set && $('quick-pop').contains(set)) quickSetSpot.replaceWith(set);
-  quickSetSpot = null;
+  for (const spot of quickSetSpots) {
+    const set = $(spot.data);
+    if (set && $('quick-pop').contains(set)) spot.replaceWith(set);
+  }
+  quickSetSpots = [];
 }
 
 // Rutan hamnar under sin knapp, men aldrig utanför spelraden (och inte nedanför skärmen)
@@ -96,11 +98,14 @@ function renderQuick() {
   const qs = QUICK_SETS[quick.open];
   if (qs) {
     pop.setAttribute('aria-label', t(qs.name));
-    const set = $(qs.set);
-    if (pop.contains(set)) return;
+    const sets = [].concat(qs.set).map((id) => $(id)).filter(Boolean);
+    if (pop.contains(sets[0])) return;
     quickSetHome();
-    quickSetSpot = document.createComment(qs.set);
-    set.replaceWith(quickSetSpot);
+    quickSetSpots = sets.map((set) => {
+      const spot = document.createComment(set.id); // platshållare: rutan hittar hem igen
+      set.replaceWith(spot);
+      return spot;
+    });
     // Stäng-knapp: lätt att träffa på mobil, där rutan täcker det mesta av spelytan
     const close = document.createElement('button');
     close.type = 'button';
@@ -109,7 +114,7 @@ function renderQuick() {
     close.title = t(qs.title);
     close.textContent = '✕';
     close.addEventListener('click', closeQuick);
-    pop.replaceChildren(close, set);
+    pop.replaceChildren(close, ...sets);
     return;
   }
   quickSetHome();
