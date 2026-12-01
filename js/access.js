@@ -30,6 +30,7 @@ const ACCESS_LABELS = {
   arpBpm: (v) => `${v} BPM`,
   arpGate: (v) => `${v} %`,
   seqGate: (v) => `${v} %`,
+  hitSlop: (v) => (v ? `${v} px` : 'Av'),
   dwell: (v) => (v ? secs(v) : 'Direkt'),
   releaseDelay: (v) => (v ? secs(v) : 'Av'),
   lockout: (v) => (v ? secs(v) : 'Av'),
@@ -74,23 +75,27 @@ function refreshAccess() {
 const ACCESS_PROFILES = [
   {
     name: 'Standard', icon: 'pointer', desc: 'Mus och pekskärm. Spelar direkt.',
-    set: { dwell: 0, releaseDelay: 0, lockout: 0, showPointer: 'off', dwellClick: 0, uiSize: '1', steppers: false, scanMode: 'off', playMode: 'hold', vibrato: 20 },
+    set: { playOn: 'hover', dwell: 0, releaseDelay: 0, lockout: 0, showPointer: 'off', dwellClick: 0, uiSize: '1', steppers: false, scanMode: 'off', playMode: 'hold', vibrato: 20 },
   },
   {
     name: 'Ögon – utforska', icon: 'eye', desc: 'Första stegen, orsak och verkan. Låter direkt där blicken landar, tål darr och har stor pekare.',
-    set: { dwell: 0, releaseDelay: 400, lockout: 600, showPointer: 'xlarge', dwellClick: 0, uiSize: '1.25', steppers: true, scanMode: 'off', playMode: 'hold', padSpace: 65, vibrato: 0 },
+    set: { playOn: 'hover', dwell: 0, releaseDelay: 400, lockout: 600, showPointer: 'xlarge', dwellClick: 0, uiSize: '1.25', steppers: true, scanMode: 'off', playMode: 'hold', padSpace: 65, vibrato: 0 },
   },
   {
     name: 'Ögon – spela', icon: 'eye', desc: 'Van användare. Kort vilotid så man hinner sikta. Ögonstyrningen sköter klicken.',
-    set: { dwell: 250, releaseDelay: 200, lockout: 250, showPointer: 'small', dwellClick: 0, uiSize: '1.25', steppers: true, scanMode: 'off', playMode: 'hold', vibrato: 0 },
+    set: { playOn: 'hover', dwell: 250, releaseDelay: 200, lockout: 250, showPointer: 'small', dwellClick: 0, uiSize: '1.25', steppers: true, scanMode: 'off', playMode: 'hold', vibrato: 0 },
   },
   {
     name: 'Ögon – bara titta', icon: 'eye', desc: 'Utan klick: knappar trycks genom att titta, tonen ligger kvar tills nästa ruta.',
-    set: { dwell: 600, releaseDelay: 250, lockout: 400, showPointer: 'large', dwellClick: 1200, uiSize: '1.5', steppers: true, scanMode: 'off', playMode: 'latch', vibrato: 0 },
+    set: { playOn: 'hover', dwell: 600, releaseDelay: 250, lockout: 400, showPointer: 'large', dwellClick: 1200, uiSize: '1.5', steppers: true, scanMode: 'off', playMode: 'latch', vibrato: 0 },
+  },
+  {
+    name: 'Ögon – ögonprogrammet klickar', icon: 'eye', desc: 'Ögonprogrammet klickar själv (dwell-klick). Rutorna spelar bara vid klick, en ton per klick.',
+    set: { playOn: 'click', dwell: 0, releaseDelay: 0, lockout: 300, hitSlop: 0, showPointer: 'small', dwellClick: 0, uiSize: '1.25', steppers: true, scanMode: 'off', playMode: 'shot', vibrato: 0 },
   },
   {
     name: 'Kontakt', icon: 'switch', desc: 'En kontakt (eller mellanslag) med automatisk stegning. Håll in för lång ton.',
-    set: { dwell: 0, releaseDelay: 0, lockout: 0, showPointer: 'off', dwellClick: 0, uiSize: '1.25', steppers: true, scanMode: 'auto', scanSpeed: 1500, playMode: 'hold', vibrato: 0 },
+    set: { playOn: 'hover', dwell: 0, releaseDelay: 0, lockout: 0, showPointer: 'off', dwellClick: 0, uiSize: '1.25', steppers: true, scanMode: 'auto', scanSpeed: 1500, playMode: 'hold', vibrato: 0 },
   },
 ];
 
@@ -414,6 +419,48 @@ function setupLock() {
     if (document.body.classList.contains('locked')) e.preventDefault();
   }, true);
   if (localStorage.getItem('hoverPadsLocked')) setLocked(true);
+}
+
+// ---------- Vila: ögonen får vila utan att något spelas ----------
+// Med blick och svävande pekare spelar allt man råkar titta på (Midas-problemet). Vila pausar rutorna: ingen svävning, klick eller
+// tangent spelar något förrän man fortsätter. Knappen går att klicka, och att vila pekaren på i två sekunder (som Lås), så den
+// fungerar även utan att ögonprogrammet klickar. Tillståndet sparas inte: appen börjar alltid med Vila av.
+const REST_HOVER_MS = 2000;
+const restOn = () => document.body.classList.contains('resting');
+
+function setRest(on) {
+  if (restOn() === on) return;
+  document.body.classList.toggle('resting', on);
+  const b = $('rest-btn');
+  b.setAttribute('aria-pressed', on);
+  b.textContent = t(on ? '▶ Fortsätt' : '⏸ Vila');
+  if (on) { allPads().forEach(release); resetHover(); }
+  log(t(on ? 'Vilar – inget spelas. Tryck på Fortsätt, eller vila pekaren på knappen, för att fortsätta.' : 'Fortsätter.'));
+}
+
+function setupRest() {
+  const btn = $('rest-btn');
+  btn.addEventListener('click', () => setRest(!restOn()));
+  let timer = 0, leave = 0, armed = true;
+  const end = () => { clearTimeout(timer); clearTimeout(leave); timer = leave = 0; btn.classList.remove('holding'); };
+  // Vila pekaren på knappen: den fylls och växlar. Efter växlingen måste pekaren först ha varit utanför (annars växlar den tillbaka).
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    if (!btn.contains(e.target)) {
+      armed = true;
+      if (timer && !leave) leave = setTimeout(end, Math.max(300, ms(ui.releaseDelay)));
+      return;
+    }
+    if (!armed) return;
+    clearTimeout(leave); leave = 0;
+    if (timer) return;
+    btn.style.setProperty('--hold-ms', `${REST_HOVER_MS}ms`);
+    btn.classList.remove('holding');
+    void btn.offsetWidth; // (starta om fyllningen)
+    btn.classList.add('holding');
+    timer = setTimeout(() => { end(); armed = false; setRest(!restOn()); }, REST_HOVER_MS);
+  });
+  document.documentElement.addEventListener('mouseleave', end);
 }
 
 // ---------- Stegning (kontakt/switch) ----------
@@ -854,6 +901,7 @@ function setupAccess() {
   setupDwellClick();
   setupSteppers();
   setupLock();
+  setupRest();
   setupKeys();
   setupSwitchLearn();
   setupPadKeys();

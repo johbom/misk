@@ -67,6 +67,7 @@ const SETTINGS_ICONS = {
   save: '<path d="M5 3.5h11l3.5 3.5V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5z"/><path d="M7.5 3.5v5h7v-5M7.5 20.5v-6h9v6"/>',
   screen: '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20h6M12 16.5V20"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+  pause: '<path d="M8.5 5v14M15.5 5v14" stroke-width="3"/>',
   panic: '<rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/>',
   timer: '<circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V9.5M9.5 3.5h5M18.5 6.5l1.3-1.3"/>',
   wobble: '<path d="M2.5 12h3l2.2-6 3.3 12 3.3-12 2.2 6h5"/>',
@@ -228,6 +229,7 @@ function setupSegments() {
   segmentSelect(ui.uiSize);
   segmentSelect(ui.scanMode);
   segmentSelect(ui.markHide);
+  segmentSelect(ui.playOn);
   segmentSelect(ui.faceShow);
   // Hjälpmedel → Tangentbord: Toner / Ackord, med menyns symboler
   const tabIcon = (tab) => document.querySelector(`#tabs [data-tab="${tab}"] svg`)?.innerHTML || '';

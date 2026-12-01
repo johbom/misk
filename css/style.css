@@ -745,7 +745,7 @@ html.fixed-screen footer #log[data-kind="error"] { white-space: normal; display:
   html.fixed-screen #tabs { min-width: 0; }
   html.fixed-screen #tabs button { padding: 3px 9px; font-size: 0.85rem; }
   html.fixed-screen #tabs .tab-icon { width: 16px; height: 16px; }
-  html.fixed-screen #lock-btn { padding: 3px 9px; font-size: 0.85rem; }
+  html.fixed-screen :is(#lock-btn, #rest-btn) { padding: 3px 9px; font-size: 0.85rem; }
   html.fixed-screen #midi-status { font-size: 0.7rem; padding: 2px 6px; max-width: 18vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   html.fixed-screen #play-bar { flex-wrap: nowrap; padding: 4px 10px 0; gap: 8px; }
   html.fixed-screen #play-bar label { min-width: 0; }
@@ -821,7 +821,7 @@ html.fixed-screen footer #log[data-kind="error"] { white-space: normal; display:
   html.fixed-screen #tabs button { padding: 4px 8px; }
   html.fixed-screen #tabs button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* Lås: bara hänglåset (texten finns kvar som namn) */
-  html.fixed-screen #lock-btn { width: 34px; padding: 3px 0 3px 8px; overflow: hidden; white-space: nowrap; text-align: left; }
+  html.fixed-screen :is(#lock-btn, #rest-btn) { width: 34px; padding: 3px 0 3px 8px; overflow: hidden; white-space: nowrap; text-align: left; }
   html.fixed-screen #play-bar > .preset-label { flex: 0 1 170px; min-width: 90px; }
   html.fixed-screen #quick-formation span,
   html.fixed-screen #arp-toggle span,
@@ -1249,9 +1249,9 @@ kbd {
 
 /* Lås spelytan */
 body[data-tab="settings"] .only-play { display: none !important; }
-#lock-btn { border-radius: 999px; font-size: 0.8rem; padding: 4px 12px; }
+#lock-btn, #rest-btn { border-radius: 999px; font-size: 0.8rem; padding: 4px 12px; }
 /* Pekaren vilar på 🔒 Lås: knappen fylls från vänster tills spelytan låses (js/access.js) */
-#lock-btn.holding {
+#lock-btn.holding, #rest-btn.holding {
   color: white;
   background-image: linear-gradient(var(--accent), var(--accent));
   background-repeat: no-repeat;
@@ -1259,7 +1259,7 @@ body[data-tab="settings"] .only-play { display: none !important; }
   animation: lock-fill var(--hold-ms, 2000ms) linear forwards;
 }
 @keyframes lock-fill { to { background-size: 100% 100%; } }
-.reduce-motion #lock-btn.holding { animation: none; background-size: 100% 100%; opacity: 0.85; }
+.reduce-motion :is(#lock-btn, #rest-btn).holding { animation: none; background-size: 100% 100%; opacity: 0.85; }
 #unlock-btn {
   display: none;
   position: fixed;
@@ -2257,3 +2257,31 @@ h4.step .set-icon { width: 20px; height: 20px; color: var(--accent); }
 #face-set label.check { margin-top: 10px; }
 #gamepad-set h4.step::before { display: none; }
 #links-set .face-btns { margin: 10px 0; }
+
+/* ---------- Ögonstyrning: Vila och Ögontest ---------- */
+#rest-btn { white-space: nowrap; }
+body.resting #rest-btn { background: var(--accent); border-color: var(--accent); color: #fff; }
+body.resting .pad-grid { opacity: 0.4; filter: saturate(0.5); transition: opacity 0.2s; }
+body.resting #xy-pad { opacity: 0.4; }
+#eyetest { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: var(--bg); color: var(--text); }
+#eyetest[open] { display: flex; flex-direction: column; }
+#eyetest::backdrop { background: var(--bg); }
+.et-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(12px + var(--safe-t)) calc(20px + var(--safe-r)) 8px calc(20px + var(--safe-l)); }
+.et-head h2 { margin: 0; font-size: 1.2rem; }
+#eyetest-close { background: none; border: none; color: var(--muted); font-size: 1.2rem; min-width: 44px; min-height: 44px; }
+.et-stage { position: relative; flex: 1; min-height: 240px; margin: 0 calc(12px + var(--safe-r)) calc(12px + var(--safe-b)) calc(12px + var(--safe-l)); border: 1px dashed var(--border); border-radius: 16px; }
+.et-stage[hidden] { display: none; }
+#eyetest-target { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 28%, transparent), 0 0 0 2px #fff inset; }
+#eyetest-target[hidden] { display: none; }
+.et-msg { position: absolute; left: 0; right: 0; bottom: 8%; margin: 0; text-align: center; font-size: 1.3rem; color: var(--muted); }
+#eyetest-result { overflow: auto; padding: 8px calc(20px + var(--safe-r)) calc(20px + var(--safe-b)) calc(20px + var(--safe-l)); max-width: 760px; width: 100%; margin: 0 auto; }
+#eyetest-result[hidden] { display: none; }
+#eyetest-result h3 { margin: 18px 0 8px; font-size: 1.05rem; }
+.et-stats, .et-rec { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.et-stats li, .et-rec li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: rgba(255, 255, 255, .03); }
+.et-stats li span, .et-rec li span { color: var(--muted); }
+.et-kind { margin: 10px 0 0; font-weight: 600; }
+#eyetest-result .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+#eyetest-result .face-btns { margin-top: 16px; }

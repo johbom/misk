@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Hover Pads" />
   <meta name="theme-color" content="#12131a" />
   <title>Hover Pads – ljud &amp; MIDI</title>
-  <link rel="stylesheet" href="css/style.css?v=237" />
+  <link rel="stylesheet" href="css/style.css?v=240" />
   <script>
     // Visa fel direkt på skärmen (t.ex. på iPhone där konsolen inte syns)
     // Gick en av appens filer inte att hämta (nätet svek, eller uppdatering mitt i)? Då saknas delar av appen
@@ -50,7 +50,7 @@
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
   <!-- Språk: svenska eller engelska (översätter sidan när den körs) -->
-  <script src="js/i18n.js?v=237"></script>
+  <script src="js/i18n.js?v=240"></script>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -95,6 +95,7 @@
     <div class="header-right">
       <button type="button" id="install-btn" hidden title="Installera Hover Pads som app">Installera</button>
       <button type="button" id="lock-btn" class="only-play" title="Lås spelytan: bara rutorna syns. Klicka, eller vila pekaren på knappen i två sekunder">🔒 Lås</button>
+      <button type="button" id="rest-btn" class="only-play" aria-pressed="false" title="Vila: pausar rutorna så att ögonen kan vila utan att något spelas. Klicka, eller vila pekaren på knappen i två sekunder. Samma igen för att fortsätta">⏸ Vila</button>
       <span id="midi-status" class="status">MIDI: ej ansluten</span>
     </div>
   </header>
@@ -521,9 +522,23 @@
       </fieldset>
       </section>
       <section class="control-sub" data-sub="mouse">
+      <fieldset class="access-set" id="eyetest-set">
+        <legend data-icon="target">Ögontest – ställ in efter din utrustning</legend>
+        <p class="hint" data-i18n="eyetest-hint">Titta på tre punkter, några sekunder var. Appen mäter hur stadig och träffsäker pekaren är, om ögonprogrammet klickar själv och om det är en pekskärm, och föreslår inställningar och hur många rutor som passar. Det fungerar med allt som flyttar pekaren eller klickar – ögonstyrning, huvudmus, pekskärm och vanlig mus.</p>
+        <div class="face-btns"><button type="button" id="eyetest-start" data-icon="target"><span>Starta ögontestet</span></button></div>
+        <p class="gp-status" id="eyetest-last" aria-live="polite"></p>
+      </fieldset>
       <fieldset class="access-set">
         <legend data-icon="eye">Blick och svävande mus</legend>
         <p class="hint">För ögonstyrning och mus: pekaren sveper över rutorna. Här ställer du in hur den ska reagera, så att man kan titta runt utan att allt låter. Att trycka eller dra spelar alltid direkt.</p>
+        <label class="slider">
+          <span class="lbl" data-icon="click">Rutorna spelar när</span>
+          <select id="play-on">
+            <option value="hover">Pekaren svävar över dem</option>
+            <option value="click">Man klickar eller trycker</option>
+          </select>
+          <small class="desc">Ögonprogram som klickar själv (dwell-klick) fungerar bäst med "Man klickar eller trycker": då låter det inte när blicken bara passerar. Kombinera med spelsättet "En ton" under Instrument, så att ett kort klick ger en hörbar ton.</small>
+        </label>
         <label class="slider">
           <span class="lbl" data-icon="timer">Aktiveringstid</span>
           <input type="range" id="dwell" min="0" max="2000" step="50" value="0" />
@@ -543,11 +558,28 @@
           <small class="desc">Samma ruta kan inte spelas om förrän tiden gått – skyddar mot dubbelspel.</small>
         </label>
         <label class="slider">
+          <span class="lbl" data-icon="target">Träffzon</span>
+          <input type="range" id="hit-slop" min="0" max="80" step="5" value="0" />
+          <output id="hit-slop-value" class="val">Av</output>
+          <small class="desc">Hur långt utanför en ruta blicken eller pekaren fortfarande räknas som på rutan. Hjälper när ögonstyrningen visar lite fel. Gäller när rutorna spelar vid svävning.</small>
+        </label>
+        <label class="slider">
           <span class="lbl" data-icon="click">Klicka genom att titta</span>
           <input type="range" id="dwell-click" min="0" max="3000" step="100" value="0" />
           <output id="dwell-click-value" class="val">Av</output>
           <small class="desc">Knappar trycks när pekaren vilat på dem. Av om ögonstyrningen redan klickar.</small>
         </label>
+        <details class="help" id="eye-compat">
+          <summary>Fungerar det med min ögonstyrning?</summary>
+          <ul class="hint" data-i18n="eye-compat">
+            <li>Appen ser bara <strong>pekarrörelser, klick och tryck</strong> – inte vilken enhet eller vilket program som skapar dem. Allt som styr pekaren fungerar därför: ögonstyrningsenheter, huvud- eller ansiktsmus, joystick som mus, pekskärm och vanlig mus.</li>
+            <li><strong>Pekaren följer blicken, men klickar inte:</strong> välj <em>Pekaren svävar över dem</em> och ställ in <em>Aktiveringstid</em>. Slå på <em>Klicka genom att titta</em> för knapparna.</li>
+            <li><strong>Ögonprogrammet klickar själv (dwell-klick):</strong> välj <em>Man klickar eller trycker</em>, spelsättet <em>En ton</em>, och stäng av <em>Klicka genom att titta</em> (annars klickar båda).</li>
+            <li><strong>Pekskärm eller ögonstyrning som trycker:</strong> rutorna spelar när de trycks. Ställ in <em>Storlek</em> under Visning.</li>
+            <li>Kör <em>Ögontestet</em> ovan – det känner av vilket av dessa fall du har och föreslår inställningarna. <strong>Vila</strong> uppe till höger pausar rutorna när ögonen behöver vila.</li>
+            <li>Joystick, huvudspårning, ansiktsstyrning och kontakt finns under egna flikar här. <em>Obs:</em> detta är inte provat med någon särskild ögonstyrningsenhet.</li>
+          </ul>
+        </details>
       </fieldset>
       </section>
       <section class="control-sub" data-sub="switch">
@@ -893,6 +925,19 @@
     </div>
   </dialog>
 
+  <!-- ===== Ögontest ===== -->
+  <dialog id="eyetest" aria-labelledby="eyetest-title">
+    <div class="et-head">
+      <h2 id="eyetest-title">Ögontest</h2>
+      <button type="button" id="eyetest-close" aria-label="Stäng">✕</button>
+    </div>
+    <div class="et-stage" id="eyetest-stage">
+      <div id="eyetest-target" hidden></div>
+      <p id="eyetest-msg" class="et-msg" aria-live="polite"></p>
+    </div>
+    <div id="eyetest-result" hidden></div>
+  </dialog>
+
   <!-- ===== Om-rutan ===== -->
   <dialog id="about" aria-labelledby="about-title">
     <form method="dialog" class="about-close"><button type="submit" aria-label="Stäng">✕</button></form>
@@ -1053,47 +1098,48 @@
     <p id="log" aria-live="off" data-kind="file-hint">Dra en ljudfil (wav/mp3) till en ruta på sidan Toner för att byta dess ljud.</p>
   </footer>
 
-  <script src="js/synth.js?v=237"></script>
-  <script src="js/fm-library.js?v=237"></script>
-  <script src="js/pm-library.js?v=237"></script>
-  <script src="js/wt-library.js?v=237"></script>
-  <script src="js/vwg-library.js?v=237"></script>
-  <script src="js/lib-levels.js?v=237"></script>
-  <script src="js/sound-library.js?v=237"></script>
-  <script src="js/layout.js?v=237"></script>
-  <script src="js/core.js?v=237"></script>
-  <script src="js/audio.js?v=237"></script>
-  <script src="js/drums.js?v=237"></script>
-  <script src="js/fx.js?v=237"></script>
-  <script src="js/pads.js?v=237"></script>
-  <script src="js/osc.js?v=237"></script>
-  <script src="js/arp.js?v=237"></script>
-  <script src="js/seq.js?v=237"></script>
-  <script src="js/xy.js?v=237"></script>
-  <script src="js/vibrato.js?v=237"></script>
-  <script src="js/position.js?v=237"></script>
-  <script src="js/notes.js?v=237"></script>
-  <script src="js/chords.js?v=237"></script>
-  <script src="js/sound.js?v=237"></script>
-  <script src="js/view.js?v=237"></script>
-  <script src="js/controls.js?v=237"></script>
-  <script src="js/access.js?v=237"></script>
-  <script src="js/settings.js?v=237"></script>
-  <script src="js/user-presets.js?v=237"></script>
-  <script src="js/wizard.js?v=237"></script>
-  <script src="js/quick.js?v=237"></script>
-  <script src="js/pwa.js?v=237"></script>
-  <script src="js/micrec.js?v=237"></script>
-  <script src="js/livein.js?v=237"></script>
-  <script src="js/fxpad.js?v=237"></script>
-  <script src="js/xyfx.js?v=237"></script>
-  <script src="js/xyrec.js?v=237"></script>
-  <script src="js/padrec.js?v=237"></script>
-  <script src="js/ball.js?v=237"></script>
-  <script src="js/gamepad.js?v=237"></script>
-  <script src="js/face.js?v=237"></script>
-  <script src="js/wakelock.js?v=237"></script>
-  <script src="js/shortcuts.js?v=237"></script>
-  <script src="js/main.js?v=237"></script>
+  <script src="js/synth.js?v=240"></script>
+  <script src="js/fm-library.js?v=240"></script>
+  <script src="js/pm-library.js?v=240"></script>
+  <script src="js/wt-library.js?v=240"></script>
+  <script src="js/vwg-library.js?v=240"></script>
+  <script src="js/lib-levels.js?v=240"></script>
+  <script src="js/sound-library.js?v=240"></script>
+  <script src="js/layout.js?v=240"></script>
+  <script src="js/core.js?v=240"></script>
+  <script src="js/audio.js?v=240"></script>
+  <script src="js/drums.js?v=240"></script>
+  <script src="js/fx.js?v=240"></script>
+  <script src="js/pads.js?v=240"></script>
+  <script src="js/osc.js?v=240"></script>
+  <script src="js/arp.js?v=240"></script>
+  <script src="js/seq.js?v=240"></script>
+  <script src="js/xy.js?v=240"></script>
+  <script src="js/vibrato.js?v=240"></script>
+  <script src="js/position.js?v=240"></script>
+  <script src="js/notes.js?v=240"></script>
+  <script src="js/chords.js?v=240"></script>
+  <script src="js/sound.js?v=240"></script>
+  <script src="js/view.js?v=240"></script>
+  <script src="js/controls.js?v=240"></script>
+  <script src="js/access.js?v=240"></script>
+  <script src="js/settings.js?v=240"></script>
+  <script src="js/user-presets.js?v=240"></script>
+  <script src="js/wizard.js?v=240"></script>
+  <script src="js/quick.js?v=240"></script>
+  <script src="js/pwa.js?v=240"></script>
+  <script src="js/micrec.js?v=240"></script>
+  <script src="js/livein.js?v=240"></script>
+  <script src="js/fxpad.js?v=240"></script>
+  <script src="js/xyfx.js?v=240"></script>
+  <script src="js/xyrec.js?v=240"></script>
+  <script src="js/padrec.js?v=240"></script>
+  <script src="js/ball.js?v=240"></script>
+  <script src="js/gamepad.js?v=240"></script>
+  <script src="js/face.js?v=240"></script>
+  <script src="js/eyetest.js?v=240"></script>
+  <script src="js/wakelock.js?v=240"></script>
+  <script src="js/shortcuts.js?v=240"></script>
+  <script src="js/main.js?v=240"></script>
 </body>
 </html>
