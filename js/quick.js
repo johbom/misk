@@ -148,7 +148,7 @@ function renderQuick() {
   } else {
     pop.setAttribute('aria-label', 'Tonart');
     const root = Number(ui.root.value);
-    const scales = chordsTab ? [] : [...ui.scale.options];
+    const scales = chordsTab ? [] : [...ui.scale.options].filter((o) => !o.hidden);
     pop.innerHTML = `<div class="quick-roots" role="radiogroup" aria-label="Grundton">${
       NOTE_NAMES.map((n, r) => `<button type="button" role="radio" aria-checked="${r === root}" class="${
         r === root ? 'on' : ''}" data-root="${r}">${n}</button>`).join('')}</div>${octaveRow()}${rangeRow()}${
