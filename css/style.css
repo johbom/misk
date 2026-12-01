@@ -2253,7 +2253,10 @@ h4.step .set-icon { width: 20px; height: 20px; color: var(--accent); }
 .face-fit { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 8px 0 12px; }
 .face-fit .face-f { min-width: 7.5em; }
 .face-fit input[type="number"] { width: 6em; }
-#face-set .slider, #gamepad-set .slider { max-width: 560px; }
 #face-set label.check { margin-top: 10px; }
 #gamepad-set h4.step::before { display: none; }
 #links-set .face-btns { margin: 10px 0; }
+
+/* Reglage i Inställningar: en lagom lång rad (namn, värde och reglage hålls ihop) i stället för att sträcka sig över hela fältet.
+   Gäller inte snabbrutorna i spelraden (där styr de egna reglerna). */
+#settings label.slider { max-width: min(100%, 440px); }
