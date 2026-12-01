@@ -422,6 +422,15 @@ function applyAppLevel() {
   if (document.querySelector('#settings-nav button.on')?.dataset.panel === 'io') showSettingsPanel('play');
 }
 
+// Vilka knappar som syns i spelraden (Inställningar → Visning → Knappar på spelytan)
+const PLAY_BUTTONS = { fxpad: 'btnShowFxpad', song: 'btnShowSong', seq: 'btnShowSeq', fx: 'btnShowFx', arp: 'btnShowArp', ball: 'btnShowBall' };
+function syncPlayButtons() {
+  for (const [name, key] of Object.entries(PLAY_BUTTONS)) {
+    document.body.classList.toggle(`hide-b-${name}`, !ui[key].checked);
+    if (!ui[key].checked && typeof quick !== 'undefined' && quick.open === name) closeQuick();
+  }
+}
+
 function setupAppLevel() {
   const saved = localStorage.getItem('hoverPadsLevel');
   if (saved === 'simple' || saved === 'advanced') ui.appLevel.value = saved;
@@ -435,6 +444,8 @@ function setupAppLevel() {
     advanced: document.querySelector('#tabs [data-tab="settings"] svg')?.innerHTML || '',
   });
   appLevelReady = true;
+  Object.values(PLAY_BUTTONS).forEach((k) => ui[k].addEventListener('change', syncPlayButtons));
+  syncPlayButtons();
   ui.appLevel.addEventListener('change', () => {
     localStorage.setItem('hoverPadsLevel', ui.appLevel.value);
     applyAppLevel();

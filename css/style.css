@@ -2399,3 +2399,16 @@ button.song-rl { padding: 2px 4px; text-align: center; }
 .song-edit-btns button { min-width: 2.4em; }
 .song-edit-btns .song-ico { width: 1.3em; height: 1.3em; vertical-align: middle; }
 .song-edit-head .seg button .song-ico { width: 1.4em; height: 1.4em; }
+
+/* Knappar i spelraden som man valt att dölja */
+body.hide-b-fxpad #fxpad-toggle { display: none !important; }
+body.hide-b-song #song-toggle { display: none !important; }
+body.hide-b-seq #seq-toggle { display: none !important; }
+body.hide-b-fx #fx-toggle { display: none !important; }
+body.hide-b-arp #arp-toggle { display: none !important; }
+body.hide-b-ball #ball-toggle { display: none !important; }
+body[data-level="simple"] label:has(#btn-show-fxpad) { display: none; }
+body[data-level="simple"] label:has(#btn-show-song) { display: none; }
+body[data-level="simple"] label:has(#btn-show-seq) { display: none; }
+body[data-level="simple"] label:has(#btn-show-fx) { display: none; }
+body[data-level="simple"] label:has(#btn-show-ball) { display: none; }
