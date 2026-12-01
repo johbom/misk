@@ -2055,8 +2055,10 @@ html.high-contrast .lang-switch button.on { background: #ffd400 !important; colo
 /* Enkel: ingen stegsequencer, inga Spela in-knappar, ingen MIDI-status, ingen Ut/MIDI/OSC-flik, inget Skruva själv, inget Läge på rutan
    och inte de finaste reglagen (voicing, arpens Tonlängd och Retrigg) */
 body[data-level="simple"] :is(#seq-toggle, #fx-toggle, #fxpad-toggle, #ball-toggle, #ball-set, #pad-rec, #pad-rec-del, #xy-rec, #fxpad-set, #seq-bar, #seq-set, #midi-status, #pos-set, #synth,
+  #song-toggle, #song-panel,
   #settings-nav [data-panel="io"], #settings .panel[data-panel="io"], #lock-keep) { display: none !important; }
 body[data-level="simple"] label:has(#chord-advanced),
+body[data-level="simple"] label:has(#chord-random),
 body[data-level="simple"] label:has(#arp-gate),
 body[data-level="simple"] label:has(#arp-retrig),
 body[data-level="simple"] .lib-tweak { display: none !important; }
@@ -2190,6 +2192,7 @@ html.high-contrast #ball-layer .ball { background: var(--ball-color); box-shadow
 /* Kameran som bakgrund eller infälld bild på spelsidan (js/face.js faceApplyView) */
 .face-show { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; }
 .face-range { display: flex; align-items: center; gap: 8px; }
+body.face-nopads :is(#pads, #chord-pads) { visibility: hidden; }
 #face-bg { display: none; pointer-events: none; transform: scaleX(-1); object-fit: cover; opacity: var(--face-opacity, 0.4); background: #000; }
 body:is([data-tab="notes"], [data-tab="chords"], [data-tab="xy"]).face-bg #face-bg { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
 body:is([data-tab="notes"], [data-tab="chords"], [data-tab="xy"]).face-pip #face-bg { display: block; position: fixed; right: 12px; bottom: 12px; width: min(32vw, 260px); aspect-ratio: 4 / 3; border-radius: 12px; z-index: 40; box-shadow: 0 2px 12px rgba(0, 0, 0, .5); }
@@ -2316,3 +2319,38 @@ body.resting #xy-pad { opacity: 0.4; }
 #pos-hint details.more { margin-top: 4px; font-size: 0.85rem; }
 #pos-hint details.more summary { cursor: pointer; }
 @media (max-width: 520px) { .face-cal { grid-template-columns: 4.5rem minmax(0, 1fr); } .face-cal-icon { width: 4.5rem; height: 4.5rem; } }
+
+/* ---------- Song (js/song.js) ---------- */
+.song-panel { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-start; justify-content: center; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: rgba(0, 0, 0, .6); overflow: auto; }
+.song-panel[hidden] { display: none; }
+.song-card { width: min(100%, 980px); background: var(--panel, #1c1f2b); color: inherit; border: 1px solid var(--border, rgba(128, 128, 128, .4)); border-radius: 14px; padding: 14px 16px 18px; }
+.song-card h2, .song-card h3 { margin: 0; }
+.song-card h3 { margin-top: 14px; font-size: 1rem; }
+.song-head { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.song-head h2 { flex: 1 1 auto; }
+.song-lab { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; }
+.song-lab input[type="number"] { width: 4.5em; }
+.song-btn.on { background: #3ddc84; color: #04210f; }
+.song-x { font-size: 1.1rem; min-width: 2.4em; }
+.song-track { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }
+.song-track-name { flex: 0 0 5.5em; padding-top: 0.5em; }
+.song-slots { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.song-slot { display: flex; flex-direction: column; gap: 2px; font-size: 0.7rem; padding: 3px 4px; border: 2px solid transparent; border-radius: 8px; }
+.song-slot select { max-width: 9em; font-size: 0.85rem; }
+.song-slot.now { border-color: #3ddc84; background: rgba(61, 220, 132, .15); }
+.song-edit-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.song-edit-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.song-grid { overflow-x: auto; padding-bottom: 4px; }
+.song-row { display: grid; grid-template-columns: 7.5em repeat(16, minmax(1.5em, 1fr)); gap: 3px; align-items: center; margin-bottom: 3px; min-width: 34em; }
+.song-row.off { opacity: .4; }
+.song-rl { font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song-beats span { font-size: 0.7rem; text-align: center; opacity: .7; }
+.song-cell { height: 2.1em; padding: 0; border-radius: 6px; border: 1px solid rgba(128, 128, 128, .45); background: rgba(128, 128, 128, .15); font-size: 0.7rem; overflow: hidden; }
+.song-cell.beat { border-color: rgba(200, 200, 200, .7); }
+.song-cell.on { background: var(--cr, #3ddc84); border-color: var(--cr, #3ddc84); color: #fff; }
+.song-cell.now { outline: 2px solid #fff; outline-offset: 1px; }
+.song-brushes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.song-brush { border-left: 6px solid var(--cr, var(--border)); }
+.song-brush.on { outline: 2px solid #3ddc84; }
+@media (max-width: 520px) { .song-track { flex-direction: column; gap: 0; } .song-track-name { padding-top: 0; flex-basis: auto; } }
+.song-card input[type="text"] { background: rgba(128, 128, 128, .15); color: inherit; border: 1px solid rgba(128, 128, 128, .45); border-radius: 8px; padding: 6px 8px; min-width: 10em; }

@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Hover Pads" />
   <meta name="theme-color" content="#12131a" />
   <title>Hover Pads – ljud &amp; MIDI</title>
-  <link rel="stylesheet" href="css/style.css?v=246" />
+  <link rel="stylesheet" href="css/style.css?v=247" />
   <script>
     // Visa fel direkt på skärmen (t.ex. på iPhone där konsolen inte syns)
     // Gick en av appens filer inte att hämta (nätet svek, eller uppdatering mitt i)? Då saknas delar av appen
@@ -50,7 +50,7 @@
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
   <!-- Språk: svenska eller engelska (översätter sidan när den körs) -->
-  <script src="js/i18n.js?v=246"></script>
+  <script src="js/i18n.js?v=247"></script>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -138,6 +138,8 @@
     <button type="button" id="fx-toggle" class="quick-btn not-xy" aria-haspopup="true" aria-expanded="false" title="Effekter för ljudet (samma som under Ljud → Skruva själv)"><svg class="arp-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c1.8-5 3.7-5 5.5 0s3.7 5 5.5 0"/><path d="M16.5 9c1 2 1 4 0 6" opacity=".75"/><path d="M19.5 6.5c1.9 3.4 1.9 7.6 0 11" opacity=".5"/></svg><span>Effekter</span></button>
     <button type="button" id="arp-toggle" aria-pressed="false" title="Arpeggiator: slå på och öppna inställningarna (av med brytaren i rutan)"><svg class="arp-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18.5h4.5v-6h4.5v-6h5" opacity=".55"/><circle cx="5" cy="18.5" r="2.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12.5" r="2.4" fill="currentColor" stroke="none"/><circle cx="19" cy="6.5" r="2.4" fill="currentColor" stroke="none"/></svg><span>Arp</span></button>
     <button type="button" id="seq-toggle" class="not-xy" aria-pressed="false" title="Stegsequencer: slå på och öppna inställningarna (av med brytaren i rutan)"><svg class="arp-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="3" y="14" width="3.6" height="6" rx="1"/><rect x="8.1" y="9" width="3.6" height="11" rx="1" opacity=".55"/><rect x="13.2" y="12" width="3.6" height="8" rx="1"/><rect x="18.3" y="5" width="3.6" height="15" rx="1" opacity=".55"/></svg><span>Seq</span></button>
+    <!-- Song (avancerat): trumspår och ackordspår med mönster som man bygger en låt av (js/song.js) -->
+    <button type="button" id="song-toggle" aria-pressed="false" aria-expanded="false" aria-haspopup="dialog" title="Song: bygg en låt av trum- och ackordmönster"><svg class="arp-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11M3 11h11M3 16h6"/><path d="M19 17V6l-4 1.2"/><circle cx="16.8" cy="17.5" r="2.6" fill="currentColor" stroke="none"/></svg><span>Song</span></button>
     <!-- Effektplattan (avancerat): XY-platta som styr effekter på allt ljud, även sequencern och line-in (js/fxpad.js) -->
     <button type="button" id="fxpad-toggle" class="not-xy" aria-pressed="false" title="Effektplatta: slå på och öppna plattan (av med brytaren i rutan)"><svg class="arp-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 3.5v17M3.5 12h17" opacity=".4"/><circle cx="15.5" cy="8.5" r="2.6" fill="currentColor" stroke="none"/></svg><span>FX-platta</span></button>
     <!-- Boll som pekare: slå på och öppna bollens inställningar (js/ball.js) -->
@@ -256,6 +258,12 @@
             <option value="pentatonic">Pentatonisk</option>
             <option value="blues">Blues</option>
             <option value="chromatic">Kromatisk</option>
+            <option value="dorian" data-adv>Dorisk</option>
+            <option value="phrygian" data-adv>Frygisk</option>
+            <option value="lydian" data-adv>Lydisk</option>
+            <option value="mixolydian" data-adv>Mixolydisk</option>
+            <option value="harmonicMinor" data-adv>Harmonisk moll</option>
+            <option value="wholeTone" data-adv>Helton</option>
           </select>
         </label>
       </fieldset>
@@ -735,6 +743,7 @@
         <div class="face-show">
           <label class="face-f"><span class="lbl" data-icon="video">Kameran på spelsidan</span>
             <select id="face-show"><option value="off">Av</option><option value="bg">Bakgrund</option><option value="pip">Infälld bild</option></select></label>
+          <label class="face-f face-chk"><input type="checkbox" id="face-hidepads"> <span data-icon="eye">Dölj rutorna när ansiktsstyrningen är på</span></label>
           <label class="face-f face-chk"><input type="checkbox" id="face-hud-on" checked> <span data-icon="chart">Visa värden på spelsidan</span></label>
           <label class="face-f"><span class="lbl" data-icon="opacity">Synlighet</span>
             <span class="face-range"><input type="range" id="face-opacity" min="10" max="100" step="5" value="40"><output id="face-opacity-value">40 %</output></span></label>
@@ -1098,6 +1107,9 @@
     <p id="seq-hint" class="seq-hint" aria-live="polite"></p>
   </section>
 
+  <!-- ===== Song (js/song.js) ===== -->
+  <div id="song-panel" class="song-panel" role="dialog" aria-modal="true" aria-label="Song" hidden></div>
+
   <!-- ===== Spelflikarna ===== -->
   <main id="pads" class="pad-grid only-notes"></main>
   <main id="chord-pads" class="pad-grid only-chords"></main>
@@ -1131,48 +1143,49 @@
     <p id="log" aria-live="off" data-kind="file-hint">Dra en ljudfil (wav/mp3) till en ruta på sidan Toner för att byta dess ljud.</p>
   </footer>
 
-  <script src="js/synth.js?v=246"></script>
-  <script src="js/fm-library.js?v=246"></script>
-  <script src="js/pm-library.js?v=246"></script>
-  <script src="js/wt-library.js?v=246"></script>
-  <script src="js/vwg-library.js?v=246"></script>
-  <script src="js/lib-levels.js?v=246"></script>
-  <script src="js/sound-library.js?v=246"></script>
-  <script src="js/layout.js?v=246"></script>
-  <script src="js/core.js?v=246"></script>
-  <script src="js/audio.js?v=246"></script>
-  <script src="js/drums.js?v=246"></script>
-  <script src="js/fx.js?v=246"></script>
-  <script src="js/pads.js?v=246"></script>
-  <script src="js/osc.js?v=246"></script>
-  <script src="js/arp.js?v=246"></script>
-  <script src="js/seq.js?v=246"></script>
-  <script src="js/xy.js?v=246"></script>
-  <script src="js/vibrato.js?v=246"></script>
-  <script src="js/position.js?v=246"></script>
-  <script src="js/notes.js?v=246"></script>
-  <script src="js/chords.js?v=246"></script>
-  <script src="js/sound.js?v=246"></script>
-  <script src="js/view.js?v=246"></script>
-  <script src="js/controls.js?v=246"></script>
-  <script src="js/access.js?v=246"></script>
-  <script src="js/settings.js?v=246"></script>
-  <script src="js/user-presets.js?v=246"></script>
-  <script src="js/wizard.js?v=246"></script>
-  <script src="js/quick.js?v=246"></script>
-  <script src="js/pwa.js?v=246"></script>
-  <script src="js/micrec.js?v=246"></script>
-  <script src="js/livein.js?v=246"></script>
-  <script src="js/fxpad.js?v=246"></script>
-  <script src="js/xyfx.js?v=246"></script>
-  <script src="js/xyrec.js?v=246"></script>
-  <script src="js/padrec.js?v=246"></script>
-  <script src="js/ball.js?v=246"></script>
-  <script src="js/gamepad.js?v=246"></script>
-  <script src="js/face.js?v=246"></script>
-  <script src="js/eyetest.js?v=246"></script>
-  <script src="js/wakelock.js?v=246"></script>
-  <script src="js/shortcuts.js?v=246"></script>
-  <script src="js/main.js?v=246"></script>
+  <script src="js/synth.js?v=247"></script>
+  <script src="js/fm-library.js?v=247"></script>
+  <script src="js/pm-library.js?v=247"></script>
+  <script src="js/wt-library.js?v=247"></script>
+  <script src="js/vwg-library.js?v=247"></script>
+  <script src="js/lib-levels.js?v=247"></script>
+  <script src="js/sound-library.js?v=247"></script>
+  <script src="js/layout.js?v=247"></script>
+  <script src="js/core.js?v=247"></script>
+  <script src="js/audio.js?v=247"></script>
+  <script src="js/drums.js?v=247"></script>
+  <script src="js/fx.js?v=247"></script>
+  <script src="js/pads.js?v=247"></script>
+  <script src="js/osc.js?v=247"></script>
+  <script src="js/arp.js?v=247"></script>
+  <script src="js/seq.js?v=247"></script>
+  <script src="js/song.js?v=247"></script>
+  <script src="js/xy.js?v=247"></script>
+  <script src="js/vibrato.js?v=247"></script>
+  <script src="js/position.js?v=247"></script>
+  <script src="js/notes.js?v=247"></script>
+  <script src="js/chords.js?v=247"></script>
+  <script src="js/sound.js?v=247"></script>
+  <script src="js/view.js?v=247"></script>
+  <script src="js/controls.js?v=247"></script>
+  <script src="js/access.js?v=247"></script>
+  <script src="js/settings.js?v=247"></script>
+  <script src="js/user-presets.js?v=247"></script>
+  <script src="js/wizard.js?v=247"></script>
+  <script src="js/quick.js?v=247"></script>
+  <script src="js/pwa.js?v=247"></script>
+  <script src="js/micrec.js?v=247"></script>
+  <script src="js/livein.js?v=247"></script>
+  <script src="js/fxpad.js?v=247"></script>
+  <script src="js/xyfx.js?v=247"></script>
+  <script src="js/xyrec.js?v=247"></script>
+  <script src="js/padrec.js?v=247"></script>
+  <script src="js/ball.js?v=247"></script>
+  <script src="js/gamepad.js?v=247"></script>
+  <script src="js/face.js?v=247"></script>
+  <script src="js/eyetest.js?v=247"></script>
+  <script src="js/wakelock.js?v=247"></script>
+  <script src="js/shortcuts.js?v=247"></script>
+  <script src="js/main.js?v=247"></script>
 </body>
 </html>

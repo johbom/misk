@@ -129,6 +129,12 @@ const SCALE_ICONS = {
   // Blues: "blå tonen" (den sänkta kvinten) som en ring
   blues: scaleStairs([0, 3, 5, 6, 7, 10], 1.8).replace(/<circle cx="([\d.]+)" cy="11.9" r="1.8" fill="currentColor" stroke="none"\/>/,
     '<circle cx="$1" cy="11.9" r="2.6" stroke-width="1.6"/>'),
+  dorian: scaleStairs([0, 2, 3, 5, 7, 9, 10]),
+  phrygian: scaleStairs([0, 1, 3, 5, 7, 8, 10]),
+  lydian: scaleStairs([0, 2, 4, 6, 7, 9, 11]),
+  mixolydian: scaleStairs([0, 2, 4, 5, 7, 9, 10]),
+  harmonicMinor: scaleStairs([0, 2, 3, 5, 7, 8, 11]),
+  wholeTone: scaleStairs([0, 2, 4, 6, 8, 10]),
   // Kromatisk: alla tangenter
   chromatic: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7.5 19.5v-5M12 19.5v-5M16.5 19.5v-5"/>'
     + [6, 10.5, 15].map((x) => `<rect x="${x - 0.2}" y="4.5" width="3" height="10" rx=".6" fill="currentColor" stroke="none"/>`).join(''),

@@ -538,6 +538,7 @@ function faceApplyView() {
   if (show && v.srcObject !== face.fc.stream) { v.srcObject = face.fc.stream; v.play().catch(() => {}); }
   if (!show) v.srcObject = null;
   v.hidden = !show;
+  document.body.classList.toggle('face-nopads', ui.faceHidePads.checked && face.on); // rutorna göms helt (de spelar ändå)
   document.body.classList.toggle('face-bg', show && mode === 'bg');
   document.body.classList.toggle('face-pip', show && mode === 'pip');
 }
@@ -1011,6 +1012,7 @@ function setupFace() {
   faceRangeRender();
   ui.faceShow.addEventListener('change', faceApplyView);
   ui.faceHud.addEventListener('change', faceApplyView);
+  ui.faceHidePads.addEventListener('change', faceApplyView);
   ui.faceOpacity.addEventListener('input', faceApplyView);
   faceApplyView();
   $('face-add').addEventListener('click', () => {

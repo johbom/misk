@@ -32,6 +32,7 @@ setupPadRec();
 setupBall();
 setupArp();
 setupSeq();
+setupSong();
 setupFxPad();
 setupUserPresets();
 setupPwa();

@@ -378,6 +378,19 @@ function applyAppLevel() {
     if (simple && quick.open === 'fxpad') closeQuick();
     fxPadSync();
   }
+  // Fler skalor finns bara i den avancerade versionen; en vald extra skala byts mot Dur om man går till den enkla
+  [...ui.scale.options].forEach((o, i) => {
+    if (!('adv' in o.dataset)) return;
+    o.hidden = simple;
+    o.disabled = simple;
+    const b = ui.scale.segBox?.children[i];
+    if (b) b.hidden = simple;
+  });
+  if (simple && EXTRA_SCALES.includes(ui.scale.value)) {
+    ui.scale.value = 'major';
+    ui.scale.dispatchEvent(new Event('change'));
+    if (ui.scale.segBox) syncSegment(ui.scale);
+  }
   if (typeof ballSync === 'function') ballSync(); // bollen finns bara i den avancerade versionen (js/ball.js)
   if (!simple) return;
   if (quick.open === 'fx' || quick.open === 'ball') closeQuick(); // Effekter-knappen finns bara i den avancerade versionen
@@ -389,6 +402,12 @@ function applyAppLevel() {
     ui.xySound.value = 'sine';
     ui.xySound.dispatchEvent(new Event('change'));
     if (ui.xySound.segBox) syncSegment(ui.xySound);
+  }
+  if (typeof songOff === 'function') songOff(); // Song finns bara i den avancerade versionen
+  // Slumpad voicing visas inte i den enkla versionen och slås av
+  if (ui.chordRandom.checked) {
+    ui.chordRandom.checked = false;
+    ui.chordRandom.dispatchEvent(new Event('change'));
   }
   // Voicing-läget för ackorden visas inte i den enkla versionen
   if (ui.chordAdvanced.checked) {
