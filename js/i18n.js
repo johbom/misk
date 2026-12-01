@@ -501,6 +501,7 @@ const EN = {
   'Lyssna': 'Listen',
   'Tysta': 'Mute',
   'Swing': 'Swing',
+  'Välj ett mönster längst ner och tryck på takterna där det ska ligga. Tryck igen för att ta bort. Spåren spelar samtidigt och går runt.': 'Choose a pattern at the bottom and tap the bars where it should go. Tap again to remove it. The tracks play together and loop.',
   'Vrida (±grader)': 'Turn (±degrees)',
   'Nicka (±grader)': 'Nod (±degrees)',
   'Luta (±grader)': 'Tilt (±degrees)',

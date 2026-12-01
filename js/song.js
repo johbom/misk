@@ -35,6 +35,7 @@ const song = {
   now: -1, // spelande taktnummer (för markeringen)
   nowStep: -1,
   edit: { kind: 'drums', id: null, brush: 0 },
+  pen: { drums: null, chords: null }, // valt mönster per spår: det som läggs i takterna
 };
 
 // ---------- Data ----------
@@ -65,6 +66,12 @@ const SONG_ICO = {
   accent: songIco('<path d="M7 5l9 7-9 7"/><path d="M17.5 4.5v15" opacity=".6"/>'),
   swing: songIco('<path d="M3 15c3-9 6-9 9 0s6 9 9 0"/>'),
   tempo: songIco('<path d="M8 20h8l-2.2-14h-3.6z"/><path d="M12 15l4-7"/>'),
+  drums: songIco('<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9M8 4 5 2M16 4l3-2"/>'),
+  chords: songIco('<path d="M3 8h18M3 12h18M3 16h18" opacity=".5"/><circle cx="8" cy="8" r="1.7" fill="currentColor" stroke="none"/><circle cx="8" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="8" cy="16" r="1.7" fill="currentColor" stroke="none"/><circle cx="16" cy="10" r="1.7" fill="currentColor" stroke="none"/><circle cx="16" cy="14" r="1.7" fill="currentColor" stroke="none"/>'),
+  add: songIco('<path d="M12 5v14M5 12h14"/>'),
+  copy: songIco('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
+  clear: songIco('<path d="M4 18 14 5l6 5-8 9H7z"/><path d="M10 14l4 3.5"/>'),
+  trash: songIco('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>'),
   kit: songIco('<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9"/>'),
 };
 const songMixDefault = () => ({ level: SONG_DRUMS.map(() => 0.8), mute: SONG_DRUMS.map(() => false), solo: SONG_DRUMS.map(() => false) });
@@ -237,7 +244,31 @@ function songStop(render = true) {
 const songEl = () => $('song-panel');
 const songOpen = () => !songEl().hidden;
 const songEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const songName = (p) => (p ? (p.name || t('(namnlöst)')) : t('Tom takt'));
+// Mönstren känns igen på färg, nummer och en miniatyr av själva mönstret (inte på namn)
+const SONG_COLORS = ['#e5484d', '#f97316', '#f5c518', '#3fb950', '#14b8a6', '#3b82f6', '#a855f7', '#ec4899'];
+const songIndex = (p) => songPatsOf(p.kind).indexOf(p);
+const songColor = (p) => SONG_COLORS[songIndex(p) % SONG_COLORS.length];
+const songName = (p) => (p ? `${t(p.kind === 'drums' ? 'Trummönster' : 'Ackordmönster')} ${songIndex(p) + 1}` : t('Tom takt'));
+
+// Miniatyr: trummönster som en liten rutnätsbild (en rad per trumma), ackordmönster som en rad med ackordens färger
+function songThumb(p) {
+  if (!p) return '<svg class="song-thumb" viewBox="0 0 32 16" aria-hidden="true"></svg>';
+  let body = '';
+  if (p.kind === 'drums') {
+    SONG_DRUMS.forEach((_, bit) => p.steps.forEach((m, i) => {
+      if (m & (1 << bit)) body += `<rect x="${i * 2 + 0.2}" y="${bit * 2 + 0.2}" width="1.6" height="1.6" rx=".3"/>`;
+    }));
+  } else {
+    p.steps.forEach((c, i) => {
+      if (c < 0) return;
+      let len = 1;
+      while (i + len < SONG_STEPS && p.steps[i + len] < 0) len++;
+      body += `<rect x="${i * 2 + 0.2}" y="3" width="${len * 2 - 0.4}" height="10" rx="1" fill="${chordPads[c]?.chord.color || '#8a90a6'}"/>`;
+    });
+  }
+  return `<svg class="song-thumb" viewBox="0 0 32 16" aria-hidden="true" fill="currentColor">${body}</svg>`;
+}
+const songBankBtn = (p, cls, extra = '') => `<button type="button" class="${cls}" ${extra} style="--pc:${songColor(p)}" title="${songEsc(songName(p))}" aria-label="${songEsc(songName(p))}">${songThumb(p)}<b>${songIndex(p) + 1}</b></button>`;
 
 function songSync() {
   const b = $('song-toggle');
@@ -251,7 +282,9 @@ function songSync() {
   const pv = $('song-preview');
   if (pv) {
     const on = song.play && !!song.preview;
-    pv.innerHTML = `${on ? '■' : '▶'} <span>${t(on ? 'Stoppa' : 'Provlyssna mönstret')}</span>`;
+    pv.innerHTML = on ? '■' : '▶';
+    pv.title = t(on ? 'Stoppa' : 'Provlyssna mönstret');
+    pv.setAttribute('aria-label', pv.title);
     pv.classList.toggle('on', on);
   }
 }
@@ -273,18 +306,22 @@ function songChordLabel(c) {
 function songRender() {
   const box = songEl();
   const d = song.data;
-  if (!songPat(song.edit.id) || songPat(song.edit.id).kind !== song.edit.kind) song.edit.id = songPatsOf(song.edit.kind)[0]?.id || null;
+  for (const k of ['drums', 'chords']) if (!songPat(song.pen[k]) || songPat(song.pen[k]).kind !== k) song.pen[k] = songPatsOf(k)[0]?.id || null;
+  song.edit.id = song.pen[song.edit.kind];
   const cur = songPat(song.edit.id);
   const kinds = { drums: 'Trummor', chords: 'Ackord' };
 
-  // Spåren: en plats per takt med en lista över mönster
+  // Spåren: en plats per takt. Välj ett mönster i banken och tryck på takterna där det ska ligga.
   const track = (kind) => {
     const arr = d.tracks[kind];
-    const opts = (sel) => `<option value="">${t('Tom takt')}</option>${songPatsOf(kind).map((p) => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${songEsc(songName(p))}</option>`).join('')}`;
+    const pen = songPat(song.pen[kind]);
     return `<div class="song-track" data-kind="${kind}">
-      <b class="song-track-name">${t(kinds[kind])}</b>
-      <div class="song-slots">${arr.map((id, bar) => `<label class="song-slot" data-bar="${bar}" data-len="${arr.length}"><span>${bar + 1}</span>
-        <select data-bar="${bar}" aria-label="${t(kinds[kind])} ${t('takt')} ${bar + 1}">${opts(id)}</select></label>`).join('')}
+      <span class="song-track-name" title="${t(kinds[kind])}">${SONG_ICO[kind]}<span class="sr">${t(kinds[kind])}</span></span>
+      ${pen ? songBankBtn(pen, 'song-pen', `data-pen="${kind}"`) : ''}
+      <div class="song-slots">${arr.map((id, bar) => {
+    const p = songPat(id);
+    return `<button type="button" class="song-slot${p ? '' : ' empty'}" data-bar="${bar}" data-len="${arr.length}" style="--pc:${p ? songColor(p) : 'transparent'}" aria-label="${t(kinds[kind])} ${t('takt')} ${bar + 1}: ${songEsc(songName(p))}"><span>${bar + 1}</span>${songThumb(p)}</button>`;
+  }).join('')}
         <button type="button" class="song-add" data-kind="${kind}" ${arr.length >= SONG_MAX_BARS ? 'disabled' : ''} title="${t('Lägg till en takt')}">+</button>
         <button type="button" class="song-del" data-kind="${kind}" ${arr.length ? '' : 'disabled'} title="${t('Ta bort sista takten')}">−</button>
       </div></div>`;
@@ -327,21 +364,20 @@ function songRender() {
       <button type="button" id="song-close" class="song-x" aria-label="${t('Stäng')}">✕</button>
     </div>
     <h3>${t('Spår')}</h3>
-    <p class="hint">${t('Lägg mönster efter varandra, en takt per ruta. Spåren spelar samtidigt och går runt.')}</p>
+    <p class="hint">${t('Välj ett mönster längst ner och tryck på takterna där det ska ligga. Tryck igen för att ta bort. Spåren spelar samtidigt och går runt.')}</p>
     ${track('drums')}${track('chords')}
     <h3>${t('Mönster')}</h3>
     <div class="song-edit-head">
-      <div class="seg" role="radiogroup" aria-label="${t('Typ av mönster')}">${Object.entries(kinds).map(([k, n]) => `<button type="button" role="radio" aria-checked="${song.edit.kind === k}" class="${song.edit.kind === k ? 'on' : ''}" data-kind="${k}">${t(n)}</button>`).join('')}</div>
-      <select id="song-pat" aria-label="${t('Mönster')}">${songPatsOf(song.edit.kind).map((p) => `<option value="${p.id}"${p.id === song.edit.id ? ' selected' : ''}>${songEsc(songName(p))}</option>`).join('')}</select>
-      <input type="text" id="song-name" maxlength="40" placeholder="${t('Namn')}" value="${cur ? songEsc(cur.name) : ''}" aria-label="${t('Namn på mönstret')}" ${cur ? '' : 'disabled'}>
+      <div class="seg" role="radiogroup" aria-label="${t('Typ av mönster')}">${Object.entries(kinds).map(([k, n]) => `<button type="button" role="radio" aria-checked="${song.edit.kind === k}" class="${song.edit.kind === k ? 'on' : ''}" data-kind="${k}" title="${t(n)}" aria-label="${t(n)}">${SONG_ICO[k]}</button>`).join('')}</div>
+      <div class="song-edit-btns">
+        <button type="button" id="song-new" title="${t('Nytt')}" aria-label="${t('Nytt')}">${SONG_ICO.add}</button>
+        <button type="button" id="song-copy" title="${t('Kopiera')}" aria-label="${t('Kopiera')}" ${cur ? '' : 'disabled'}>${SONG_ICO.copy}</button>
+        <button type="button" id="song-clear" title="${t('Töm')}" aria-label="${t('Töm')}" ${cur ? '' : 'disabled'}>${SONG_ICO.clear}</button>
+        <button type="button" id="song-remove" title="${t('Ta bort')}" aria-label="${t('Ta bort')}" ${cur ? '' : 'disabled'}>${SONG_ICO.trash}</button>
+        <button type="button" id="song-preview" class="song-btn" ${cur ? '' : 'disabled'}></button>
+      </div>
     </div>
-    <div class="song-edit-btns">
-      <button type="button" id="song-new">${t('Nytt')}</button>
-      <button type="button" id="song-copy" ${cur ? '' : 'disabled'}>${t('Kopiera')}</button>
-      <button type="button" id="song-clear" ${cur ? '' : 'disabled'}>${t('Töm')}</button>
-      <button type="button" id="song-remove" ${cur ? '' : 'disabled'}>${t('Ta bort')}</button>
-      <button type="button" id="song-preview" class="song-btn" ${cur ? '' : 'disabled'}></button>
-    </div>
+    <div class="song-bank" role="radiogroup" aria-label="${t('Mönster')}">${songPatsOf(song.edit.kind).map((p) => songBankBtn(p, `song-bank-item${p.id === song.edit.id ? ' on' : ''}`, `role="radio" aria-checked="${p.id === song.edit.id}" data-pat="${p.id}"`)).join('')}</div>
     <div class="song-grid${cur?.kind === 'drums' ? ' drums' : ''}">${cur ? beats + grid : `<p class="hint">${t('Inga mönster än. Tryck på Nytt.')}</p>`}</div>
     <p class="hint">${t('Mönstren och spåren sparas automatiskt på den här enheten.')}</p>
   </div>`;
@@ -363,19 +399,28 @@ function songHandlers() {
     if (b.id === 'song-preview') { if (song.play && song.preview) songStop(); else if (cur) songStart({ kind: cur.kind, id: cur.id }); return; }
     if (b.classList.contains('song-add')) { const a = d.tracks[b.dataset.kind]; if (a.length < SONG_MAX_BARS) { a.push(a.length ? a[a.length - 1] : null); songChanged(); } return; }
     if (b.classList.contains('song-del')) { d.tracks[b.dataset.kind].pop(); songChanged(); return; }
-    if (b.closest('.song-edit-head .seg')) { song.edit.kind = b.dataset.kind; song.edit.id = null; songRender(); return; }
+    if (b.dataset.pat) { song.pen[song.edit.kind] = b.dataset.pat; songRender(); return; }
+    if (b.dataset.pen) { song.edit.kind = b.dataset.pen; songRender(); return; }
+    if (b.classList.contains('song-slot')) {
+      const kind = b.closest('.song-track').dataset.kind;
+      const bar = Number(b.dataset.bar);
+      const pen = song.pen[kind];
+      d.tracks[kind][bar] = d.tracks[kind][bar] === pen ? null : pen; // samma mönster en gång till tar bort det
+      songChanged();
+      return;
+    }
+    if (b.closest('.song-edit-head .seg')) { song.edit.kind = b.dataset.kind; songRender(); return; }
     if (b.id === 'song-new') {
       const p = songBlank(song.edit.kind);
-      p.name = `${t(song.edit.kind === 'drums' ? 'Trummönster' : 'Ackordmönster')} ${songPatsOf(song.edit.kind).length + 1}`;
       d.patterns.push(p);
-      song.edit.id = p.id;
+      song.pen[song.edit.kind] = p.id;
       songChanged();
       return;
     }
     if (b.id === 'song-copy' && cur) {
-      const p = { ...cur, id: songId(), name: `${cur.name} ${t('(kopia)')}`.slice(0, 40), steps: [...cur.steps], ...(cur.acc ? { acc: [...cur.acc] } : {}) };
+      const p = { ...cur, id: songId(), name: '', steps: [...cur.steps], ...(cur.acc ? { acc: [...cur.acc] } : {}) };
       d.patterns.push(p);
-      song.edit.id = p.id;
+      song.pen[cur.kind] = p.id;
       songChanged();
       return;
     }
@@ -385,7 +430,7 @@ function songHandlers() {
         if (!ok) return;
         d.patterns = d.patterns.filter((p) => p.id !== cur.id);
         for (const k of ['drums', 'chords']) d.tracks[k] = d.tracks[k].map((id) => (id === cur.id ? null : id));
-        song.edit.id = null;
+        song.pen[cur.kind] = null;
         songChanged();
       });
       return;
@@ -429,8 +474,6 @@ function songHandlers() {
     const el = e.target;
     const d = song.data;
     const cur = songPat(song.edit.id);
-    if (el.id === 'song-pat') { song.edit.id = el.value; songRender(); return; }
-    if (el.id === 'song-name' && cur) { cur.name = el.value.trim().slice(0, 40); songChanged(); return; }
     if (el.classList.contains('song-lvl')) { d.mix.level[Number(el.dataset.bit)] = Number(el.value); songSave(); return; }
     if (el.id === 'song-swing') { d.swing = Math.max(50, Math.min(75, Number(el.value) || 50)); songSave(); return; }
     if (el.id === 'song-kit') { d.kit = el.value in DRUM_KITS ? el.value : 'acoustic'; songChanged(); return; }
@@ -440,11 +483,6 @@ function songHandlers() {
       ui.arpBpm.dispatchEvent(new Event('change', { bubbles: true }));
       el.value = ui.arpBpm.value;
       return;
-    }
-    if (el.matches('.song-slot select')) {
-      const kind = el.closest('.song-track').dataset.kind;
-      d.tracks[kind][Number(el.dataset.bar)] = el.value || null;
-      songSave();
     }
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && songOpen()) songClose(); });
