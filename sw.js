@@ -3,7 +3,7 @@
 // svarar nätet inte inom några sekunder, eller är man offline, används cachen.
 // Kör tools/bump_version.py vid varje ny version (höjer VERSION här och ?v= i index.html).
 
-const VERSION = 'hover-pads-v244';
+const VERSION = 'hover-pads-v245';
 const ASSETS = [
   './',
   'index.html',
@@ -51,6 +51,7 @@ const ASSETS = [
   'js/ball.js',
   'js/gamepad.js',
   'js/face.js',
+  'js/eyetest.js',
   'js/wakelock.js',
   'js/shortcuts.js',
   'js/main.js',

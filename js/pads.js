@@ -24,7 +24,7 @@ function hoverState(pad) {
 }
 
 function enterPad(pad, src, pressed = false) {
-  if (scanning()) return;
+  if (scanning() || restOn()) return;
   const h = hoverState(pad);
   const wasEmpty = h.on.size === 0;
   h.on.add(src);
@@ -59,6 +59,7 @@ function cancelDwell(pad) {
 
 // Spela, om spärrtiden har gått ut (gäller inte när man trycker/drar)
 function activate(pad, pressed = false) {
+  if (restOn()) return; // Vila: inget spelas (js/access.js)
   if (typeof padRecOn === 'function' && padRecOn() && notePads.includes(pad)) return; // inspelningsläget (js/padrec.js)
   const h = hoverState(pad);
   const now = performance.now();
@@ -68,6 +69,7 @@ function activate(pad, pressed = false) {
 }
 
 function resetHover() {
+  slop.pad = null;
   allPads().forEach((p) => {
     const h = hoverState(p);
     clearTimeout(h.leave);
@@ -80,13 +82,20 @@ function resetHover() {
 // Musen (och ögonstyrning, som styr muspekaren); fingrar sköts av setupTouch() nedan.
 function attachHover(pad, hitEl) {
   hitEl.addEventListener('pointerenter', (e) => {
-    if (e.pointerType !== 'touch') enterPad(pad, 'mouse', e.buttons > 0);
+    if (e.pointerType === 'touch') return;
+    // Spela vid klick: bara svävning räknas inte (ögonprogram som klickar själv ska inte låta när blicken bara passerar)
+    if (ui.playOn.value === 'click' && !e.buttons) return;
+    enterPad(pad, 'mouse', e.buttons > 0);
   });
   hitEl.addEventListener('pointerleave', (e) => {
     if (e.pointerType !== 'touch') leavePad(pad, 'mouse', e.buttons > 0);
   });
+  hitEl.addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'touch' && ui.playOn.value === 'click') leavePad(pad, 'mouse', true);
+  });
   // Trycker man på en ruta som väntar ut aktiveringstiden spelar den direkt
   hitEl.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch' && ui.playOn.value === 'click' && !scanning()) { enterPad(pad, 'mouse', true); return; }
     if (e.pointerType === 'touch' || !hoverState(pad).dwell || scanning()) return;
     cancelDwell(pad);
     activate(pad, true);
@@ -143,6 +152,40 @@ function setupTouch() {
   const block = (e) => { if (inPlayArea(e.target)) e.preventDefault(); };
   document.addEventListener('touchstart', block, { passive: false });
   document.addEventListener('touchmove', block, { passive: false });
+}
+
+// ---------- Träffzon: blick och pekare som är lite fel räknas ändå som på rutan ----------
+// En ögonstyrningsenhet visar ofta lite fel (felvisning). Hamnar pekaren utanför alla rutor men inom träffzonen från en av dem,
+// räknas den som på den närmaste rutan, så att en liten miss inte betyder att inget händer. Bara för pekare som svävar
+// (inte finger, och inte när rutorna spelar vid klick).
+const slop = { pad: null };
+function slopTarget(x, y, r) {
+  let best = null;
+  let bestD = r + 1;
+  for (const pad of visiblePads()) {
+    const b = pad.el.getBoundingClientRect();
+    if (!b.width) continue;
+    const dx = Math.max(b.left - x, 0, x - b.right);
+    const dy = Math.max(b.top - y, 0, y - b.bottom);
+    const d = Math.hypot(dx, dy);
+    if (d < bestD) { bestD = d; best = pad; }
+  }
+  return best;
+}
+function slopMove(e) {
+  const r = Number(ui.hitSlop.value) || 0;
+  let want = null;
+  if (r && e.pointerType !== 'touch' && ui.playOn.value !== 'click' && !padAt(e.clientX, e.clientY)) want = slopTarget(e.clientX, e.clientY, r);
+  if (slop.pad && !slop.pad.el.isConnected) slop.pad = null;
+  if (want === slop.pad) return;
+  const old = slop.pad;
+  slop.pad = want;
+  if (want) enterPad(want, 'slop'); // (in på den nya före ut från den gamla, så att samma ruta inte släpps och spelas om)
+  if (old) leavePad(old, 'slop');
+}
+function setupHitSlop() {
+  window.addEventListener('pointermove', slopMove, { passive: true });
+  ui.hitSlop.addEventListener('change', () => { if (!Number(ui.hitSlop.value)) slopMove({ pointerType: 'mouse', clientX: -1e6, clientY: -1e6 }); });
 }
 
 function trigger(pad) {

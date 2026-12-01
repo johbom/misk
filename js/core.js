@@ -117,6 +117,8 @@ const ui = {
   xyQuantize: $('xy-quantize'),
   xyReverb: $('xy-reverb'),
   xyFxParams: $('xy-fx-params'),
+  playOn: $('play-on'),
+  hitSlop: $('hit-slop'),
   dwell: $('dwell'),
   releaseDelay: $('release-delay'),
   lockout: $('lockout'),

@@ -21,13 +21,14 @@ const SHORTCUTS = [
   { id: 'seqRest', name: 'Sequencer: Paus', key: 'KeyP', pad: '', adv: true },
   { id: 'volUp', name: 'Volym upp', key: 'NumpadAdd', pad: '', rep: true },
   { id: 'volDown', name: 'Volym ned', key: 'NumpadSubtract', pad: '', rep: true },
+  { id: 'rest', name: 'Vila – pausa spelandet', key: '', pad: '' },
   { id: 'panic', name: 'Tysta allt', key: 'Backspace', pad: '' },
 ];
 // Symbol framför varje funktion i listan (Styrning → Tangentbord)
 const SHORTCUT_ICONS = {
   soundPrev: 'sound', soundNext: 'sound', presetPrev: 'mine', presetNext: 'mine',
   tabNotes: 'notes', tabChords: 'chords', tabXY: 'xy', arp: 'arp',
-  seqPlay: 'seq', seqRec: 'seq', seqRest: 'seq', volUp: 'sound', volDown: 'sound', panic: 'panic',
+  seqPlay: 'seq', seqRec: 'seq', seqRest: 'seq', volUp: 'sound', volDown: 'sound', rest: 'pause', panic: 'panic',
 };
 const SHORTCUT_BY_ID = Object.fromEntries(SHORTCUTS.map((s) => [s.id, s]));
 const isPadCode = (code) => /^Gamepad/.test(code || '');
@@ -96,6 +97,7 @@ function runShortcut(id) {
       log(t(`Volym ${Math.round(v * 100)} %`));
       break;
     }
+    case 'rest': setRest(!restOn()); break;
     case 'panic': seqStopAll(); arpReset(); xyStopAll(); panic(); log(t('Allt tystat.')); break;
     default:
   }

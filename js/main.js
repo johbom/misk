@@ -21,6 +21,7 @@ buildChordPicker();
 buildChordPads();
 setupStrum();
 setupTouch();
+setupHitSlop();
 setupVibrato();
 setupPosition();
 setupOsc();
@@ -46,6 +47,7 @@ setupGamepad();
 setupFace();
 setupControlNav();
 setupWakeLock();
+setupEyeTest();
 setupAppLevel();
 showTab(localStorage.getItem('hoverPadsTab') || 'notes');
 
