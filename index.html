@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Hover Pads" />
   <meta name="theme-color" content="#12131a" />
   <title>Hover Pads – ljud &amp; MIDI</title>
-  <link rel="stylesheet" href="css/style.css?v=248" />
+  <link rel="stylesheet" href="css/style.css?v=251" />
   <script>
     // Visa fel direkt på skärmen (t.ex. på iPhone där konsolen inte syns)
     // Gick en av appens filer inte att hämta (nätet svek, eller uppdatering mitt i)? Då saknas delar av appen
@@ -50,7 +50,7 @@
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
   <!-- Språk: svenska eller engelska (översätter sidan när den körs) -->
-  <script src="js/i18n.js?v=248"></script>
+  <script src="js/i18n.js?v=251"></script>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -812,6 +812,16 @@
         <label class="check"><input type="checkbox" id="keep-awake" checked /> <span data-icon="sun">Håll skärmen tänd<small>Skärmen går inte i vila medan appen är öppen och startad – bra när man spelar med ögon, kontakt eller ansikte och inte rör skärmen. Släpps när appen döljs.</small></span></label>
         <p class="hint" id="keep-awake-note" hidden>Den här webbläsaren kan inte hålla skärmen tänd.</p>
       </fieldset>
+      <fieldset class="access-set" id="buttons-set">
+        <legend data-icon="screen">Knappar på spelytan</legend>
+        <p class="hint">Välj vilka knappar som syns i spelraden. En funktion som är påslagen fortsätter fungera även om knappen göms.</p>
+        <label class="check"><input type="checkbox" id="btn-show-fxpad" checked /> <span>FX-platta</span></label>
+        <label class="check"><input type="checkbox" id="btn-show-song" checked /> <span>Song</span></label>
+        <label class="check"><input type="checkbox" id="btn-show-seq" checked /> <span>Seq</span></label>
+        <label class="check"><input type="checkbox" id="btn-show-fx" checked /> <span>Effekter</span></label>
+        <label class="check"><input type="checkbox" id="btn-show-arp" checked /> <span>Arp</span></label>
+        <label class="check"><input type="checkbox" id="btn-show-ball" checked /> <span>Boll</span></label>
+      </fieldset>
       <fieldset class="access-set" id="lock-set">
         <legend data-icon="lock">Låst spelyta</legend>
       <ul class="lock-steps" data-i18n="lock-hint">
@@ -1143,49 +1153,49 @@
     <p id="log" aria-live="off" data-kind="file-hint">Dra en ljudfil (wav/mp3) till en ruta på sidan Toner för att byta dess ljud.</p>
   </footer>
 
-  <script src="js/synth.js?v=248"></script>
-  <script src="js/fm-library.js?v=248"></script>
-  <script src="js/pm-library.js?v=248"></script>
-  <script src="js/wt-library.js?v=248"></script>
-  <script src="js/vwg-library.js?v=248"></script>
-  <script src="js/lib-levels.js?v=248"></script>
-  <script src="js/sound-library.js?v=248"></script>
-  <script src="js/layout.js?v=248"></script>
-  <script src="js/core.js?v=248"></script>
-  <script src="js/audio.js?v=248"></script>
-  <script src="js/drums.js?v=248"></script>
-  <script src="js/fx.js?v=248"></script>
-  <script src="js/pads.js?v=248"></script>
-  <script src="js/osc.js?v=248"></script>
-  <script src="js/arp.js?v=248"></script>
-  <script src="js/seq.js?v=248"></script>
-  <script src="js/song.js?v=248"></script>
-  <script src="js/xy.js?v=248"></script>
-  <script src="js/vibrato.js?v=248"></script>
-  <script src="js/position.js?v=248"></script>
-  <script src="js/notes.js?v=248"></script>
-  <script src="js/chords.js?v=248"></script>
-  <script src="js/sound.js?v=248"></script>
-  <script src="js/view.js?v=248"></script>
-  <script src="js/controls.js?v=248"></script>
-  <script src="js/access.js?v=248"></script>
-  <script src="js/settings.js?v=248"></script>
-  <script src="js/user-presets.js?v=248"></script>
-  <script src="js/wizard.js?v=248"></script>
-  <script src="js/quick.js?v=248"></script>
-  <script src="js/pwa.js?v=248"></script>
-  <script src="js/micrec.js?v=248"></script>
-  <script src="js/livein.js?v=248"></script>
-  <script src="js/fxpad.js?v=248"></script>
-  <script src="js/xyfx.js?v=248"></script>
-  <script src="js/xyrec.js?v=248"></script>
-  <script src="js/padrec.js?v=248"></script>
-  <script src="js/ball.js?v=248"></script>
-  <script src="js/gamepad.js?v=248"></script>
-  <script src="js/face.js?v=248"></script>
-  <script src="js/eyetest.js?v=248"></script>
-  <script src="js/wakelock.js?v=248"></script>
-  <script src="js/shortcuts.js?v=248"></script>
-  <script src="js/main.js?v=248"></script>
+  <script src="js/synth.js?v=251"></script>
+  <script src="js/fm-library.js?v=251"></script>
+  <script src="js/pm-library.js?v=251"></script>
+  <script src="js/wt-library.js?v=251"></script>
+  <script src="js/vwg-library.js?v=251"></script>
+  <script src="js/lib-levels.js?v=251"></script>
+  <script src="js/sound-library.js?v=251"></script>
+  <script src="js/layout.js?v=251"></script>
+  <script src="js/core.js?v=251"></script>
+  <script src="js/audio.js?v=251"></script>
+  <script src="js/drums.js?v=251"></script>
+  <script src="js/fx.js?v=251"></script>
+  <script src="js/pads.js?v=251"></script>
+  <script src="js/osc.js?v=251"></script>
+  <script src="js/arp.js?v=251"></script>
+  <script src="js/seq.js?v=251"></script>
+  <script src="js/song.js?v=251"></script>
+  <script src="js/xy.js?v=251"></script>
+  <script src="js/vibrato.js?v=251"></script>
+  <script src="js/position.js?v=251"></script>
+  <script src="js/notes.js?v=251"></script>
+  <script src="js/chords.js?v=251"></script>
+  <script src="js/sound.js?v=251"></script>
+  <script src="js/view.js?v=251"></script>
+  <script src="js/controls.js?v=251"></script>
+  <script src="js/access.js?v=251"></script>
+  <script src="js/settings.js?v=251"></script>
+  <script src="js/user-presets.js?v=251"></script>
+  <script src="js/wizard.js?v=251"></script>
+  <script src="js/quick.js?v=251"></script>
+  <script src="js/pwa.js?v=251"></script>
+  <script src="js/micrec.js?v=251"></script>
+  <script src="js/livein.js?v=251"></script>
+  <script src="js/fxpad.js?v=251"></script>
+  <script src="js/xyfx.js?v=251"></script>
+  <script src="js/xyrec.js?v=251"></script>
+  <script src="js/padrec.js?v=251"></script>
+  <script src="js/ball.js?v=251"></script>
+  <script src="js/gamepad.js?v=251"></script>
+  <script src="js/face.js?v=251"></script>
+  <script src="js/eyetest.js?v=251"></script>
+  <script src="js/wakelock.js?v=251"></script>
+  <script src="js/shortcuts.js?v=251"></script>
+  <script src="js/main.js?v=251"></script>
 </body>
 </html>
