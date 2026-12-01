@@ -52,6 +52,7 @@ function addNotePad(i) {
 
 function updateNotes() {
   notePads.forEach(release);
+  syncKitChoices();
   const kit = drumKitOn() ? ui.drumKit.value : '';
   document.body.classList.toggle('drums', !!kit);
   syncSoundSelect(); // listan Ljud visar trumsetet på sidan Toner

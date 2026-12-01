@@ -343,7 +343,7 @@ function syncSoundSelect() {
 
 // Trumset av/på från listan Ljud (samma val som under Inställningar → Instrument → Toner)
 function setNotesKind(kit) {
-  ui.notesKind.value = kit ? 'drums' : 'tones';
+  ui.notesKind.value = kit ? (DRUM_KITS[kit]?.fx ? 'fx' : 'drums') : 'tones';
   if (kit) ui.drumKit.value = kit;
   ui.notesKind.dispatchEvent(new Event('change'));
   ui.drumKit.dispatchEvent(new Event('change'));

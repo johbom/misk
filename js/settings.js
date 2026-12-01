@@ -45,7 +45,7 @@ function loadSettings() {
 
 // Förr låg "toner" och trumseten i samma val: ett valt trumset betydde trummor
 function migrateNotesKind(s) {
-  if (!('notesKind' in s) && s.drumKit in DRUM_KITS) ui.notesKind.value = 'drums';
+  if (!('notesKind' in s) && s.drumKit in DRUM_KITS) ui.notesKind.value = DRUM_KITS[s.drumKit].fx ? 'fx' : 'drums';
 }
 
 function saveSettings() {
