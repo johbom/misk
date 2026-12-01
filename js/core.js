@@ -37,6 +37,26 @@ const DEFAULT_CHORDS = [[0, ''], [7, ''], [9, 'm'], [5, ''], [2, 'm'], [4, 'm'],
 // Färdig färgpreset: 1 röd, 2 gul, 3 grön, 4 blå, 5 orange, 6 lila, 7 rosa, 8 turkos, 9 limegrön, 10 brun, 11 indigo, 12 grå
 const CHORD_PALETTE = ['#e5484d', '#f5c518', '#3fb950', '#3b82f6', '#f97316', '#a855f7', '#ec4899', '#14b8a6', '#84cc16', '#a16207', '#6366f1', '#94a3b8'];
 
+// Boomwhackers: varje ton har en egen färg, så att man kan läsa noter och ackord på färg. Index = tonhöjdsklass (0 = C, 1 = C#/Db …).
+// OBS – kulörerna är en uppskattning, inte en officiell tabell (den gick inte att hämta). Det som källorna är överens om:
+// C röd, D orange, E gul, F grön. Mindre säkert: G turkos (kallas också blågrön), A blå (också indigo) och B lila (också magenta/violett).
+// Kors- och b-tonerna kommer från två butiksbeskrivningar av kromatiska satsen: C# rödorange, D# gulorange, F# mörkgrön, G# blå, A# lila.
+// Ändra här om din sats ser annorlunda ut.
+const BOOMWHACKERS_COLORS = [
+  '#e53935', // C   röd
+  '#ef5a24', // C#  rödorange
+  '#f7931e', // D   orange
+  '#fbb915', // D#  gulorange
+  '#ffd91a', // E   gul
+  '#43b02a', // F   grön
+  '#1e7b3a', // F#  mörkgrön
+  '#16b8a6', // G   turkos
+  '#3b9ae1', // G#  blå
+  '#2f4fc5', // A   blå (indigo)
+  '#6d3a9c', // A#  lila
+  '#a855f7', // B   lila (violett)
+];
+
 const NOTE_COUNT_MIN = 1;
 const NOTE_COUNT_DEFAULT = 12;
 const NOTE_COUNT_MAX = 32;

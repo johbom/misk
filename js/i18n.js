@@ -164,6 +164,8 @@ const EN = {
   'Färger': 'Colours',
   '1 röd, 2 gul, 3 grön, 4 blå, 5 orange, 6 lila, 7 rosa, 8 turkos, 9 limegrön, 10 brun, 11 indigo, 12 grå': '1 red, 2 yellow, 3 green, 4 blue, 5 orange, 6 purple, 7 pink, 8 turquoise, 9 lime, 10 brown, 11 indigo, 12 grey',
   'Standardfärger': 'Standard colours',
+  'Boomwhackers': 'Boomwhackers',
+  'Färg efter ackordets grundton, som på Boomwhackers: C röd, D orange, E gul, F grön, G turkos, A blå, B lila. Kors- och b-toner har egna nyanser.': 'Colour by the root of the chord, as on Boomwhackers: C red, D orange, E yellow, F green, G turquoise, A blue, B purple. Sharps and flats have their own shades.',
   'Ingen färg': 'No colour',
   'Tonerna spelas en i taget, i takt – med alla spelsätt.': 'The notes are played one at a time, in time – with every playing style.',
   'Mönster': 'Pattern',

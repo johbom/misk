@@ -55,6 +55,7 @@ for (const k of SAVED) ui[k].addEventListener('change', saveSettings);
 [ui.notesKind, ui.drumKit].forEach((el) => el.addEventListener('change', layoutPads));
 ui.chordCount.addEventListener('change', buildChordPads);
 $('chord-colors-preset').addEventListener('click', () => setChordColors(CHORD_PALETTE));
+$('chord-colors-bw').addEventListener('click', () => setChordColorsByRoot(BOOMWHACKERS_COLORS));
 $('chord-colors-none').addEventListener('click', () => setChordColors(CHORD_PALETTE.map(() => '')));
 ui.noteCount.addEventListener('change', buildNotePads);
 ui.chordRandom.addEventListener('change', () => buildChordEditor());
