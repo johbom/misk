@@ -100,6 +100,10 @@ function showControlSub(sub) {
     b.classList.toggle('on', b.dataset.sub === sub);
     b.setAttribute('aria-selected', b.dataset.sub === sub);
   });
+  // Kopplingarna visas direkt under Ansikte och Joystick (där man behöver dem) och i sin egen flik
+  const links = document.getElementById('links-set');
+  const host = document.querySelector(`#settings .control-sub[data-sub="${sub === 'face' || sub === 'gamepad' ? sub : 'links'}"]`);
+  if (links && host && links.parentNode !== host) host.appendChild(links);
   document.querySelectorAll('#settings .control-sub').forEach((s) => { s.hidden = s.dataset.sub !== sub; });
   try { localStorage.setItem('hoverPadsControlSub', sub); } catch { /* ingen lagring */ }
 }

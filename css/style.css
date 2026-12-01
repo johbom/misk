@@ -2299,3 +2299,20 @@ body.resting #xy-pad { opacity: 0.4; }
 #quick-pop > #pos-set .adv-tag, #quick-pop > #pos-set > #pos-hint { display: none; }
 #quick-pop > #pos-set > label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; }
 #quick-pop > #pos-set select { width: 100%; min-width: 0; }
+
+/* Kalibreringskort och symboler för ansiktets rörelser */
+.face-cal { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 8px 16px; align-items: center; padding: 12px; margin: 8px 0; border: 2px solid #3ddc84; border-radius: 12px; }
+.face-cal[hidden] { display: none; }
+.face-cal-icon { width: 6.5rem; height: 6.5rem; color: #3ddc84; }
+.face-cal-main { display: flex; flex-direction: column; gap: 4px; font-size: 1rem; }
+.face-cal-main strong { font-size: 1.3rem; }
+.face-cal-steps { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.face-cal-steps li { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 0.8rem; background: rgba(128, 128, 128, .18); opacity: .6; }
+.face-cal-steps li.now { opacity: 1; outline: 2px solid #3ddc84; }
+.face-cal-steps li.done { opacity: 1; background: rgba(61, 220, 132, .25); }
+.face-cal-steps .set-icon, .face-lv .set-icon, .face-f .lbl .set-icon { width: 1.2em; height: 1.2em; flex: none; vertical-align: -0.2em; margin-right: 4px; }
+.face-hint { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; margin: 0; font-size: 0.85rem; opacity: .85; }
+.face-hint .set-icon { width: 1.3em; height: 1.3em; flex: none; }
+#pos-hint details.more { margin-top: 4px; font-size: 0.85rem; }
+#pos-hint details.more summary { cursor: pointer; }
+@media (max-width: 520px) { .face-cal { grid-template-columns: 4.5rem minmax(0, 1fr); } .face-cal-icon { width: 4.5rem; height: 4.5rem; } }
