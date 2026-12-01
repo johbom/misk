@@ -33,7 +33,7 @@ const FACE_SOURCES = [
   { id: 'gpLT', family: 'gp', name: 'Vänster avtryckare', bi: false },
   { id: 'gpRT', family: 'gp', name: 'Höger avtryckare', bi: false },
   // Alla axlar som enheten har, i den ordning enheten anger (X, Y, Z, Rx, Ry, Rz …). Behövs för t.ex. ett virtuellt joystick från
-  // huvudspårning (Tobii Eye Tracker 5 -> Opentrack -> vJoy), där man själv väljer vilken axel som är vridning, nick och lutning.
+  // huvudspårning som görs om till ett virtuellt joystick (t.ex. Opentrack och vJoy), där man själv väljer vilken axel som är vridning, nick och lutning.
   ...['Axel 1 (X)', 'Axel 2 (Y)', 'Axel 3 (Z)', 'Axel 4 (Rx)', 'Axel 5 (Ry)', 'Axel 6 (Rz)', 'Axel 7', 'Axel 8']
     .map((name, i) => ({ id: `gpA${i + 1}`, family: 'gp', name, bi: true, plus: 'plus', minus: 'minus' })),
 ];
