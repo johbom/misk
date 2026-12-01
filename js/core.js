@@ -90,6 +90,7 @@ const ui = {
   faceRange: $('face-range-store'),
   faceDead: $('face-dead'),
   gpDead: $('gp-dead'),
+  gpDevice: $('gp-device'),
   keepAwake: $('keep-awake'),
   seqAdvance: $('seq-advance'),
   xySound: $('xy-sound'),

@@ -2257,3 +2257,6 @@ h4.step .set-icon { width: 20px; height: 20px; color: var(--accent); }
 #face-set label.check { margin-top: 10px; }
 #gamepad-set h4.step::before { display: none; }
 #links-set .face-btns { margin: 10px 0; }
+#gamepad-set > .face-f { margin-top: 12px; max-width: 440px; }
+#gamepad-set > .face-f select { width: 100%; }
+#tobii-help { margin-top: 12px; }

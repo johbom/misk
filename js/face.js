@@ -32,6 +32,10 @@ const FACE_SOURCES = [
   { id: 'gpRY', family: 'gp', name: 'Höger spak – höjd', bi: true, plus: 'uppåt', minus: 'nedåt' },
   { id: 'gpLT', family: 'gp', name: 'Vänster avtryckare', bi: false },
   { id: 'gpRT', family: 'gp', name: 'Höger avtryckare', bi: false },
+  // Alla axlar som enheten har, i den ordning enheten anger (X, Y, Z, Rx, Ry, Rz …). Behövs för t.ex. ett virtuellt joystick från
+  // huvudspårning (Tobii Eye Tracker 5 -> Opentrack -> vJoy), där man själv väljer vilken axel som är vridning, nick och lutning.
+  ...['Axel 1 (X)', 'Axel 2 (Y)', 'Axel 3 (Z)', 'Axel 4 (Rx)', 'Axel 5 (Ry)', 'Axel 6 (Rz)', 'Axel 7', 'Axel 8']
+    .map((name, i) => ({ id: `gpA${i + 1}`, family: 'gp', name, bi: true, plus: 'plus', minus: 'minus' })),
 ];
 const FACE_SRC = Object.fromEntries(FACE_SOURCES.map((s) => [s.id, s]));
 // Källorna kommer från två håll: kameran (ansikte) och joysticken (gp). Varje håll har sin egen mätning.
@@ -100,6 +104,13 @@ const FACE_SUGGEST_ZONE = [
   { src: 'pitch', tgt: 'zone', n: 0, gate: 'mouthOpen', gon: 40 },
   { src: 'yaw', tgt: 'pos', from: 0, to: 100 },
   { src: 'roll', tgt: 'sl:volume', from: 20, to: 100 },
+];
+// Förslag för huvudspårning via ett virtuellt joystick: axel 1 väljer ruta över hela omfånget, axel 2 ger läge på rutan, axel 3 volym.
+// (Vilken axel som är vridning, nick och luta beror på hur man ställt in Opentrack – byt källa efter att ha sett vad som rör sig.)
+const FACE_SUGGEST_HEAD = [
+  { src: 'gpA1', tgt: 'zone', n: 0, hold: 500 }, // vila 0,5 s i en ruta för att spela den (ingen annan ingång behövs)
+  { src: 'gpA2', tgt: 'pos', from: 0, to: 100 },
+  { src: 'gpA3', tgt: 'sl:volume', from: 20, to: 100 },
 ];
 // Förslag för joystick: vänster spak sidled väljer ruta när höger avtryckare hålls, höger spak höjd ger läge på rutan,
 // vänster avtryckare styr volymen
@@ -230,7 +241,7 @@ function faceDown(row, st) {
 function faceUp(row, st) {
   if (row.tgt === 'zone') {
     if (st.pad && ui.playMode.value === 'hold') release(st.pad);
-    st.pad = null; st.playing = null; st.down = false; st.gate = false;
+    st.pad = null; st.playing = null; st.down = false; st.gate = false; st.zoneSince = null;
     return;
   }
   if (!st.down) return;
@@ -314,7 +325,11 @@ function faceZone(row, p, st) {
     st.gate = st.gate ? g > th * 0.7 : g > th;
     gateOn = st.gate;
   }
-  const want = gateOn && faceCanPlay() && n > 0 ? idx : null;
+  // Vila innan det spelar (som blickens aktiveringstid): rutan spelar först när man stannat i den så länge som angetts. Utan
+  // en andra ingång (grind) är det så man väljer med bara huvudet, utan att rutan i mitten låter hela tiden.
+  if (idx !== st.zone || st.zoneSince == null) st.zoneSince = p.t;
+  const dwelled = p.t - st.zoneSince >= (Number(row.hold) || 0);
+  const want = gateOn && dwelled && faceCanPlay() && n > 0 ? idx : null;
   st.zone = idx;
   st.f = (idx + 0.5) / Math.max(1, n);
   st.txt = `${idx + 1}/${n}${pads[idx] ? ` · ${pads[idx].label()}` : ''}`;
@@ -562,6 +577,7 @@ function faceRowHtml(row) {
       <label class="face-f"><span>${t('Antal rutor (0 = alla)')}</span><input type="number" data-k="n" min="0" max="32" step="1" value="${row.n}"></label>
       <label class="face-f"><span>${t('Spela när')}</span><select data-k="gate">${faceSourceOptions(row.gate, true)}</select></label>
       ${row.gate ? `<label class="face-f"><span>${t('Tröskel (%)')}</span><input type="number" data-k="gon" min="10" max="90" step="5" value="${row.gon}"></label>` : ''}
+      <label class="face-f"><span>${t('Vila innan det spelar (ms)')}</span><input type="number" data-k="hold" min="0" max="3000" step="50" value="${row.hold}"></label>
       <label class="face-f face-chk"><input type="checkbox" data-k="inv"${row.inv ? ' checked' : ''}> <span>${t('Omvänt')}</span></label>`
     : cont ? `
       <label class="face-f"><span>${t('Från (%)')}</span><input type="number" data-k="from" min="0" max="100" step="5" value="${row.from}"></label>
@@ -678,7 +694,22 @@ function faceRenderRows() {
 const gpDeadzone = (v, d) => (Math.abs(v) <= d ? 0 : Math.sign(v) * (Math.abs(v) - d) / (1 - d));
 const faceUsesGp = () => faceRows().some((r) => faceFamily(r.src) === 'gp' || (r.gate && faceFamily(r.gate) === 'gp'));
 // Vänster spak används av en koppling: då ska den inte också flytta markeringen (js/gamepad.js)
-const faceUsesLeftStick = () => faceRows().some((r) => r.src === 'gpLX' || r.src === 'gpLY' || r.gate === 'gpLX' || r.gate === 'gpLY');
+const FACE_LEFT_STICK = ['gpLX', 'gpLY', 'gpA1', 'gpA2']; // axel 1 och 2 är det som annars flyttar markeringen
+const faceUsesLeftStick = () => faceRows().some((r) => FACE_LEFT_STICK.includes(r.src) || FACE_LEFT_STICK.includes(r.gate));
+
+// Välj enhet: listan följer vilka joysticks som är anslutna (en sparad enhet som inte är ansluten just nu syns ändå)
+function faceGpDevices() {
+  const pick = $('gp-device-pick');
+  if (!pick) return;
+  const pads = typeof gpConnected === 'function' ? gpConnected() : [];
+  const saved = ui.gpDevice.value;
+  const short = (id) => id.replace(/\s*\(.*$/, '').trim() || id;
+  const list = pads.map((p) => ({ id: p.id, name: short(p.id) }));
+  if (saved && !list.some((d) => d.id === saved)) list.push({ id: saved, name: `${short(saved)} (${t('ej ansluten')})` });
+  pick.replaceChildren(new Option(t('Första enheten'), ''), ...list.map((d) => new Option(d.name, d.id)));
+  pick.value = list.some((d) => d.id === saved) ? saved : '';
+  $('gp-device-count').textContent = pads.length ? t(`${pads.length} ansluten`) : t('Ingen ansluten');
+}
 
 function faceGamepadFrame() {
   const pads = typeof gpConnected === 'function' ? gpConnected() : [];
@@ -689,7 +720,8 @@ function faceGamepadFrame() {
   const box = $('gp-live');
   const liveVisible = !!box && face.gpVisible;
   if (!faceUsesGp() && !liveVisible) return;
-  const pad = pads[0];
+  const want = ui.gpDevice.value;
+  const pad = (want && pads.find((p) => p.id === want)) || pads[0]; // vald enhet, annars den första
   const d = (Number(ui.gpDead.value) || 0) / 100;
   const ax = pad.axes || [];
   const trig = (i) => {
@@ -701,10 +733,16 @@ function faceGamepadFrame() {
     gpRX: gpDeadzone(faceClamp(ax[2] ?? 0, -1, 1), d), gpRY: gpDeadzone(faceClamp(-(ax[3] ?? 0), -1, 1), d),
     gpLT: trig(6), gpRT: trig(7),
   };
+  for (let i = 0; i < 8; i++) values[`gpA${i + 1}`] = gpDeadzone(faceClamp(ax[i] ?? 0, -1, 1), d);
   const first = !face.lastGp;
   if (liveVisible) {
-    if (!box.children.length) {
-      box.innerHTML = FACE_SOURCES.filter((s) => faceFamily(s.id) === 'gp').map((s) => `<div class="face-lv" data-src="${s.id}"><span>${t(s.name)}</span><div class="bar${s.bi ? ' bi' : ''}"><i></i></div><output>0.00</output></div>`).join('');
+    // Livelistan visar de axlar och avtryckare som den valda enheten har
+    const nAx = Math.min(8, ax.length), hasTrig = (pad.buttons?.length || 0) >= 8;
+    const key = `${pad.id}|${nAx}|${hasTrig}`;
+    if (box.dataset.key !== key) {
+      box.dataset.key = key;
+      const ids = [...Array.from({ length: nAx }, (_, i) => `gpA${i + 1}`), ...(hasTrig ? ['gpLT', 'gpRT'] : [])];
+      box.innerHTML = ids.map((id) => { const s = FACE_SRC[id]; return `<div class="face-lv" data-src="${s.id}"><span>${t(s.name)}</span><div class="bar${s.bi ? ' bi' : ''}"><i></i></div><output>0.00</output></div>`; }).join('');
     }
     faceLiveBars(box, values);
   }
@@ -854,6 +892,20 @@ function setupFace() {
     faceRender();
   });
   $('gp-go-links').addEventListener('click', () => showControlSub('links'));
+  $('face-suggest-head').addEventListener('click', () => {
+    faceReleaseAll();
+    faceSaveRows(FACE_SUGGEST_HEAD.map((r) => ({ ...FACE_DEFAULT_ROW, ...r })));
+    faceRender();
+  });
+  $('gp-device-pick').addEventListener('change', () => {
+    ui.gpDevice.value = $('gp-device-pick').value;
+    ui.gpDevice.dispatchEvent(new Event('change')); // sparar
+    faceReleaseAll('gp');
+    const box = $('gp-live'); if (box) box.dataset.key = '';
+  });
+  window.addEventListener('gamepadconnected', faceGpDevices);
+  window.addEventListener('gamepaddisconnected', faceGpDevices);
+  faceGpDevices();
   window.addEventListener('gamepadconnected', faceApplyView); // panelen på spelsidan följer om joysticken syns
   faceWatch('face-view', 'viewVisible');
   faceWatch('links-set', 'rowsVisible');
