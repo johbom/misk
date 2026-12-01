@@ -39,12 +39,13 @@ const song = {
 
 // ---------- Data ----------
 const songId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
-const songBlank = (kind) => ({ id: songId(), kind, name: '', steps: Array(SONG_STEPS).fill(kind === 'drums' ? 0 : -1) });
+const songBlank = (kind) => ({ id: songId(), kind, name: '', steps: Array(SONG_STEPS).fill(kind === 'drums' ? 0 : -1), ...(kind === 'drums' ? { acc: Array(SONG_STEPS).fill(0) } : {}) });
 
 // Bitmask för en lista med steg: [steg → lista med trum-index]
-const songDrumPat = (name, rows) => {
+const songDrumPat = (name, rows, acc = []) => {
   const p = songBlank('drums');
   p.name = name;
+  acc.forEach((s) => { p.acc[s] = 1; });
   SONG_DRUMS.forEach((d, bit) => { (rows[d.id] || []).forEach((s) => { p.steps[s] |= 1 << bit; }); });
   return p;
 };
@@ -55,9 +56,22 @@ const songChordPat = (name, at) => {
   return p;
 };
 
+// Trummaskinens mixer: nivå, mute och solo per trumma, och swing (50 = rakt, 75 = tydlig shuffle)
+// Symboler: tysta (högtalare med kryss), solo (hörlurar), accent (kraftigare slag) och swing
+const songIco = (b) => `<svg class="song-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+const SONG_ICO = {
+  mute: songIco('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'),
+  solo: songIco('<path d="M4.5 15v-3a7.5 7.5 0 0 1 15 0v3"/><rect x="3.5" y="14.5" width="4" height="6" rx="1.5"/><rect x="16.5" y="14.5" width="4" height="6" rx="1.5"/>'),
+  accent: songIco('<path d="M7 5l9 7-9 7"/><path d="M17.5 4.5v15" opacity=".6"/>'),
+  swing: songIco('<path d="M3 15c3-9 6-9 9 0s6 9 9 0"/>'),
+  tempo: songIco('<path d="M8 20h8l-2.2-14h-3.6z"/><path d="M12 15l4-7"/>'),
+  kit: songIco('<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9"/>'),
+};
+const songMixDefault = () => ({ level: SONG_DRUMS.map(() => 0.8), mute: SONG_DRUMS.map(() => false), solo: SONG_DRUMS.map(() => false) });
+
 function songDefaults() {
   const pats = [
-    songDrumPat('Fyrtakt', { kick: [0, 4, 8, 12], snare: [4, 12], hat: [2, 6, 10, 14] }),
+    songDrumPat('Fyrtakt', { kick: [0, 4, 8, 12], snare: [4, 12], hat: [2, 6, 10, 14] }, [0, 8]),
     songDrumPat('Rock', { kick: [0, 6, 8, 10], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14] }),
     songDrumPat('Halvtid', { kick: [0, 10], snare: [8], hat: [0, 4, 8, 12], ohat: [14] }),
     songDrumPat('Fill', { kick: [0, 8], snare: [4, 8, 10, 12, 13, 14, 15], tomlo: [11], crash: [0] }),
@@ -74,6 +88,8 @@ function songDefaults() {
     patterns: pats,
     tracks: { drums: [drum[0].id, drum[0].id, drum[0].id, drum[3].id], chords: [ch[0].id, ch[1].id, ch[2].id, ch[3].id] },
     kit: 'acoustic',
+    mix: songMixDefault(),
+    swing: 50,
   };
 }
 
@@ -89,10 +105,19 @@ function songLoad() {
       const v = Number(p.steps[i]);
       return Number.isFinite(v) ? v : (p.kind === 'drums' ? 0 : -1);
     }),
+    ...(p.kind === 'drums' ? { acc: Array.from({ length: SONG_STEPS }, (_, i) => (Array.isArray(p.acc) && p.acc[i] ? 1 : 0)) } : {}),
   }));
   const ids = new Set(d.patterns.map((p) => p.id));
   for (const k of ['drums', 'chords']) d.tracks[k] = d.tracks[k].slice(0, SONG_MAX_BARS).map((id) => (ids.has(id) ? id : null));
   if (!(d.kit in DRUM_KITS)) d.kit = 'acoustic';
+  const m = d.mix || {};
+  d.mix = songMixDefault();
+  SONG_DRUMS.forEach((_, i) => {
+    if (Number.isFinite(Number(m.level?.[i]))) d.mix.level[i] = Math.max(0, Math.min(1, Number(m.level[i])));
+    d.mix.mute[i] = !!m.mute?.[i];
+    d.mix.solo[i] = !!m.solo?.[i];
+  });
+  d.swing = Number.isFinite(Number(d.swing)) ? Math.max(50, Math.min(75, Number(d.swing))) : 50;
   return d;
 }
 
@@ -127,10 +152,13 @@ function songPlayStep(kind, pat, i, time) {
   if (kind === 'drums') {
     const mask = pat.steps[i] | 0;
     if (!mask) return;
+    const mix = song.data.mix;
+    const anySolo = mix.solo.some(Boolean);
     SONG_DRUMS.forEach((d, bit) => {
-      if (!(mask & (1 << bit))) return;
+      if (!(mask & (1 << bit)) || mix.mute[bit] || (anySolo && !mix.solo[bit])) return;
       const pad = songDrumPad(song.data.kit, d);
-      if (pad) seqPlayPad(pad, time, time + stepDur * 0.9, 0.7, null, 'notes');
+      const level = Math.min(1, 0.85 * mix.level[bit] * (pat.acc?.[i] ? 1.45 : 1)); // accent: starkare slag
+      if (pad && level > 0) seqPlayPad(pad, time, time + stepDur * 0.9, level, null, 'notes');
     });
   } else {
     const c = pat.steps[i];
@@ -156,8 +184,9 @@ function songTick() {
     song.step += skip;
   }
   while (song.nextTime < now + ARP_LOOKAHEAD) {
-    const time = song.nextTime;
     const i = song.step % SONG_STEPS;
+    // Swing: varannan sextondel skjuts fram (en rak takt = 50 %)
+    const time = song.nextTime + (i % 2 ? ((song.data.swing - 50) / 100) * 2 * sd : 0);
     if (song.preview) {
       songPlayStep(song.preview.kind, songPat(song.preview.id), i, time);
     } else {
@@ -232,6 +261,7 @@ function songMark() {
   const box = songEl();
   if (box.hidden) return;
   box.querySelectorAll('.song-slot').forEach((el) => el.classList.toggle('now', song.play && !song.preview && Number(el.dataset.bar) === song.now % Number(el.dataset.len)));
+  box.querySelectorAll('.song-led').forEach((el) => el.classList.toggle('now', song.play && Number(el.dataset.i) === song.nowStep));
   box.querySelectorAll('.song-cell').forEach((el) => el.classList.toggle('now', song.play && Number(el.dataset.i) === song.nowStep));
 }
 
@@ -263,10 +293,18 @@ function songRender() {
   // Mönsterredigeraren
   let grid = '';
   if (cur && cur.kind === 'drums') {
-    grid = SONG_DRUMS.map((dr, bit) => {
-      const has = !!songDrumPad(d.kit, dr);
-      return `<div class="song-row${has ? '' : ' off'}"><span class="song-rl">${t(dr.name)}</span>${cur.steps.map((m, i) =>
-        `<button type="button" class="song-cell${m & (1 << bit) ? ' on' : ''}${i % 4 === 0 ? ' beat' : ''}" data-i="${i}" data-bit="${bit}" aria-pressed="${!!(m & (1 << bit))}" ${has ? '' : 'disabled'}></button>`).join('')}</div>`;
+    const mix = d.mix;
+    const grp = (i) => `g${Math.floor(i / 4)}`; // som på en klassisk trummaskin: fyra färger, ett per taktslag
+    const accRow = `<div class="song-row song-acc"><span class="song-rl" title="${t('Accent')}">${SONG_ICO.accent}</span><span class="song-mix"></span>${cur.acc.map((a, i) =>
+      `<button type="button" class="song-cell acc${a ? ' on' : ''}" data-i="${i}" data-acc="1" aria-pressed="${!!a}" aria-label="${t('Accent')} ${i + 1}"></button>`).join('')}</div>`;
+    grid = accRow + SONG_DRUMS.map((dr, bit) => {
+      const pad = songDrumPad(d.kit, dr);
+      const has = !!pad;
+      const ico = pad ? drumIcon(pad.drum) : '';
+      return `<div class="song-row${has ? '' : ' off'}"><button type="button" class="song-rl song-aud" data-bit="${bit}" title="${t(dr.name)} – ${t('Lyssna')}" aria-label="${t(dr.name)}" ${has ? '' : 'disabled'}>${ico || t(dr.name)}</button>
+        <span class="song-mix"><button type="button" class="song-ms${mix.mute[bit] ? ' on' : ''}" data-mute="${bit}" aria-pressed="${mix.mute[bit]}" title="${t('Tysta')}" aria-label="${t('Tysta')} ${t(dr.name)}">${SONG_ICO.mute}</button><button type="button" class="song-ms solo${mix.solo[bit] ? ' on' : ''}" data-solo="${bit}" aria-pressed="${mix.solo[bit]}" title="${t('Solo')}" aria-label="${t('Solo')} ${t(dr.name)}">${SONG_ICO.solo}</button>
+        <input type="range" class="song-lvl" data-bit="${bit}" min="0" max="1" step="0.05" value="${mix.level[bit]}" aria-label="${t('Nivå')} ${t(dr.name)}"></span>${cur.steps.map((m, i) =>
+        `<button type="button" class="song-cell ${grp(i)}${m & (1 << bit) ? ' on' : ''}${i % 4 === 0 ? ' beat' : ''}" data-i="${i}" data-bit="${bit}" aria-pressed="${!!(m & (1 << bit))}" ${has ? '' : 'disabled'}></button>`).join('')}</div>`;
     }).join('');
   } else if (cur) {
     const brush = song.edit.brush;
@@ -276,14 +314,16 @@ function songRender() {
     `<button type="button" class="song-cell chord${c >= 0 ? ' on' : ''}${i % 4 === 0 ? ' beat' : ''}" data-i="${i}" style="${c >= 0 && chordPads[c]?.chord.color ? `--cr:${chordPads[c].chord.color}` : ''}">${c >= 0 ? songEsc(songChordLabel(c)) : ''}</button>`).join('')}</div>
       <p class="hint">${t('Välj ett ackord och klicka på stegen där det ska spela. Det klingar tills nästa ackord. Klicka på ett ifyllt steg med samma ackord för att ta bort det.')}</p>`;
   }
-  const beats = `<div class="song-row song-beats"><span class="song-rl"></span>${Array.from({ length: SONG_STEPS }, (_, i) => `<span class="${i % 4 === 0 ? 'beat' : ''}">${i % 4 === 0 ? i / 4 + 1 : ''}</span>`).join('')}</div>`;
+  const drumsEd = cur?.kind === 'drums';
+  const beats = `<div class="song-row song-beats${drumsEd ? ' with-mix' : ''}"><span class="song-rl"></span>${drumsEd ? '<span class="song-mix"></span>' : ''}${Array.from({ length: SONG_STEPS }, (_, i) => `<span class="song-led" data-i="${i}">${i % 4 === 0 ? i / 4 + 1 : ''}</span>`).join('')}</div>`;
 
   box.innerHTML = `<div class="song-card">
     <div class="song-head">
       <h2>${t('Song')}</h2>
       <button type="button" id="song-go" class="song-btn"></button>
-      <label class="song-lab">${t('Tempo')} <input type="number" id="song-bpm" min="40" max="240" step="1" value="${Number(ui.arpBpm.value) || 120}"></label>
-      <label class="song-lab">${t('Trumset')} <select id="song-kit">${Object.entries(DRUM_KITS).filter(([, k]) => !k.fx).map(([id, k]) => `<option value="${id}"${id === d.kit ? ' selected' : ''}>${songEsc(t(k.name))}</option>`).join('')}</select></label>
+      <label class="song-lab" title="${t('Tempo')}">${SONG_ICO.tempo} <input type="number" id="song-bpm" aria-label="${t('Tempo')}" min="40" max="240" step="1" value="${Number(ui.arpBpm.value) || 120}"></label>
+      <label class="song-lab" title="${t('Swing')}">${SONG_ICO.swing} <input type="range" id="song-swing" min="50" max="75" step="1" value="${d.swing}" aria-label="${t('Swing')}"></label>
+      <label class="song-lab" title="${t('Trumset')}">${SONG_ICO.kit} <select id="song-kit" aria-label="${t('Trumset')}">${Object.entries(DRUM_KITS).filter(([, k]) => !k.fx).map(([id, k]) => `<option value="${id}"${id === d.kit ? ' selected' : ''}>${songEsc(t(k.name))}</option>`).join('')}</select></label>
       <button type="button" id="song-close" class="song-x" aria-label="${t('Stäng')}">✕</button>
     </div>
     <h3>${t('Spår')}</h3>
@@ -302,7 +342,7 @@ function songRender() {
       <button type="button" id="song-remove" ${cur ? '' : 'disabled'}>${t('Ta bort')}</button>
       <button type="button" id="song-preview" class="song-btn" ${cur ? '' : 'disabled'}></button>
     </div>
-    <div class="song-grid">${cur ? beats + grid : `<p class="hint">${t('Inga mönster än. Tryck på Nytt.')}</p>`}</div>
+    <div class="song-grid${cur?.kind === 'drums' ? ' drums' : ''}">${cur ? beats + grid : `<p class="hint">${t('Inga mönster än. Tryck på Nytt.')}</p>`}</div>
     <p class="hint">${t('Mönstren och spåren sparas automatiskt på den här enheten.')}</p>
   </div>`;
   songSync();
@@ -333,13 +373,13 @@ function songHandlers() {
       return;
     }
     if (b.id === 'song-copy' && cur) {
-      const p = { ...cur, id: songId(), name: `${cur.name} ${t('(kopia)')}`.slice(0, 40), steps: [...cur.steps] };
+      const p = { ...cur, id: songId(), name: `${cur.name} ${t('(kopia)')}`.slice(0, 40), steps: [...cur.steps], ...(cur.acc ? { acc: [...cur.acc] } : {}) };
       d.patterns.push(p);
       song.edit.id = p.id;
       songChanged();
       return;
     }
-    if (b.id === 'song-clear' && cur) { cur.steps = cur.steps.map(() => (cur.kind === 'drums' ? 0 : -1)); songChanged(); return; }
+    if (b.id === 'song-clear' && cur) { cur.steps = cur.steps.map(() => (cur.kind === 'drums' ? 0 : -1)); if (cur.acc) cur.acc = cur.acc.map(() => 0); songChanged(); return; }
     if (b.id === 'song-remove' && cur) {
       askConfirm(`${t('Ta bort mönstret')} "${songName(cur)}"? ${t('Det tas också bort från spåren.')}`, t('Ta bort')).then((ok) => {
         if (!ok) return;
@@ -351,6 +391,21 @@ function songHandlers() {
       return;
     }
     if (b.dataset.brush !== undefined) { song.edit.brush = Number(b.dataset.brush); songRender(); return; }
+    if (b.classList.contains('song-aud')) {
+      const pad = audioCtx && songDrumPad(d.kit, SONG_DRUMS[Number(b.dataset.bit)]);
+      if (pad && ui.outAudio.checked) { wakeAudio(); drumHit(pad.drum, 0, Math.min(1, 0.85 * d.mix.level[Number(b.dataset.bit)])); }
+      return;
+    }
+    if (b.dataset.mute !== undefined) { d.mix.mute[Number(b.dataset.mute)] = !d.mix.mute[Number(b.dataset.mute)]; songChanged(); return; }
+    if (b.dataset.solo !== undefined) { d.mix.solo[Number(b.dataset.solo)] = !d.mix.solo[Number(b.dataset.solo)]; songChanged(); return; }
+    if (b.dataset.acc && cur?.acc) {
+      const i = Number(b.dataset.i);
+      cur.acc[i] = cur.acc[i] ? 0 : 1;
+      songSave();
+      b.classList.toggle('on', !!cur.acc[i]);
+      b.setAttribute('aria-pressed', String(!!cur.acc[i]));
+      return;
+    }
     if (b.classList.contains('song-cell') && cur) {
       const i = Number(b.dataset.i);
       if (cur.kind === 'drums') {
@@ -358,7 +413,7 @@ function songHandlers() {
         cur.steps[i] ^= 1 << bit;
         if (cur.steps[i] & (1 << bit) && song.play === false) { // ett litet förhör: slå an trumman
           const pad = audioCtx && songDrumPad(d.kit, SONG_DRUMS[bit]);
-          if (pad && ui.outAudio.checked) { wakeAudio(); drumHit(pad.drum, 0, 0.8); }
+          if (pad && ui.outAudio.checked) { wakeAudio(); drumHit(pad.drum, 0, Math.min(1, 0.85 * d.mix.level[bit])); }
         }
         songSave();
         b.classList.toggle('on', !!(cur.steps[i] & (1 << bit)));
@@ -376,6 +431,8 @@ function songHandlers() {
     const cur = songPat(song.edit.id);
     if (el.id === 'song-pat') { song.edit.id = el.value; songRender(); return; }
     if (el.id === 'song-name' && cur) { cur.name = el.value.trim().slice(0, 40); songChanged(); return; }
+    if (el.classList.contains('song-lvl')) { d.mix.level[Number(el.dataset.bit)] = Number(el.value); songSave(); return; }
+    if (el.id === 'song-swing') { d.swing = Math.max(50, Math.min(75, Number(el.value) || 50)); songSave(); return; }
     if (el.id === 'song-kit') { d.kit = el.value in DRUM_KITS ? el.value : 'acoustic'; songChanged(); return; }
     if (el.id === 'song-bpm') {
       ui.arpBpm.value = Math.max(40, Math.min(240, Math.round(Number(el.value)) || 120));

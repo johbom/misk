@@ -2354,3 +2354,27 @@ body.resting #xy-pad { opacity: 0.4; }
 .song-brush.on { outline: 2px solid #3ddc84; }
 @media (max-width: 520px) { .song-track { flex-direction: column; gap: 0; } .song-track-name { padding-top: 0; flex-basis: auto; } }
 .song-card input[type="text"] { background: rgba(128, 128, 128, .15); color: inherit; border: 1px solid rgba(128, 128, 128, .45); border-radius: 8px; padding: 6px 8px; min-width: 10em; }
+
+/* Trummaskinen i Song: klassiska färggrupper, accent, mixer per trumma och ett spelhuvud av lampor */
+.song-grid.drums .song-row { grid-template-columns: 7.5em 9em repeat(16, minmax(1.5em, 1fr)); min-width: 42em; }
+.song-mix { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.song-mix .song-lvl { width: 4em; min-width: 0; flex: 1 1 auto; }
+.song-ms { min-width: 1.8em; height: 1.8em; padding: 0; font-size: 0.7rem; border-radius: 6px; }
+.song-ms.on { background: #f5a623; color: #1b1200; }
+.song-ms.solo.on { background: #3b82f6; color: #fff; }
+button.song-rl { text-align: left; padding: 4px 6px; height: 2.1em; background: rgba(128, 128, 128, .2); border: 1px solid rgba(128, 128, 128, .4); border-radius: 6px; }
+.song-cell.g0.on, .song-cell.acc.on { background: #e5484d; border-color: #e5484d; }
+.song-cell.g1.on { background: #f97316; border-color: #f97316; }
+.song-cell.g2.on { background: #f5c518; border-color: #f5c518; }
+.song-cell.g3.on { background: #f3efe2; border-color: #f3efe2; }
+.song-cell.acc { height: 1.2em; }
+.song-cell.acc.on { background: #fff; border-color: #fff; }
+.song-led { height: 1.1em; font-size: 0.7rem; text-align: center; border-radius: 50%; }
+.song-led.now { background: #e5484d; color: #fff; box-shadow: 0 0 6px #e5484d; }
+.song-acc { margin-bottom: 6px; }
+.song-head input[type="range"] { width: 6em; }
+.song-ico { width: 1.3em; height: 1.3em; flex: none; vertical-align: -0.25em; }
+.song-ms .song-ico { width: 1.15em; height: 1.15em; vertical-align: middle; }
+button.song-rl .drum-icon { display: block; width: 1.7em; height: 1.7em; margin: 0 auto; }
+button.song-rl { padding: 2px 4px; text-align: center; }
+.song-acc .song-rl { display: flex; align-items: center; justify-content: center; }
