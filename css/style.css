@@ -2321,7 +2321,7 @@ body.resting #xy-pad { opacity: 0.4; }
 @media (max-width: 520px) { .face-cal { grid-template-columns: 4.5rem minmax(0, 1fr); } .face-cal-icon { width: 4.5rem; height: 4.5rem; } }
 
 /* ---------- Song (js/song.js) ---------- */
-.song-panel { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-start; justify-content: center; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: rgba(0, 0, 0, .6); overflow: auto; }
+.song-panel { position: fixed; inset: 0; height: 100dvh; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; z-index: 90; display: flex; align-items: flex-start; justify-content: center; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: rgba(0, 0, 0, .6); overflow: auto; }
 .song-panel[hidden] { display: none; }
 .song-card { width: min(100%, 980px); background: var(--panel, #1c1f2b); color: inherit; border: 1px solid var(--border, rgba(128, 128, 128, .4)); border-radius: 14px; padding: 14px 16px 18px; }
 .song-card h2, .song-card h3 { margin: 0; }
