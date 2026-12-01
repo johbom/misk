@@ -219,7 +219,8 @@ html.high-contrast .quick-roots button.on, html.high-contrast .quick-scales butt
 #settings .panel > fieldset { flex: 1 1 auto; }
 /* Små paneler: rutorna blir bara så breda som innehållet (inte hela skärmen i helskärm) */
 #settings .panel:is([data-panel="play"], [data-panel="io"]) > fieldset { flex: 0 1 auto; max-width: 100%; }
-#settings .panel > #chord-settings { flex-basis: 100%; }
+/* Ackord: en lagom bred ruta (innehållet är kort), så att den inte sträcker sig över hela en bred skärm; andra rutor får plats bredvid */
+#settings .panel > #chord-settings { flex: 0 1 1000px; max-width: 100%; }
 /* Speltoner (▶ C …) i loggen hör till Toner och Ackord – inte XY-plattan eller inställningarna */
 body:is([data-tab="settings"], [data-tab="xy"]) #log[data-kind="play"] { visibility: hidden; }
 /* Tipset om ljudfiler gäller bara rutorna på Toner-sidan */
