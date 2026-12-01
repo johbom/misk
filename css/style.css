@@ -2257,3 +2257,10 @@ h4.step .set-icon { width: 20px; height: 20px; color: var(--accent); }
 #face-set label.check { margin-top: 10px; }
 #gamepad-set h4.step::before { display: none; }
 #links-set .face-btns { margin: 10px 0; }
+
+/* Läge på rutan under Effekter (snabbrutan): kompakt, utan den långa förklaringen (finns under Inställningar → Instrument) */
+#quick-pop > #pos-set { margin: 10px 0 0; padding: 10px 0 0; border: none; border-top: 1px solid var(--border); min-width: 0; width: min(380px, calc(100vw - 72px)); background: none; }
+#quick-pop > #pos-set > legend { padding: 0; margin: 0 0 6px; font-weight: 600; color: var(--text); }
+#quick-pop > #pos-set .adv-tag, #quick-pop > #pos-set > #pos-hint { display: none; }
+#quick-pop > #pos-set > label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; }
+#quick-pop > #pos-set select { width: 100%; min-width: 0; }
