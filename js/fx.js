@@ -341,6 +341,66 @@ Object.assign(DRUM_KITS, {
   ]),
 });
 
+// Fler uppsättningar, byggda av samma ljud. Nivåerna är uppskattade från liknande ljud i seten ovan (inte uppmätta).
+Object.assign(DRUM_KITS, {
+  scifi: fxKit('Rymd & sci-fi', { room: 0.3, roomSize: 1.8, echo: { time: 0.25, fb: 0.3, mix: 0.2, lp: 3500 } }, [
+    ['Laser', 'sweep', { type: 'square', f0: 2600, f1: 140, dur: 0.3, lp: 5000 }, 0.61],
+    ['Pew pew', 'sweep', { type: 'square', f0: 2400, f1: 300, dur: 0.14, n: 3, gap: 0.18, step: 0.9, lp: 5000 }, 0.7],
+    ['Power-up', 'seq', { notes: [0, 1, 2, 3, 4, 5].map((i) => [i * 0.06, 261 * 2 ** ([0, 4, 7, 12, 16, 19][i] / 12), 0.08]), lp: 6000 }, 1.1],
+    ['Power-down', 'seq', { notes: [0, 1, 2, 3, 4, 5].map((i) => [i * 0.07, 784 * 2 ** (-[0, 3, 7, 12, 15, 19][i] / 12), 0.09]), lp: 5000 }, 1.1],
+    ['Warp', 'sweep', { f0: 80, f1: 1800, dur: 1, attack: 0.3, vib: [7, 40], tail: 0.2 }, 0.5],
+    ['Sirén', 'siren', { type: 'sawtooth', f: 700, rate: 2.5, depth: 350, dur: 1.6, lp: 2800 }, 0.46],
+    ['Larm', 'siren', { type: 'square', f: 880, rate: 4, depth: 220, dur: 1.4, lp: 2600 }, 0.26],
+    ['Uppsvep', 'whoosh', { f0: 300, f1: 9000, dur: 1.6, attack: 1.4, q: 3 }, 1.21],
+    ['Nedsvep', 'whoosh', { f0: 9000, f1: 200, dur: 1.2, attack: 0.02, hold: 0.5, q: 3 }, 1.08],
+    ['Explosion', 'whoosh', { filter: 'lowpass', f0: 3500, f1: 60, dur: 1.8, attack: 0.01, boom: [90, 30, 1, 1], rumble: [11, 0.25] }, 0.4],
+    ['Radarping', 'seq', { type: 'sine', partials: [1, 2.01], notes: [[0, 1400, 1.2]] }, 0.4],
+    ['Dubbelpip', 'seq', { type: 'sine', notes: [[0, 1320, 0.08], [0.14, 1980, 0.1]] }, 0.7],
+    ['Statisk', 'whoosh', { filter: 'bandpass', f0: 4000, f1: 3000, dur: 0.5, attack: 0.01, q: 0.8 }, 1.2],
+    ['Robot', 'seq', { type: 'square', lp: 1800, notes: [[0, 110, 0.08], [0.09, 147, 0.08], [0.18, 98, 0.08], [0.27, 165, 0.12]] }, 0.6],
+    ['Glitch', 'seq', { type: 'sawtooth', lp: 4000, notes: [[0, 1200, 0.03], [0.035, 300, 0.03], [0.07, 2000, 0.03], [0.105, 150, 0.03], [0.14, 900, 0.04]] }, 0.6],
+    ['Rymdbubbla', 'sweep', { f0: 300, f1: 1500, dur: 0.9, vib: [9, 500], tail: 0.3 }, 0.38],
+  ]),
+
+  game: fxKit('8-bit & spel', { room: 0.05, roomSize: 0.7 }, [
+    ['Mynt', 'seq', { notes: [[0, 988, 0.08], [0.08, 1319, 0.35]], lp: 6000 }, 0.58],
+    ['Hopp', 'sweep', { type: 'square', f0: 300, f1: 900, dur: 0.18, lp: 4000 }, 0.75],
+    ['Kraft', 'seq', { notes: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [i * 0.055, 392 * 2 ** (i / 6), 0.07]), lp: 6000 }, 1.14],
+    ['Extraliv', 'seq', { type: 'square', lp: 5000, notes: [[0, 659, 0.08], [0.08, 784, 0.08], [0.16, 1319, 0.08], [0.24, 1047, 0.08], [0.32, 1175, 0.08], [0.4, 1568, 0.25]] }, 0.6],
+    ['Bonus', 'seq', { type: 'triangle', notes: [[0, 523, 0.07], [0.06, 659, 0.07], [0.12, 784, 0.07], [0.18, 1047, 0.3]] }, 1],
+    ['Game over', 'seq', { type: 'triangle', notes: [[0, 392, 0.25], [0.28, 370, 0.25], [0.56, 349, 0.25], [0.84, 330, 0.7]] }, 0.9],
+    ['Skott', 'sweep', { type: 'square', f0: 1800, f1: 300, dur: 0.12, lp: 5000 }, 0.65],
+    ['Studs', 'sweep', { f0: 300, f1: 700, dur: 0.1, tail: 0.05 }, 0.9],
+    ['Fel', 'seq', { type: 'sawtooth', lp: 1500, notes: [[0, 160, 0.12], [0.14, 120, 0.22]] }, 0.7],
+    ['Val', 'seq', { type: 'square', lp: 5000, notes: [[0, 880, 0.05]] }, 0.6],
+    ['Plocka upp', 'seq', { type: 'sine', notes: [[0, 1047, 0.04], [0.045, 1568, 0.12]] }, 0.8],
+    ['Portal', 'sweep', { type: 'square', f0: 200, f1: 2200, dur: 0.5, lp: 4000, vib: [14, 60] }, 0.5],
+    ['Smäll', 'whoosh', { filter: 'lowpass', f0: 5000, f1: 200, dur: 0.6, boom: [110, 40, 0.5, 0.8] }, 0.66],
+    ['Explosion', 'whoosh', { filter: 'lowpass', f0: 3500, f1: 60, dur: 1.4, attack: 0.01, boom: [90, 30, 0.8, 1] }, 0.4],
+    ['Steg', 'seq', { type: 'square', lp: 2500, notes: [[0, 220, 0.04]] }, 0.6],
+    ['Seger', 'seq', { type: 'square', lp: 5000, notes: [[0, 523, 0.1], [0.12, 523, 0.1], [0.24, 523, 0.1], [0.36, 659, 0.35]] }, 0.6],
+  ]),
+
+  daily: fxKit('Vardag & natur', { room: 0.2, roomSize: 1.2 }, [
+    ['Fågelsång', 'sweep', { f0: 2400, f1: 3600, dur: 0.07, n: 6, gap: 0.1, rand: 0.4, attack: 0.005 }, 0.5],
+    ['Vattendroppe', 'sweep', { f0: 1400, f1: 700, dur: 0.07, tail: 0.1 }, 0.8],
+    ['Bubblor', 'sweep', { f0: 350, f1: 1300, dur: 0.05, n: 7, gap: 0.07, rand: 0.6, attack: 0.002 }, 1.62],
+    ['Vind', 'whoosh', { filter: 'bandpass', f0: 400, f1: 900, dur: 3, attack: 1.2, q: 1.2 }, 1.2],
+    ['Åska', 'whoosh', { filter: 'lowpass', f0: 1200, f1: 90, dur: 3, attack: 0.05, rumble: [7, 0.4], boom: [70, 35, 2, 0.6] }, 0.58],
+    ['Dörrklocka', 'seq', { type: 'sine', partials: [1, 2.4, 4.1], notes: [[0, 659, 0.9], [0.45, 523, 1.4]] }, 0.35],
+    ['Telefon', 'seq', { type: 'square', lp: 3000, notes: Array.from({ length: 16 }, (_, i) => [i * 0.04, i % 2 ? 1400 : 1000, 0.04]) }, 0.5],
+    ['Väckarklocka', 'seq', { type: 'square', lp: 4000, notes: Array.from({ length: 8 }, (_, i) => [i * 0.1, 2400, 0.05]) }, 0.45],
+    ['Visselpipa', 'whistle', { f: 3100, bursts: [[0, 0.7]] }, 0.38],
+    ['Tåghorn', 'horn', { f: 233, bursts: [[0, 1.2]] }, 0.23],
+    ['Lufthorn', 'horn', { f: 466, bursts: [[0, 0.16], [0.22, 0.16], [0.44, 0.7]] }, 0.23],
+    ['Knack', 'wood', { f: 600, decay: 0.05, knock: 0.8 }, 1.4],
+    ['Handklapp', 'clap', { decay: 0.2, f: 1100 }, 2.4],
+    ['Applåd', 'applause', { dur: 2.4, density: 45 }, 2.11],
+    ['Glasklang', 'seq', { type: 'sine', partials: [1, 2.76, 5.4], notes: [[0, 2093, 1.2]] }, 0.4],
+    ['Skivskrap', 'scratch', { moves: [[0.06, 2.2], [0.14, 0.1], [0.22, 2], [0.3, 0.1], [0.36, 2.6], [0.5, 0]] }, 1.72],
+  ]),
+});
+
 // Ekot (dub) läggs på i trumsetets buss (js/drums.js), som här: en fördröjning med återkoppling
 // och mörkare repetitioner för varje varv.
 function fxEcho(ctx, from, to, e) {

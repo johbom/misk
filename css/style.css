@@ -2412,3 +2412,12 @@ body[data-level="simple"] label:has(#btn-show-song) { display: none; }
 body[data-level="simple"] label:has(#btn-show-seq) { display: none; }
 body[data-level="simple"] label:has(#btn-show-fx) { display: none; }
 body[data-level="simple"] label:has(#btn-show-ball) { display: none; }
+
+/* Frågetecken och längre hjälptexter i Inställningar (js/help.js) */
+.help-btn { margin-left: 6px; min-width: 1.7em; height: 1.7em; padding: 0; border-radius: 50%; font-size: 0.9rem; font-weight: 700; line-height: 1; vertical-align: middle; }
+.help-btn[aria-expanded="true"] { background: #3b82f6; color: #fff; }
+.help-box { grid-column: 1 / -1; margin: 6px 0 10px; padding: 10px 12px; border-left: 4px solid #3b82f6; border-radius: 6px; background: rgba(59, 130, 246, .12); font-size: 0.92rem; line-height: 1.45; }
+.help-box[hidden] { display: none; }
+.help-box p { margin: 0 0 8px; }
+.help-box p:last-child { margin-bottom: 0; }
+#quick-pop .help-btn, #quick-pop .help-box { display: none; }

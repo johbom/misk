@@ -228,7 +228,11 @@ const syncSegments = () => segmented.forEach(syncSegment);
 function setupSegments() {
   segmentSelect(ui.root, 'seg-notes');
   segmentSelect(ui.scale, '', SCALE_ICONS);
-  segmentSelect(ui.notesKind);
+  segmentSelect(ui.notesKind, '', {
+    tones: '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>',
+    drums: DRUM_ICONS.snare,
+    fx: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+  });
   segmentSelect(ui.drumKit);
   segmentSelect(ui.chordCount, 'seg-count');
   segmentSelect(ui.showPointer);

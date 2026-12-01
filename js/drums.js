@@ -372,6 +372,37 @@ const DRUM_KITS = {
   },
 };
 
+// Fler trumset: en kopia av ett grundset där vissa trummor (på GM-nummer) får andra inställningar (p) och nivå (lvl).
+// Nivåerna är grundsetets, justerade med öret och inte uppmätta som de ursprungliga seten.
+function drumVariant(base, name, opts, tweaks) {
+  const b = DRUM_KITS[base];
+  return {
+    ...b, name, ...opts,
+    pieces: b.pieces.map(([gm, n, voice, p, lvl]) => {
+      const tw = tweaks[gm];
+      return tw ? [gm, n, voice, { ...p, ...tw.p }, lvl * (tw.lvl || 1)] : [gm, n, voice, p, lvl];
+    }),
+  };
+}
+DRUM_KITS.rock = drumVariant('acoustic', 'Rock', { room: 0.35, roomSize: 1.5 }, {
+  36: { p: { f0: 105, f1: 52, sweep: 0.06, decay: 0.55, click: 0.6, clickHz: 2800 } },
+  38: { p: { tone: 195, toneDecay: 0.16, body: 0.7, noiseHz: 2200, noiseDecay: 0.32, snappy: 0.8 } },
+  41: { p: { f: 72, decay: 0.8 } }, 45: { p: { f: 100, decay: 0.7 } }, 48: { p: { f: 145, decay: 0.55 } },
+  49: { p: { decay: 2.6 } },
+});
+DRUM_KITS.jazz = drumVariant('acoustic', 'Jazz', { room: 0.28, roomSize: 1.1 }, {
+  36: { p: { f0: 92, f1: 56, sweep: 0.09, decay: 0.28, click: 0.1, clickHz: 2000 }, lvl: 0.8 },
+  38: { p: { tone: 175, toneDecay: 0.12, body: 0.45, noiseHz: 1600, noiseTop: 8000, noiseDecay: 0.16, snappy: 0.45 } },
+  42: { p: { decay: 0.09, hp: 6500 } },
+  51: { p: { decay: 1.9 }, lvl: 1.4 },
+  41: { p: { decay: 0.5, skin: 0.4 } }, 45: { p: { decay: 0.5, skin: 0.4 } }, 48: { p: { decay: 0.45, skin: 0.4 } },
+});
+DRUM_KITS.electro = drumVariant('e808', 'Elektro', { drive: 0.35, room: 0.04 }, {
+  36: { p: { f0: 170, f1: 42, sweep: 0.06, decay: 1.5 }, lvl: 0.9 },
+  42: { p: { decay: 0.035 } },
+  38: { p: { tone: 260, noiseDecay: 0.12 } },
+});
+
 // ---------- Uppspelning ----------
 // Varje trumset har en egen buss: (lo-fi-filter) -> volym, plus lite egen reverb.
 // Trummorna går förbi syntens effekter (eko och klang hör till rutornas ljud, inte till trummorna).
@@ -407,7 +438,30 @@ function drumBus(kitId) {
   return input;
 }
 
-const drumKitOn = () => ui.notesKind.value === 'drums' && ui.drumKit.value in DRUM_KITS;
+const drumKitOn = () => (ui.notesKind.value === 'drums' || ui.notesKind.value === 'fx') && ui.drumKit.value in DRUM_KITS;
+
+// Trumset och ljudeffekter har var sin knapp ("Rutorna spelar") och var sin lista med set. Äldre inställningar kan ha
+// ett effektset under Trumset: då flyttas valet till Ljudeffekter. Listan visar bara set av rätt sort.
+function syncKitChoices() {
+  const kind = ui.notesKind.value;
+  if (kind === 'drums' && DRUM_KITS[ui.drumKit.value]?.fx) {
+    ui.notesKind.value = 'fx';
+    if (ui.notesKind.segBox) syncSegment(ui.notesKind);
+  }
+  if (ui.notesKind.value !== 'drums' && ui.notesKind.value !== 'fx') return;
+  const want = ui.notesKind.value === 'fx';
+  [...ui.drumKit.options].forEach((o, i) => {
+    const hide = !!DRUM_KITS[o.value]?.fx !== want;
+    o.hidden = hide;
+    o.disabled = hide;
+    const b = ui.drumKit.segBox?.children[i];
+    if (b) b.hidden = hide;
+  });
+  if (!!DRUM_KITS[ui.drumKit.value]?.fx !== want) {
+    const first = [...ui.drumKit.options].find((o) => !o.hidden);
+    if (first) { ui.drumKit.value = first.value; if (ui.drumKit.segBox) syncSegment(ui.drumKit); }
+  }
+}
 const DRUM_SHOT_MS = 400; // One-shot: hur länge rutan lyser
 const DRUM_LEVEL = 0.75; // trummornas nivå jämfört med syntens toner
 

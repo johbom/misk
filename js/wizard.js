@@ -463,7 +463,7 @@ function finishWizard() {
   }
   if (d.tab === 'notes') {
     data.settings.noteCount = String(d.noteCount);
-    data.settings.notesKind = d.drumKit ? 'drums' : 'tones';
+    data.settings.notesKind = d.drumKit ? (DRUM_KITS[d.drumKit]?.fx ? 'fx' : 'drums') : 'tones';
     if (d.drumKit) data.settings.drumKit = d.drumKit;
   }
   if (d.tab !== 'xy') data.settings.formation = d.formation;
