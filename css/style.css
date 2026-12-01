@@ -426,7 +426,8 @@ body:not([data-tab="settings"]) .only-settings { display: none !important; }
 #chord-settings .row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
 #chord-editor {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  /* högst 4 kort i bredd (12 ackord blir tre rader), även på en bred skärm */
+  grid-template-columns: repeat(auto-fill, minmax(max(min(220px, 100%), calc((100% - 30px) / 4)), 1fr));
   gap: 10px;
 }
 /* Ett kort per ackord: färgad kant till vänster, huvud (nummer, namn, färg) och valen under */
@@ -571,7 +572,7 @@ code { font: 0.85em ui-monospace, Menlo, monospace; }
 
 /* Avancerat läge (voicing) */
 body:not(.advanced) .adv-only { display: none; }
-#chord-editor.adv { grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); }
+#chord-editor.adv { grid-template-columns: repeat(auto-fill, minmax(max(min(330px, 100%), calc((100% - 30px) / 4)), 1fr)); }
 #cp-voicings { grid-template-columns: repeat(3, 1fr); }
 #cp-shifts { grid-template-columns: repeat(3, 1fr); }
 #cp-basses button:first-child { grid-column: 1 / -1; }
@@ -1176,7 +1177,7 @@ html.steppers .stepper > input[type="number"] { min-height: 46px; width: 3.5em; 
 html.steppers .knob { grid-template-columns: 1fr auto; }
 html.steppers .knob output { grid-row: 1; grid-column: 2; }
 html.steppers .knob .stepper { grid-row: 2; grid-column: 1 / -1; }
-html.steppers #chord-editor { grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); }
+html.steppers #chord-editor { grid-template-columns: repeat(auto-fill, minmax(max(min(330px, 100%), calc((100% - 30px) / 4)), 1fr)); }
 html.steppers.fixed-screen #play-bar { flex-wrap: wrap !important; }
 html.steppers #play-bar label { min-width: 0; }
 
