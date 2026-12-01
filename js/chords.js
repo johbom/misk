@@ -285,6 +285,14 @@ function paintChordPad(pad) {
   pad.el.style.setProperty('--c-ink', 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#1a1206' : '#fff');
 }
 
+// Färg efter ackordets grundton (Boomwhackers): C-ackord röda, G-ackord turkosa osv.
+function setChordColorsByRoot(colors) {
+  chords.forEach((c) => { c.color = colors[Number(c.root) % 12] || ''; });
+  saveChords();
+  chordPads.forEach(paintChordPad);
+  buildChordEditor();
+}
+
 function setChordColors(colors) {
   colors.forEach((c, i) => { chords[i].color = c; });
   saveChords();
