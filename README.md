@@ -102,7 +102,7 @@ I spelläge (**Toner** och **Ackord**) syns bara rutorna, ljudval och volym. All
 - Byter man fram och tillbaka blir det som innan.
 - Ett laddat preset behåller sina egna ackord. Klick utanför rutan eller Esc stänger den. På sidan Toner med trumset syns ingen tonartsknapp. På XY syns den alltid (tonarten används där när *Skala*, kvantisera, är på), och där har rutan i stället för oktav raden **Omfång** (1–5 oktaver nedåt från C7, t.ex. 3 = C4–C7) – samma val som under *Inställningar → Instrument → XY-platta*. Ljudlistan i spelraden har ingen rubrik (skärmläsare säger ”Ljud”). På smal skärm (mobil på höjden) delar ljudlistan och *Volym* den första raden, och snabbknapparna och *Arp* ligger på raden under.
 
-**Effekter** (bara i den avancerade versionen, sidorna Toner och Ackord) öppnar samma effektreglage som *Inställningar → Ljud → Skruva själv → Effekter* – Drive, Chorus, Delay, Delaytid, Feedback, Reverb och Rumsstorlek – för ljudet på sidan man spelar på. Ändrar man något blir ljudet *Eget: … (ändrat)*, precis som under Ljud.
+**Effekter** (bara i den avancerade versionen, sidorna Toner och Ackord) öppnar samma effektreglage som *Inställningar → Ljud → Skruva själv → Effekter* – Drive, Chorus, Delay, Delaytid, Feedback, Reverb och Rumsstorlek – för ljudet på sidan man spelar på. Ändrar man något blir ljudet *Eget: … (ändrat)*, precis som under Ljud. Under effekterna ligger också menyn **Läge på rutan** (*Styr*, se nedan), så att man kan byta vad pekarens läge på rutan styr utan att gå till Inställningar. Det är samma inställning som under *Inställningar → Instrument*.
 
 ## Inställningar (fliken)
 
