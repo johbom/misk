@@ -2482,3 +2482,6 @@ body.locked #pupil-btn { display: none; }
 .pupil-opt .set-icon { width: 22px; height: 22px; margin: 0; }
 .pupil-opt.on { border-color: var(--accent); outline: 2px solid var(--accent); }
 .pupil-col { background: var(--c); border-radius: 50%; }
+
+/* MIDI-statusen står under Inställningar → Ut, MIDI & OSC, inte i sidhuvudet */
+#midi-set #midi-status { display: inline-block; max-width: 100%; white-space: normal; font-size: 0.85rem; padding: 3px 10px; }
