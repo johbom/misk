@@ -103,7 +103,7 @@ function songDefaults() {
 // Läser det sparade (skadat eller gammalt innehåll ger standardvärden i stället för fel)
 function songLoad() {
   let d = null;
-  try { d = JSON.parse(localStorage.getItem(SONG_KEY) || 'null'); } catch { /* skadat */ }
+  try { d = JSON.parse(localStorage.getItem(pupilKey(SONG_KEY)) || 'null'); } catch { /* skadat */ }
   const ok = d && Array.isArray(d.patterns) && d.tracks && Array.isArray(d.tracks.drums) && Array.isArray(d.tracks.chords);
   if (!ok) return songDefaults();
   d.patterns = d.patterns.filter((p) => p && typeof p.id === 'string' && (p.kind === 'drums' || p.kind === 'chords') && Array.isArray(p.steps)).map((p) => ({
@@ -129,7 +129,7 @@ function songLoad() {
 }
 
 function songSave() {
-  try { localStorage.setItem(SONG_KEY, JSON.stringify(song.data)); } catch { /* ingen lagring */ }
+  try { localStorage.setItem(pupilKey(SONG_KEY), JSON.stringify(song.data)); } catch { /* ingen lagring */ }
 }
 
 const songPat = (id) => song.data.patterns.find((p) => p.id === id);

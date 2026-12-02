@@ -1,7 +1,7 @@
 // Elevprofiler: en lärare sparar hur en viss elev spelar – styrsätt (ögon, kontakt, ansikte, joystick …),
 // hur stora rutorna är, vilka knappar som syns – och elevens egna presets hör till profilen.
 //  - Profilens inställningar (PUPIL_KEYS) sparas i profilen, inte i presetsen: ett preset är bara musik.
-//  - Mina presets är en egen lista per profil (localStorage-nyckel med profilens id som ändelse).
+//  - Mina presets och Song (mönster och låtar) är en egen lista per profil (localStorage-nyckel med profilens id som ändelse).
 //  - Utan vald profil fungerar allt som förut (de gamla nycklarna).
 // Lagring: hoverPadsProfiles = { v: 1, list: [...] }, vald profil: hoverPadsActiveProfile.
 
@@ -106,6 +106,14 @@ function pupilSwitch(id) {
     renderUserPresets();
     if (wantFace && !face.on && !face.busy && !$('face-toggle').disabled) faceStart();
   }
+  if (typeof songStop === 'function' && song.data) { // elevens egna låtar (Song)
+    songStop();
+    song.data = songLoad();
+    song.pen = { drums: null, chords: null };
+    song.edit = { kind: 'drums', id: null, brush: 0 };
+    if (songOpen()) songRender();
+    songSync();
+  }
   pupilRender();
   if (typeof buildStartPresets === 'function') buildStartPresets();
   log(p ? `Elev: ${p.name}` : 'Ingen elevprofil vald');
@@ -146,6 +154,8 @@ function pupilCopy(id) {
   pupilSave(list);
   const pre = localStorage.getItem(`${USER_PRESETS_KEY}:${id}`);
   if (pre) localStorage.setItem(`${USER_PRESETS_KEY}:${p.id}`, pre);
+  const sg = localStorage.getItem(`${SONG_KEY}:${id}`);
+  if (sg) localStorage.setItem(`${SONG_KEY}:${p.id}`, sg);
   return p;
 }
 function pupilRemove(id) {
@@ -153,6 +163,7 @@ function pupilRemove(id) {
   pupilSave(pupilStore().filter((p) => p.id !== id));
   localStorage.removeItem(`${USER_PRESETS_KEY}:${id}`);
   localStorage.removeItem(`${USER_PRESET_ACTIVE_KEY}:${id}`);
+  localStorage.removeItem(`${SONG_KEY}:${id}`);
 }
 
 // ---------- Fil: exportera och importera (med elevernas presets) ----------
@@ -161,7 +172,9 @@ function pupilExportData(ids) {
   const profiles = pupilStore().filter((p) => !ids || ids.includes(p.id)).map((p) => {
     let presets = [];
     try { presets = JSON.parse(localStorage.getItem(`${USER_PRESETS_KEY}:${p.id}`)) || []; } catch {}
-    return { ...p, presets: Array.isArray(presets) ? presets : [] };
+    let song = null;
+    try { song = JSON.parse(localStorage.getItem(`${SONG_KEY}:${p.id}`)); } catch {}
+    return { ...p, presets: Array.isArray(presets) ? presets : [], song };
   });
   return { app: 'hover-pads-profiles', v: 1, profiles };
 }
@@ -187,6 +200,7 @@ function pupilClean(raw) {
     note: typeof raw.note === 'string' ? raw.note.slice(0, 300) : '',
     level: raw.level === 'advanced' ? 'advanced' : 'simple',
     settings, presets,
+    song: pupilIsObj(raw.song) && Array.isArray(raw.song.patterns) ? raw.song : null, // (songLoad rensar innehållet vid inläsning)
   };
 }
 function pupilImport(text) {
@@ -198,11 +212,12 @@ function pupilImport(text) {
   for (const raw of d.profiles.slice(0, 100)) {
     const c = pupilClean(raw);
     if (!c) continue;
-    const { presets, ...prof } = c;
+    const { presets, song: sg, ...prof } = c;
     const p = { id: pupilNewId(), created: new Date().toISOString(), used: '', ...prof };
     p.name = pupilUniqueName(p.name, list);
     list.push(p);
     if (presets.length) localStorage.setItem(`${USER_PRESETS_KEY}:${p.id}`, JSON.stringify(presets));
+    if (sg) localStorage.setItem(`${SONG_KEY}:${p.id}`, JSON.stringify(sg));
     n++;
   }
   pupilSave(list);
@@ -256,9 +271,20 @@ function pupilRender() {
   const h = $('up-owner');
   if (h) {
     const c = pupilCur();
-    h.hidden = !c;
-    if (c) h.innerHTML = `${pupilIcon(c)}<span>${esc(t('Presets för'))} <b translate="no">${esc(c.name)}</b></span>`;
+    h.hidden = !list.length && !c;
+    h.classList.toggle('none', !c);
+    h.innerHTML = c
+      ? `${pupilIcon(c)}<span>${esc(t('Presets för'))} <b translate="no">${esc(c.name)}</b>. ${esc(t('Presets och Song-låtar hör bara till den här profilen och syns inte hos andra elever.'))}</span>`
+      : `<span>${esc(t('Ingen elevprofil vald: presetsen här hör inte till någon elev.'))}</span>`;
   }
+  const sp = $('start-presets-title');
+  if (sp) {
+    const c = pupilCur();
+    sp.textContent = c ? `${t('Presets för')} ${c.name}` : t('eller börja med ett sparat preset');
+    sp.setAttribute('translate', c ? 'no' : 'yes');
+  }
+  const sb = document.querySelector('#up-save .primary');
+  if (sb) { const c = pupilCur(); sb.textContent = c ? `${t('Spara för')} ${c.name}` : t('Spara'); sb.setAttribute('translate', c ? 'no' : 'yes'); }
   if ($('pupil-auto')) $('pupil-auto').checked = pupilAuto();
   // Chippen i sidhuvudet
   const chip = $('pupil-btn');
