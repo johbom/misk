@@ -290,7 +290,8 @@ function renderWizard() {
       }).join('')}</div>`;
   } else if (step === 'key') {
     title = 'Vilken tonart?';
-    const scales = d.tab === 'chords' ? { major: 'Dur', minor: 'Moll' } : WIZ_SCALES;
+    const scales = d.tab === 'chords' ? { major: 'Dur', minor: 'Moll' }
+      : Object.fromEntries(Object.entries(WIZ_SCALES).filter(([k]) => !(simpleApp() && EXTRA_SCALES.includes(k))));
     if (!(d.scale in scales)) d.scale = 'major';
     html = `${wizHead('h4', WIZ_HEAD_ICONS.root, 'Grundton')}<div class="wiz-keys" role="radiogroup" aria-label="Grundton">${
       CHORD_ROOTS.map((n, r) => wizOption('root', r, n, d.root === r)).join('')}</div>

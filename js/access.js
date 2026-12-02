@@ -438,7 +438,21 @@ function setRest(on) {
   log(t(on ? 'Vilar – inget spelas. Tryck på Fortsätt, eller vila pekaren på knappen, för att fortsätta.' : 'Fortsätter.'));
 }
 
+// Vila-knappen visas bara när något som behöver den är valt: ansiktsstyrning, kontakt (avsökning), aktiveringstid,
+// "klicka eller tryck", darrtolerans, träffzon eller klicka genom att titta. Annars göms den (kortkommandot finns kvar).
+// Vilar man när den göms återupptas spelet, så att man aldrig fastnar utan knapp.
+function restNeeded() {
+  return (typeof face !== 'undefined' && face.on) || ui.scanMode.value !== 'off' || ui.playOn.value === 'click'
+    || [ui.dwell, ui.releaseDelay, ui.hitSlop, ui.dwellClick].some((el) => Number(el.value) > 0);
+}
+function restSync() {
+  const need = restNeeded();
+  document.body.classList.toggle('alt-ctrl', need);
+  if (!need && restOn()) setRest(false);
+}
+
 function setupRest() {
+  restSync();
   const btn = $('rest-btn');
   btn.addEventListener('click', () => setRest(!restOn()));
   let timer = 0, leave = 0, armed = true;

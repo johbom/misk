@@ -378,18 +378,21 @@ function applyAppLevel() {
     if (simple && quick.open === 'fxpad') closeQuick();
     fxPadSync();
   }
-  // Fler skalor finns bara i den avancerade versionen; en vald extra skala byts mot Dur om man går till den enkla
-  [...ui.scale.options].forEach((o, i) => {
-    if (!('adv' in o.dataset)) return;
-    o.hidden = simple;
-    o.disabled = simple;
-    const b = ui.scale.segBox?.children[i];
-    if (b) b.hidden = simple;
-  });
-  if (simple && EXTRA_SCALES.includes(ui.scale.value)) {
-    ui.scale.value = 'major';
-    ui.scale.dispatchEvent(new Event('change'));
-    if (ui.scale.segBox) syncSegment(ui.scale);
+  // Fler skalor och arpeggiomönster finns bara i den avancerade versionen (enkel: Dur, Moll, Pentatonisk; Upp, Ner, Strum).
+  // Ett val som göms byts mot det första.
+  for (const sel of [ui.scale, ui.arpPattern]) {
+    [...sel.options].forEach((o, i) => {
+      if (!('adv' in o.dataset)) return;
+      o.hidden = simple;
+      o.disabled = simple;
+      const b = sel.segBox?.children[i];
+      if (b) b.hidden = simple;
+    });
+    if (simple && sel.selectedOptions[0] && 'adv' in sel.selectedOptions[0].dataset) {
+      sel.value = sel.options[0].value;
+      sel.dispatchEvent(new Event('change'));
+      if (sel.segBox) syncSegment(sel);
+    }
   }
   if (typeof ballSync === 'function') ballSync(); // bollen finns bara i den avancerade versionen (js/ball.js)
   if (!simple) return;

@@ -527,6 +527,7 @@ async function faceCalibrate() {
 // En andra videoruta visar samma ström (spegelvänd). Bakgrund: bakom rutorna, som täcker hela sidan.
 // Infälld bild: liten bild i hörnet. Båda släpper igenom pekaren, så att spelandet aldrig störs.
 function faceApplyView() {
+  if (typeof restSync === 'function') restSync();
   const v = $('face-bg');
   if (!v) return;
   const mode = ui.faceShow.value;
