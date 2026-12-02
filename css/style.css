@@ -2421,3 +2421,6 @@ body[data-level="simple"] label:has(#btn-show-ball) { display: none; }
 .help-box p { margin: 0 0 8px; }
 .help-box p:last-child { margin-bottom: 0; }
 #quick-pop .help-btn, #quick-pop .help-box { display: none; }
+
+/* Vila-knappen visas bara när ögon-, ansikts- eller kontaktstyrning m.m. är vald (js/access.js: restSync) */
+body:not(.alt-ctrl) #rest-btn { display: none !important; }
