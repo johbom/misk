@@ -91,8 +91,8 @@ const wiz = {
 // där frågas inte om tonart, spelsätt, formation eller MIDI, utan om klang, omfång och reverb.
 function wizSteps() {
   const t = wiz.draft.tab;
-  if (t === 'xy') return ['tab', 'sound', 'xyfeel'];
-  return ['tab', 'key', ...(t === 'chords' ? ['prog'] : []), 'mode', 'formation', 'sound'];
+  if (t === 'xy') return ['tab', 'control', 'sound', 'xyfeel'];
+  return ['tab', 'control', 'key', ...(t === 'chords' ? ['prog'] : []), 'mode', 'formation', 'sound'];
 }
 
 function openWizard(fromStart = false) {
@@ -123,6 +123,7 @@ function openWizard(fromStart = false) {
       (Math.abs(b[0] - Number(ui.xyReverb.value)) < Math.abs(a[0] - Number(ui.xyReverb.value)) ? b : a))[0],
     outAudio: ui.outAudio.checked,
     outMidi: ui.outMidi.checked,
+    control: 'keep', // styrning: keep, p<profil>, face eller gamepad
   };
   wiz.orig = { params: { ...synthParams }, preset: synthPreset, lib: { ...synthLib }, xySound: xySoundKey() };
   wiz.step = 0;
@@ -288,6 +289,16 @@ function renderWizard() {
         const sub = { notes: 'En ton per ruta', chords: 'Ett ackord per ruta', xy: 'Glid fritt i tonhöjd' }[t];
         return wizOption('tab', t, `${icon}<b>${name}</b><small>${sub}</small>`, d.tab === t);
       }).join('')}</div>`;
+  } else if (step === 'control') {
+    // Hur man styr: en färdig profil (samma som Inställningar → Styrning → Snabbval), eller ansikte/joystick (öppnas efteråt)
+    title = 'Hur vill du styra?';
+    const opts = [['keep', 'pointer', 'Behåll som det är', 'Ändra ingenting av styrningen nu.']]
+      .concat(ACCESS_PROFILES.map((p, i) => [`p${i}`, p.icon, p.name, p.desc]))
+      .concat([['face', 'face', 'Ansikte', 'Kameran läser huvud och mun. Ställs in efter guiden.'],
+        ['gamepad', 'gamepad', 'Joystick', 'Spelkontroll eller huvudspårning som joystick. Ställs in efter guiden.']]);
+    html = `<p class="wiz-hint">Du kan ändra allt senare under Inställningar → Styrning.</p>
+      <div class="wiz-sounds wiz-controls" role="radiogroup" aria-label="Styrning">${
+  opts.map(([v, icon, name, desc]) => wizOption('control', v, `${settingsIcon(icon)}<b>${name}</b><small>${desc}</small>`, d.control === v, 'wiz-ctl')).join('')}</div>`;
   } else if (step === 'key') {
     title = 'Vilken tonart?';
     const scales = d.tab === 'chords' ? { major: 'Dur', minor: 'Moll' }
@@ -488,6 +499,8 @@ function finishWizard() {
     }));
   }
   applySnapshot(data);
+  // Styrning: en färdig profil tillämpas, ansikte och joystick öppnas under Inställningar när guiden stängts
+  if (/^p\d+$/.test(d.control) && ACCESS_PROFILES[Number(d.control.slice(1))]) applyProfile(ACCESS_PROFILES[Number(d.control.slice(1))]);
   // XY:s stödlinjer följer med direkt (reverben sköter applySnapshot)
   ui.xyOctaves.dispatchEvent(new Event('change'));
   // Det är inte längre det sparade presetet
@@ -496,6 +509,7 @@ function finishWizard() {
   closeWizard(true);
   if (wiz.fromStart) startApp(d.tab);
   else showTab(d.tab);
+  if (d.control === 'face' || d.control === 'gamepad') { showTab('settings'); showSettingsPanel('control'); showControlSub(d.control); }
   log(d.tab === 'xy' ? 'Guiden klar: XY'
     : `Guiden klar: ${CHORD_ROOTS[d.root]} ${WIZ_SCALES[d.scale].toLowerCase()}, ${WIZ_TABS[d.tab]}`);
 }

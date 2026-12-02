@@ -114,6 +114,9 @@ function loadUserPreset(name) {
   localStorage.setItem(USER_PRESET_ACTIVE_KEY, p.name);
   renderUserPresets();
   log(`Laddade presetet "${p.name}"`);
+  // Ett preset med ansiktskopplingar startar kameran själv (laddandet är ett klick, så webbläsaren kan fråga om lov)
+  if (typeof faceStart === 'function' && !face.on && !face.busy && !$('face-toggle').disabled
+    && faceRows().some((r) => faceFamily(r.src) === 'face')) faceStart();
 }
 
 // Nästa (dir = 1) eller föregående (dir = -1) preset, runt i en ring

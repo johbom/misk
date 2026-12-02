@@ -2425,3 +2425,9 @@ body[data-level="simple"] label:has(#btn-show-ball) { display: none; }
 /* Vila-knappen visas bara när ögon-, ansikts- eller kontaktstyrning m.m. är vald (js/access.js: restSync) */
 body:not(.alt-ctrl) #rest-btn { display: none !important; }
 .seg button[hidden] { display: none !important; }
+
+/* Guiden: val av styrning */
+.wiz-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(13em, 1fr)); gap: 8px; }
+.wiz-ctl { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 10px; }
+.wiz-ctl small { opacity: .8; font-size: 0.78rem; }
+.wiz-ctl .set-icon { width: 1.5em; height: 1.5em; }
