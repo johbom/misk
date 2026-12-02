@@ -50,6 +50,7 @@ function migrateNotesKind(s) {
 
 function saveSettings() {
   if (typeof restSync === 'function') restSync();
+  if (typeof pupilAutosave === 'function') pupilAutosave();
   const s = {};
   for (const k of SAVED) s[k] = ui[k].type === 'checkbox' ? ui[k].checked : ui[k].value;
   localStorage.setItem('hoverPads', JSON.stringify(s));

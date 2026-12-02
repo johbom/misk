@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Hover Pads" />
   <meta name="theme-color" content="#12131a" />
   <title>Hover Pads – ljud &amp; MIDI</title>
-  <link rel="stylesheet" href="css/style.css?v=257" />
+  <link rel="stylesheet" href="css/style.css?v=259" />
   <script>
     // Visa fel direkt på skärmen (t.ex. på iPhone där konsolen inte syns)
     // Gick en av appens filer inte att hämta (nätet svek, eller uppdatering mitt i)? Då saknas delar av appen
@@ -50,7 +50,7 @@
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
   <!-- Språk: svenska eller engelska (översätter sidan när den körs) -->
-  <script src="js/i18n.js?v=257"></script>
+  <script src="js/i18n.js?v=259"></script>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -61,6 +61,11 @@
   <!-- Webbläsare kräver ett klick innan ljud får spelas: det klicket väljer också var man börjar -->
   <div id="start-overlay">
     <h2 id="start-title">Var vill du börja?</h2>
+    <!-- Elevprofiler (js/profiles.js): visas bara om det finns några -->
+    <div id="start-pupils" hidden>
+      <h3 id="start-pupils-title">Vem spelar?</h3>
+      <div id="start-pupil-list" role="group" aria-labelledby="start-pupils-title"></div>
+    </div>
     <div id="start-choices" role="group" aria-labelledby="start-title"></div>
     <button type="button" id="start-wizard" class="wizard-launch"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 15 9"/><path d="m13.5 7.5 3 3"/><path d="M18 3v3M16.5 4.5h3M20.5 9v2M19.5 10h2M9 3.5v2M8 4.5h2"/></svg><span>Startguide<small>Ställ in tonart, ackord, spelsätt och ljud steg för steg</small></span></button>
     <!-- Sparade presets (visas bara om det finns några) -->
@@ -94,6 +99,7 @@
     </nav>
     <div class="header-right">
       <button type="button" id="install-btn" hidden title="Installera Hover Pads som app">Installera</button>
+      <button type="button" id="pupil-btn" hidden aria-haspopup="dialog"></button>
       <button type="button" id="lock-btn" class="only-play" title="Lås spelytan: bara rutorna syns. Klicka, eller vila pekaren på knappen i två sekunder">🔒 Lås</button>
       <button type="button" id="rest-btn" class="only-play" aria-pressed="false" title="Vila: pausar rutorna så att ögonen kan vila utan att något spelas. Klicka, eller vila pekaren på knappen i två sekunder. Samma igen för att fortsätta">⏸ Vila</button>
       <span id="midi-status" class="status">MIDI: ej ansluten</span>
@@ -917,8 +923,26 @@
 
     <!-- Användarens egna presets: sparar ALLT (ljud, ackord, färger, formation, inställningar) -->
     <div class="panel" data-panel="mine">
+      <fieldset id="pupils-set">
+        <legend data-icon="access">Elevprofiler</legend>
+        <p class="hint">För läraren: spara hur en elev spelar – styrsätt, rutstorlek, vilka knappar som syns – och elevens egna presets. Varje profil har sin egen lista med presets.</p>
+        <form id="pupil-new" class="row">
+          <input type="text" id="pupil-name" placeholder="Namn, t.ex. Alma" maxlength="40" autocomplete="off" aria-label="Namn på eleven" />
+          <select id="pupil-template" aria-label="Utgå från"><option value="now">Utgå från inställningarna nu</option></select>
+          <button type="submit" class="primary">Spara profil</button>
+        </form>
+        <label class="check"><input type="checkbox" id="pupil-auto" /> <span>Spara ändringar automatiskt<small>Ändrar du styrning eller visning medan en profil är vald sparas det i profilen. Av: eleven börjar alltid som profilen sparades.</small></span></label>
+        <div id="pupil-list"></div>
+        <div class="row up-file">
+          <button type="button" id="pupil-export">Exportera alla profiler till fil</button>
+          <label class="file-btn">Importera profiler från fil
+            <input type="file" id="pupil-import" accept="application/json,.json" hidden />
+          </label>
+        </div>
+      </fieldset>
       <fieldset id="user-presets">
         <legend data-icon="mine">Mina presets</legend>
+        <p id="up-owner" class="up-owner" hidden></p>
         <p class="hint">Sparar allt – ljud, ackord, färger, formation och inställningar – under ett namn.</p>
         <form id="up-save" class="row">
           <input type="text" id="up-name" placeholder="Namn, t.ex. Kvällsjam" maxlength="40" autocomplete="off" />
@@ -955,6 +979,26 @@
   <div id="dwell-box" aria-hidden="true"></div>
 
   <!-- Egen bekräftelseruta (webbläsarens confirm() går inte att använda med ögonstyrning) -->
+  <dialog id="pupil-pick" aria-labelledby="pupil-pick-title">
+    <h3 id="pupil-pick-title">Vem spelar?</h3>
+    <div id="pupil-pick-list"></div>
+    <div class="confirm-actions"><button type="button" id="pupil-pick-close">Stäng</button></div>
+  </dialog>
+
+  <dialog id="pupil-edit" aria-labelledby="pupil-edit-title">
+    <form id="pupil-edit-form">
+      <h3 id="pupil-edit-title">Ändra profil</h3>
+      <label>Namn <input type="text" id="pupil-edit-name" maxlength="40" autocomplete="off" /></label>
+      <div id="pupil-edit-icons" class="pupil-opts" role="group" aria-label="Symbol"></div>
+      <div id="pupil-edit-colors" class="pupil-opts" role="group" aria-label="Färg"></div>
+      <label>Anteckning <textarea id="pupil-edit-note" rows="3" maxlength="300" placeholder="T.ex. spelar med ögonen, behöver långa tider"></textarea></label>
+      <div class="confirm-actions">
+        <button type="button" id="pupil-edit-cancel">Avbryt</button>
+        <button type="submit" class="primary">Spara</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="confirm" aria-labelledby="confirm-text">
     <p id="confirm-text"></p>
     <div class="confirm-actions">
@@ -1154,50 +1198,51 @@
     <p id="log" aria-live="off" data-kind="file-hint">Dra en ljudfil (wav/mp3) till en ruta på sidan Toner för att byta dess ljud.</p>
   </footer>
 
-  <script src="js/synth.js?v=257"></script>
-  <script src="js/fm-library.js?v=257"></script>
-  <script src="js/pm-library.js?v=257"></script>
-  <script src="js/wt-library.js?v=257"></script>
-  <script src="js/vwg-library.js?v=257"></script>
-  <script src="js/lib-levels.js?v=257"></script>
-  <script src="js/sound-library.js?v=257"></script>
-  <script src="js/layout.js?v=257"></script>
-  <script src="js/core.js?v=257"></script>
-  <script src="js/audio.js?v=257"></script>
-  <script src="js/drums.js?v=257"></script>
-  <script src="js/fx.js?v=257"></script>
-  <script src="js/pads.js?v=257"></script>
-  <script src="js/osc.js?v=257"></script>
-  <script src="js/arp.js?v=257"></script>
-  <script src="js/seq.js?v=257"></script>
-  <script src="js/song.js?v=257"></script>
-  <script src="js/help.js?v=257"></script>
-  <script src="js/xy.js?v=257"></script>
-  <script src="js/vibrato.js?v=257"></script>
-  <script src="js/position.js?v=257"></script>
-  <script src="js/notes.js?v=257"></script>
-  <script src="js/chords.js?v=257"></script>
-  <script src="js/sound.js?v=257"></script>
-  <script src="js/view.js?v=257"></script>
-  <script src="js/controls.js?v=257"></script>
-  <script src="js/access.js?v=257"></script>
-  <script src="js/settings.js?v=257"></script>
-  <script src="js/user-presets.js?v=257"></script>
-  <script src="js/wizard.js?v=257"></script>
-  <script src="js/quick.js?v=257"></script>
-  <script src="js/pwa.js?v=257"></script>
-  <script src="js/micrec.js?v=257"></script>
-  <script src="js/livein.js?v=257"></script>
-  <script src="js/fxpad.js?v=257"></script>
-  <script src="js/xyfx.js?v=257"></script>
-  <script src="js/xyrec.js?v=257"></script>
-  <script src="js/padrec.js?v=257"></script>
-  <script src="js/ball.js?v=257"></script>
-  <script src="js/gamepad.js?v=257"></script>
-  <script src="js/face.js?v=257"></script>
-  <script src="js/eyetest.js?v=257"></script>
-  <script src="js/wakelock.js?v=257"></script>
-  <script src="js/shortcuts.js?v=257"></script>
-  <script src="js/main.js?v=257"></script>
+  <script src="js/synth.js?v=259"></script>
+  <script src="js/fm-library.js?v=259"></script>
+  <script src="js/pm-library.js?v=259"></script>
+  <script src="js/wt-library.js?v=259"></script>
+  <script src="js/vwg-library.js?v=259"></script>
+  <script src="js/lib-levels.js?v=259"></script>
+  <script src="js/sound-library.js?v=259"></script>
+  <script src="js/layout.js?v=259"></script>
+  <script src="js/core.js?v=259"></script>
+  <script src="js/audio.js?v=259"></script>
+  <script src="js/drums.js?v=259"></script>
+  <script src="js/fx.js?v=259"></script>
+  <script src="js/pads.js?v=259"></script>
+  <script src="js/osc.js?v=259"></script>
+  <script src="js/arp.js?v=259"></script>
+  <script src="js/seq.js?v=259"></script>
+  <script src="js/song.js?v=259"></script>
+  <script src="js/help.js?v=259"></script>
+  <script src="js/xy.js?v=259"></script>
+  <script src="js/vibrato.js?v=259"></script>
+  <script src="js/position.js?v=259"></script>
+  <script src="js/notes.js?v=259"></script>
+  <script src="js/chords.js?v=259"></script>
+  <script src="js/sound.js?v=259"></script>
+  <script src="js/view.js?v=259"></script>
+  <script src="js/controls.js?v=259"></script>
+  <script src="js/access.js?v=259"></script>
+  <script src="js/settings.js?v=259"></script>
+  <script src="js/profiles.js?v=259"></script>
+  <script src="js/user-presets.js?v=259"></script>
+  <script src="js/wizard.js?v=259"></script>
+  <script src="js/quick.js?v=259"></script>
+  <script src="js/pwa.js?v=259"></script>
+  <script src="js/micrec.js?v=259"></script>
+  <script src="js/livein.js?v=259"></script>
+  <script src="js/fxpad.js?v=259"></script>
+  <script src="js/xyfx.js?v=259"></script>
+  <script src="js/xyrec.js?v=259"></script>
+  <script src="js/padrec.js?v=259"></script>
+  <script src="js/ball.js?v=259"></script>
+  <script src="js/gamepad.js?v=259"></script>
+  <script src="js/face.js?v=259"></script>
+  <script src="js/eyetest.js?v=259"></script>
+  <script src="js/wakelock.js?v=259"></script>
+  <script src="js/shortcuts.js?v=259"></script>
+  <script src="js/main.js?v=259"></script>
 </body>
 </html>

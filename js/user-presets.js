@@ -8,14 +8,14 @@ const USER_PRESET_ON_PLAY_KEY = 'hoverPadsUserPresetsOnPlay'; // visa presetrade
 
 function loadUserPresets() {
   try {
-    const list = JSON.parse(localStorage.getItem(USER_PRESETS_KEY));
+    const list = JSON.parse(localStorage.getItem(pupilKey(USER_PRESETS_KEY)));
     return Array.isArray(list) ? list.filter((p) => p && p.name && p.data) : [];
   } catch {
     return [];
   }
 }
 
-const saveUserPresets = (list) => localStorage.setItem(USER_PRESETS_KEY, JSON.stringify(list));
+const saveUserPresets = (list) => localStorage.setItem(pupilKey(USER_PRESETS_KEY), JSON.stringify(list));
 
 const snapSound = (slot) => {
   const snd = soundState(slot);
@@ -25,7 +25,7 @@ const snapSound = (slot) => {
 // Ögonblicksbild av allt som går att ställa in
 function snapshot() {
   const settings = {};
-  for (const k of SAVED) settings[k] = ui[k].type === 'checkbox' ? ui[k].checked : ui[k].value;
+  for (const k of SAVED) if (!pupilSkips(k)) settings[k] = ui[k].type === 'checkbox' ? ui[k].checked : ui[k].value;
   return {
     v: 1,
     settings,
@@ -42,7 +42,7 @@ function applySnapshot(data) {
 
   // Inställningar (bara kända nycklar)
   for (const [k, v] of Object.entries(data.settings || {})) {
-    if (!SAVED.includes(k)) continue;
+    if (!SAVED.includes(k) || pupilSkips(k)) continue;
     if (ui[k].type === 'checkbox') ui[k].checked = !!v;
     else ui[k].value = normalizeSetting(k, v);
   }
@@ -111,7 +111,7 @@ function loadUserPreset(name) {
   const p = loadUserPresets().find((q) => q.name === name);
   if (!p) return;
   applySnapshot(p.data);
-  localStorage.setItem(USER_PRESET_ACTIVE_KEY, p.name);
+  localStorage.setItem(pupilKey(USER_PRESET_ACTIVE_KEY), p.name);
   renderUserPresets();
   log(`Laddade presetet "${p.name}"`);
   // Ett preset med ansiktskopplingar startar kameran själv (laddandet är ett klick, så webbläsaren kan fråga om lov)
@@ -123,7 +123,7 @@ function loadUserPreset(name) {
 function stepUserPreset(dir) {
   const list = loadUserPresets();
   if (!list.length) return;
-  const i = list.findIndex((p) => p.name === localStorage.getItem(USER_PRESET_ACTIVE_KEY));
+  const i = list.findIndex((p) => p.name === localStorage.getItem(pupilKey(USER_PRESET_ACTIVE_KEY)));
   const next = i < 0 ? (dir > 0 ? 0 : list.length - 1) : (i + dir + list.length) % list.length;
   loadUserPreset(list[next].name);
 }
@@ -131,7 +131,7 @@ function stepUserPreset(dir) {
 // Raden på spelsidan: ◀ lista ▶
 function renderPresetBar() {
   const list = loadUserPresets();
-  const active = localStorage.getItem(USER_PRESET_ACTIVE_KEY);
+  const active = localStorage.getItem(pupilKey(USER_PRESET_ACTIVE_KEY));
   const show = !!localStorage.getItem(USER_PRESET_ON_PLAY_KEY);
   $('up-show').checked = show;
   // (raden finns också när den bara ska synas på en låst spelyta – css döljer den då annars)
@@ -156,7 +156,7 @@ function renderUserPresets() {
   renderPresetBar();
   const box = $('up-list');
   const list = loadUserPresets();
-  const active = localStorage.getItem(USER_PRESET_ACTIVE_KEY);
+  const active = localStorage.getItem(pupilKey(USER_PRESET_ACTIVE_KEY));
   box.innerHTML = '';
   if (!list.length) {
     box.innerHTML = '<p class="up-empty">Inga sparade presets än. Ställ in allt som du vill ha det, skriv ett namn och tryck Spara.</p>';
@@ -198,7 +198,7 @@ function storeUserPreset(name) {
   if (i >= 0) list[i] = entry;
   else list.push(entry);
   saveUserPresets(list);
-  localStorage.setItem(USER_PRESET_ACTIVE_KEY, name);
+  localStorage.setItem(pupilKey(USER_PRESET_ACTIVE_KEY), name);
   renderUserPresets();
   log(`Sparade presetet "${name}"`);
 }
