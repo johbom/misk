@@ -59,7 +59,9 @@ function setupAbout() {
 //    inspelningarna och rutornas ljudfiler, och språket, finns kvar.
 //  all = true: allt appen sparat raderas (inställningar, presets, ackord, flikar, språk, inspelningar).
 // Cachen med appens filer får ligga kvar, så att appen fortfarande fungerar utan internet.
-const RESET_KEEP = ['hoverPadsUserPresets', 'hoverPadsLang'];
+const RESET_KEEP = ['hoverPadsUserPresets', 'hoverPadsLang', 'hoverPadsProfiles'];
+// (elevprofilernas presets finns kvar, men ingen profil är vald efter Återställ)
+const keepOnReset = (k) => RESET_KEEP.includes(k) || k.startsWith('hoverPadsUserPresets:');
 async function resetApp(all) {
   const ok = await askConfirm(t(all
     ? 'Radera alla inställningar, presets, egna ackord och inspelningar på den här enheten? Det går inte att ångra.'
@@ -70,7 +72,7 @@ async function resetApp(all) {
   try {
     Object.keys(localStorage)
       .filter((k) => k.startsWith('hoverPads') || k === 'midiOut')
-      .filter((k) => all || !RESET_KEEP.includes(k))
+      .filter((k) => all || !keepOnReset(k))
       .forEach((k) => localStorage.removeItem(k));
     // (presets finns kvar, så appen ser inte ut som ny: välj den enkla versionen som vid första besöket)
     if (!all) localStorage.setItem('hoverPadsLevel', 'simple');

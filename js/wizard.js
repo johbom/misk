@@ -504,7 +504,7 @@ function finishWizard() {
   // XY:s stödlinjer följer med direkt (reverben sköter applySnapshot)
   ui.xyOctaves.dispatchEvent(new Event('change'));
   // Det är inte längre det sparade presetet
-  localStorage.removeItem(USER_PRESET_ACTIVE_KEY);
+  localStorage.removeItem(pupilKey(USER_PRESET_ACTIVE_KEY));
   renderUserPresets();
   closeWizard(true);
   if (wiz.fromStart) startApp(d.tab);

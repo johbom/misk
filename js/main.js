@@ -51,6 +51,7 @@ setupControlNav();
 setupWakeLock();
 setupEyeTest();
 setupAppLevel();
+setupPupils();
 showTab(localStorage.getItem('hoverPadsTab') || 'notes');
 
 for (const k of SAVED) ui[k].addEventListener('change', saveSettings);
@@ -120,11 +121,17 @@ async function startApp(tab) {
   // Senast använda har fokus: Enter, mellanslag eller en kontakt startar direkt där
   box.querySelector('.last')?.focus({ preventScroll: true });
 
-  // Sparade presets: ett klick laddar presetet och startar på senaste spelsidan
+  buildStartPresets(last);
+})();
+
+// Sparade presets (den valda profilens): ett klick laddar presetet och startar på senaste spelsidan
+function buildStartPresets(last = localStorage.getItem('hoverPadsTab') || 'notes') {
   const presets = loadUserPresets();
-  if (!presets.length) return;
+  $('start-presets').hidden = !presets.length;
   const list = $('start-preset-list');
-  const active = localStorage.getItem(USER_PRESET_ACTIVE_KEY);
+  list.innerHTML = '';
+  if (!presets.length) return;
+  const active = localStorage.getItem(pupilKey(USER_PRESET_ACTIVE_KEY));
   const playTab = localStorage.getItem('hoverPadsPlayTab') || (last !== 'settings' ? last : 'notes');
   presets.forEach((p) => {
     const b = document.createElement('button');
@@ -144,7 +151,7 @@ async function startApp(tab) {
     list.append(b);
   });
   $('start-presets').hidden = false;
-})();
+}
 
 // Låser man telefonen (eller lägger appen i bakgrunden, byter flik i webbläsaren) tystnar allt:
 // sequencerns slingor stoppas, rutor, arpeggio och XY släpps, MIDI får All Notes Off och ljudet pausas.
