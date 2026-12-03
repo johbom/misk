@@ -1220,6 +1220,7 @@ const EN = {
   'Kameran på spelsidan': 'Camera on the play page',
   'Bakgrund': 'Background',
   'Infälld bild': 'Inset picture',
+  'Byst som följer ansiktet': 'Bust that follows your face',
   'Synlighet': 'Visibility',
   'Visa värden på spelsidan': 'Show values on the play page',
   'på': 'on',

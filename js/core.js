@@ -112,6 +112,7 @@ const ui = {
   shortcutKeys: $('shortcut-keys'),
   faceMap: $('face-map'),
   faceShow: $('face-show'),
+  faceMask: $('face-mask-sel'),
   faceOpacity: $('face-opacity'),
   faceHud: $('face-hud-on'),
   faceHidePads: $('face-hidepads'),

@@ -203,7 +203,7 @@ face.rangeBusy = false;
 const faceUsesFace = () => faceRows().some((r) => faceFamily(r.src) === 'face' || (r.gate && faceFamily(r.gate) === 'face'));
 function faceUpdateTracking() {
   if (!face.fc) return;
-  const need = faceUsesFace() || face.viewVisible || face.calibrating || face.rangeBusy;
+  const need = faceUsesFace() || (ui.faceMask.value !== 'off') || face.viewVisible || face.calibrating || face.rangeBusy;
   face.fc.active = need;
   face.fc.tongueOn = face.viewVisible || face.calibrating || faceRows().some((r) => r.src === 'tongueOut' || r.gate === 'tongueOut');
   if (!need && face.last) { face.last = null; faceReleaseAll('face'); faceRenderRows(); }
@@ -398,6 +398,7 @@ function faceRestoreSynth(st) {
 function faceHandle(p0, family = 'face') {
   if (family === 'gp') face.lastGp = p0; else face.last = p0;
   const rows = faceRows();
+  if (family === 'face') faceMaskDraw(p0.tracking ? p0.values : null);
   if (!p0.tracking) {
     faceReleaseAll(family);
     faceRenderLive();
@@ -540,6 +541,11 @@ function faceApplyView() {
   if (!show) v.srcObject = null;
   v.hidden = !show;
   document.body.classList.toggle('face-nopads', ui.faceHidePads.checked && face.on); // rutorna göms helt (de spelar ändå)
+  const mk = face.on ? ui.faceMask.value : 'off'; // bysten (js/facemask.js) ritas ovanpå kameran, eller ensam
+  document.body.classList.toggle('face-mask-bg', mk === 'bg');
+  document.body.classList.toggle('face-mask-pip', mk === 'pip');
+  if (mk !== 'off') faceMaskIdle();
+  faceUpdateTracking();
   document.body.classList.toggle('face-bg', show && mode === 'bg');
   document.body.classList.toggle('face-pip', show && mode === 'pip');
 }
@@ -1012,6 +1018,7 @@ function setupFace() {
   faceWatch('gamepad-set', 'gpVisible');
   faceRangeRender();
   ui.faceShow.addEventListener('change', faceApplyView);
+  ui.faceMask.addEventListener('change', faceApplyView);
   ui.faceHud.addEventListener('change', faceApplyView);
   ui.faceHidePads.addEventListener('change', faceApplyView);
   ui.faceOpacity.addEventListener('input', faceApplyView);
