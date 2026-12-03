@@ -114,7 +114,7 @@ const ui = {
   faceShow: $('face-show'),
   faceMask: $('face-mask-sel'),
   faceFigure: $('face-figure'),
-  faceHairLen: $('face-hairlen'),
+  faceChar: $('face-char'),
   faceSkin: $('face-skin'),
   faceHair: $('face-hair'),
   faceShirt: $('face-shirt'),

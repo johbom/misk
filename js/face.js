@@ -573,7 +573,7 @@ function faceApplyView() {
   const mk = face.on ? ui.faceMask.value : 'off'; // bysten (js/facemask.js) ritas ovanpå kameran, eller ensam
   document.body.classList.toggle('face-mask-bg', mk === 'bg');
   document.body.classList.toggle('face-mask-pip', mk === 'pip');
-  $('face-hairlen-row').hidden = ui.faceFigure.value !== 'human'; // hårlängd gäller bara människan
+  $('face-char-row').hidden = ui.faceFigure.value !== 'human'; // karaktär gäller bara människan
   if (mk !== 'off') faceMaskIdle();
   faceUpdateTracking();
   document.body.classList.toggle('face-bg', show && mode === 'bg');
@@ -1144,7 +1144,12 @@ function setupFace() {
   faceWatch('gamepad-set', 'gpVisible');
   faceRangeRender();
   ui.faceShow.addEventListener('change', faceApplyView);
-  [ui.faceMask, ui.faceFigure, ui.faceHairLen, ui.faceSkin, ui.faceHair, ui.faceShirt].forEach((el) => el.addEventListener('change', faceApplyView));
+  // Välj man en karaktär föreslås ett hår som passar den (kan ändras efteråt)
+  ui.faceChar.addEventListener('change', () => {
+    const h = { elegant: '#3b2a22', page: '#17141a', gent: '#6b3b24', prof: '#b9bdc6', rebel: '#6e1f35' }[ui.faceChar.value];
+    if (h && ui.faceHair.value !== h) { ui.faceHair.value = h; ui.faceHair.dispatchEvent(new Event('change')); }
+  });
+  [ui.faceMask, ui.faceFigure, ui.faceChar, ui.faceSkin, ui.faceHair, ui.faceShirt].forEach((el) => el.addEventListener('change', faceApplyView));
   ui.faceHud.addEventListener('change', faceApplyView);
   ui.faceHidePads.addEventListener('change', faceApplyView);
   ui.faceOpacity.addEventListener('input', faceApplyView);
