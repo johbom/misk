@@ -10,6 +10,7 @@ const SAVED = ['outAudio', 'outMidi', 'outOsc', 'oscUrl', 'oscPrefix', 'playMode
 
 // Äldre värden som bytt namn (sparade inställningar och presets)
 function normalizeSetting(k, v) {
+  if (k === 'faceFigure' && v === 'bear') return 'fox'; // björnen ersattes av räv
   if (k === 'playMode' && v === 'oneshot') return 'fixed';
   if (k === 'drumKit' && !(v in DRUM_KITS)) return 'acoustic'; // (förr betydde tomt "toner")
   if (k === 'xySound' && v === 'sawtooth') return 'supersaw'; // Sågtand finns inte längre: Bred är också en sågtand

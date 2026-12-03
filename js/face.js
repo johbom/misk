@@ -966,118 +966,106 @@ function faceCalLoad() {
   return true;
 }
 
-let faceRangeRun = 0; // ökas när en körning startar eller avbryts
-async function faceCalibrateRange() {
-  const btn = $('face-calibrate-range');
-  if (faceRangeRun && btn.dataset.running) { faceRangeRun++; return; } // andra trycket avbryter
-  if (!face.on || face.rangeBusy) return;
-  const run = ++faceRangeRun;
-  btn.dataset.running = '1';
-  btn.querySelector('span').textContent = t('Avbryt');
-  $('face-calibrate').disabled = true;
-  const stored = faceRangeStored();
-  const result = [];
-  face.rangeBusy = true;
-  faceUpdateTracking();
-  try {
-    if (!face.fc.calibrated) await faceCalibrate(); // omfånget mäts från neutralläget
-    for (let i = 0; i < FACE_RANGE_STEPS.length; i++) {
-      const s = FACE_RANGE_STEPS[i];
-      const keys = s.keys || [s.key];
-      const label = `${i + 1}/${FACE_RANGE_STEPS.length} ${t(s.title)}`;
-      faceCalCard(true, i + 1, s, 0);
-      faceStatus(`${label} …`);
-      await new Promise((r) => setTimeout(r, face.rangeMs.prep));
-      if (run !== faceRangeRun) break;
-      let top = 0;
-      const t0 = performance.now();
-      while (performance.now() - t0 < face.rangeMs.measure) {
-        if (run !== faceRangeRun) break;
-        top = Math.max(top, faceRangeTop(s));
-        const left = Math.ceil((face.rangeMs.measure - (performance.now() - t0)) / 1000);
-        faceCalCard(true, i + 1, s, left);
-        faceStatus(`${label} – ${left} s`);
-        await new Promise((r) => setTimeout(r, 80));
-      }
-      if (run !== faceRangeRun) break;
-      const v = faceRangeFor(s, top);
-      if (v != null) { keys.forEach((k) => { stored[k] = v; }); result.push(faceRangeText(s, v)); } // skalan blir 85 % av det största utslaget
-      else result.push(`${t(s.title)}: ${t('ingen rörelse märktes')}`);
-      faceRangeSave(stored);
-      faceRangeRender();
-    }
-    if (run === faceRangeRun) {
-      faceStatus(`${t('Omfånget är inställt:')} ${result.join(', ')}.`);
-      log(t('Rörelseomfånget är kalibrerat.'));
-    } else faceStatus('Avbrutet. Det som hann mätas är sparat.');
-  } finally {
-    face.rangeBusy = false;
-    faceCalCard(false);
-    faceUpdateTracking();
-    delete btn.dataset.running;
-    btn.querySelector('span').textContent = t('Kalibrera rörelseomfång');
-    if (face.on) $('face-calibrate').disabled = false;
-    faceCalStore();
+// ---------- Kalibrering av rörelseomfånget ----------
+// Två sätt, båda mäter flera rörelser samtidigt (man gör dem i vilken ordning man vill) och bockar av dem i en lista:
+//  - Kalibrera rörelseomfång: fyra korta omgångar (huvudet, munnen, ögonen, bryn och kinder). En omgång tar slut när alla
+//    rörelser i den märkts (eller efter 9 s). Någon halv minut totalt.
+//  - Enkel kalibrering: allt i en enda omgång, högst 20 s.
+// Omfånget för en rörelse sätts till 85 % av det största utslaget; rörelser som inte märktes behåller sitt värde.
+const FACE_GROUPS = [
+  { icon: 'yaw', title: 'Huvudet', text: 'Vrid, nicka och luta huvudet, så långt du kan åt alla håll', keys: ['yaw', 'pitch', 'roll'] },
+  { icon: 'mouthOpen', title: 'Munnen', text: 'Öppna munnen, le, dra ut mungiporna, puckla munnen och sticka ut tungan', keys: ['mouthOpen', 'smile', 'mouthWidth', 'pucker', 'tongueOut'] },
+  { icon: 'blink', title: 'Ögonen', text: 'Blinka, spärra upp ögonen, kisa och titta åt alla håll (utan att vrida huvudet)', keys: ['blink', 'wide', 'squint', 'gazeX', 'gazeY'] },
+  { icon: 'brow', title: 'Bryn och kinder', text: 'Höj ögonbrynen, sänk dem, sur mun, rynka näsan och blås upp kinderna', keys: ['brow', 'frown', 'sneer', 'cheek'] },
+].map((g) => ({ ...g, steps: g.keys.map((k) => FACE_RANGE_STEPS.find((s) => s.key === k)) }));
+const faceSeen = (s, top) => top >= (s.deg ? faceDefault(s.key) * 0.5 : faceDefault(s.key) * 0.6);
+
+let faceRangeRun = 0; // ökas när en körning startar, avbryts eller kameran stängs
+// En omgång: mäter största utslaget för varje steg i `steps` tills alla märkts (och 0,8 s till), tiden går ut eller man avbryter.
+async function faceMeasure(steps, ms, run, card, done, counter, isStop) {
+  const tops = steps.map(() => 0), t0 = performance.now();
+  let allAt = 0;
+  while (counter() === run && face.on && !isStop() && performance.now() - t0 < ms) {
+    let n = 0;
+    steps.forEach((s, i) => {
+      tops[i] = Math.max(tops[i], faceRangeTop(s));
+      if (faceSeen(s, tops[i])) { done.add(FACE_RANGE_STEPS.indexOf(s)); n++; }
+    });
+    if (n === steps.length && !allAt) allAt = performance.now();
+    if (allAt && performance.now() - allAt > 800) break;
+    const left = Math.ceil((ms - (performance.now() - t0)) / 1000);
+    faceCalCard(true, 0, card, left, done);
+    faceStatus(`${t(card.title)}: ${n}/${steps.length} – ${left} s`);
+    await new Promise((r) => setTimeout(r, 80));
   }
+  return tops;
+}
+function faceCommit(steps, tops, stored) {
+  const set = [], miss = [];
+  steps.forEach((s, i) => {
+    const v = faceRangeFor(s, tops[i]);
+    if (v == null) { miss.push(t(s.title)); return; }
+    faceRangeKeys(s).forEach((k) => { stored[k] = v; });
+    set.push(t(s.title));
+  });
+  return { set, miss };
+}
+function faceCalDone(set, miss) {
+  faceStatus(`${t('Klart. Omfånget är inställt för')} ${set} ${t('rörelser')}.${miss.length ? ` ${t('Märktes inte (behåller sitt värde):')} ${miss.join(', ')}.` : ''}`);
+  log(t('Rörelseomfånget är kalibrerat.'));
+}
+// Gemensamt för båda: knappar och spårning medan det pågår
+function faceCalBusy(on, btn, label) {
+  face.rangeBusy = on; face.autoCal = on;
+  btn[on ? 'setAttribute' : 'removeAttribute']('data-running', '1');
+  btn.querySelector('span').textContent = t(label);
+  faceUpdateTracking();
+  for (const id of ['face-calibrate', 'face-calibrate-range', 'face-calibrate-auto']) $(id).disabled = on ? true : !face.on;
+  if (on) btn.disabled = false;
+  else { faceCalCard(false); faceCalStore(); }
 }
 
-// ---------- Enkel kalibrering: rör ansiktet fritt, alla rörelser mäts samtidigt ----------
-// Först neutralläget (2 s). Sedan visar kortet alla rörelser som en lista: gör dem i vilken ordning du vill – varje
-// rörelse bockas av när den märkts. Klar när alla är bockade, när tiden (25 s) gått ut eller när man trycker Klar.
-// Då sätts omfånget för varje rörelse som märkts (85 % av det största utslaget); övriga behåller sina värden.
+async function faceCalibrateRange() {
+  const btn = $('face-calibrate-range');
+  if (btn.dataset.running) { faceRangeRun++; return; } // andra trycket avbryter
+  if (!face.on || face.rangeBusy) return;
+  const run = ++faceRangeRun;
+  faceCalBusy(true, btn, 'Avbryt');
+  const done = new Set(), stored = faceRangeStored();
+  let nSet = 0; const miss = [];
+  try {
+    await faceCalibrate(); // omfånget mäts från neutralläget (titta rakt fram)
+    for (const g of FACE_GROUPS) {
+      if (run !== faceRangeRun || !face.on) break;
+      await new Promise((r) => setTimeout(r, 600));
+      const tops = await faceMeasure(g.steps, 9000, run, { icon: g.icon, title: g.title, text: g.text }, done, () => faceRangeRun, () => false);
+      if (run !== faceRangeRun) break;
+      const c = faceCommit(g.steps, tops, stored);
+      nSet += c.set.length; miss.push(...c.miss);
+      faceRangeSave(stored); faceRangeRender();
+    }
+    if (run === faceRangeRun) faceCalDone(nSet, miss); else faceStatus('Avbrutet. Det som hann mätas är sparat.');
+  } finally { faceCalBusy(false, btn, 'Kalibrera rörelseomfång'); }
+}
+
+// Enkel kalibrering: allt i en omgång. Trycker man igen blir man klar direkt (det som hunnit mätas används).
 let faceAutoRun = 0;
 async function faceCalibrateAuto() {
   const btn = $('face-calibrate-auto');
-  if (btn.dataset.running) { face.autoStop = true; return; } // andra trycket: klar nu (det som mätts används)
+  if (btn.dataset.running) { face.autoStop = true; return; }
   if (!face.on || face.rangeBusy) return;
   const run = ++faceAutoRun;
   face.autoStop = false;
-  btn.dataset.running = '1';
-  btn.querySelector('span').textContent = t('Klar');
-  $('face-calibrate').disabled = true;
-  $('face-calibrate-range').disabled = true;
-  face.rangeBusy = true; face.autoCal = true;
-  faceUpdateTracking();
-  const steps = FACE_RANGE_STEPS, tops = steps.map(() => 0), done = new Set();
-  const seen = (s, top) => top >= (s.deg ? faceDefault(s.key) * 0.5 : faceDefault(s.key) * 0.6);
+  faceCalBusy(true, btn, 'Klar');
   try {
     await faceCalibrate();
     if (run !== faceAutoRun || !face.on) return;
-    const t0 = performance.now(), total = 25000;
-    let allAt = 0;
-    while (run === faceAutoRun && face.on && !face.autoStop && performance.now() - t0 < total) {
-      steps.forEach((s, i) => {
-        tops[i] = Math.max(tops[i], faceRangeTop(s));
-        if (!done.has(i) && seen(s, tops[i])) done.add(i);
-      });
-      if (done.size === steps.length && !allAt) allAt = performance.now();
-      if (allAt && performance.now() - allAt > 800) break;
-      const left = Math.ceil((total - (performance.now() - t0)) / 1000);
-      faceCalCard(true, 0, { icon: 'neutral', title: 'Rör ansiktet fritt', text: 'Vrid, nicka och luta huvudet, öppna munnen, le, blinka, höj ögonbrynen, titta åt sidorna … gör alla rörelser, så stora du kan. De bockas av här när de märkts' }, left, done);
-      faceStatus(`${t('Enkel kalibrering')}: ${done.size}/${steps.length} – ${left} s`);
-      await new Promise((r) => setTimeout(r, 80));
-    }
+    const tops = await faceMeasure(FACE_RANGE_STEPS, 20000, run, { icon: 'neutral', title: 'Rör ansiktet fritt', text: 'Vrid, nicka och luta huvudet, öppna munnen, le, blinka, höj ögonbrynen, titta åt sidorna … gör alla rörelser, så stora du kan. De bockas av här när de märkts' }, new Set(), () => faceAutoRun, () => face.autoStop);
     if (run !== faceAutoRun || !face.on) { faceStatus('Avbrutet.'); return; }
-    const stored = faceRangeStored(), set = [], miss = [];
-    steps.forEach((s, i) => {
-      const v = faceRangeFor(s, tops[i]);
-      if (v == null) { miss.push(t(s.title)); return; }
-      faceRangeKeys(s).forEach((k) => { stored[k] = v; });
-      set.push(t(s.title));
-    });
-    faceRangeSave(stored);
-    faceRangeRender();
-    faceStatus(`${t('Klart. Omfånget är inställt för')} ${set.length} ${t('rörelser')}.${miss.length ? ` ${t('Märktes inte (behåller sitt värde):')} ${miss.join(', ')}.` : ''}`);
-    log(t('Rörelseomfånget är kalibrerat.'));
-  } finally {
-    face.rangeBusy = false; face.autoCal = false; face.autoStop = false;
-    faceCalCard(false);
-    faceUpdateTracking();
-    delete btn.dataset.running;
-    btn.querySelector('span').textContent = t('Enkel kalibrering');
-    if (face.on) { $('face-calibrate').disabled = false; $('face-calibrate-range').disabled = false; }
-    faceCalStore();
-  }
+    const stored = faceRangeStored(), c = faceCommit(FACE_RANGE_STEPS, tops, stored);
+    faceRangeSave(stored); faceRangeRender();
+    faceCalDone(c.set.length, c.miss);
+  } finally { face.autoStop = false; faceCalBusy(false, btn, 'Enkel kalibrering'); }
 }
 
 function setupFace() {
