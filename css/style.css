@@ -2167,6 +2167,8 @@ html.high-contrast #ball-layer .ball { background: var(--ball-color); box-shadow
 .face-h { margin: 14px 0 6px; font-size: 1rem; }
 #face-view { display: grid; grid-template-columns: minmax(120px, 200px) minmax(0, 1fr); gap: 12px; align-items: start; }
 #face-view[hidden] { display: none; }
+#face-pv, .face-pv { display: grid; gap: 8px; }
+#face-prev { width: 100%; aspect-ratio: 480 / 540; border-radius: 10px; background: radial-gradient(circle at 50% 30%, #2a2f45, #12141f); }
 #face-video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transform: scaleX(-1); background: #000; border-radius: 10px; }
 #face-view.lost #face-video { opacity: .4; }
 #face-live { display: grid; gap: 4px; }
