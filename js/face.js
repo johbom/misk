@@ -25,6 +25,18 @@ const FACE_SOURCES = [
   { id: 'mouthWidth', name: 'Munnens bredd', bi: true, plus: 'bred', minus: 'smal' },
   { id: 'smile', name: 'Le', bi: false },
   { id: 'tongueOut', name: 'Sticka ut tungan', bi: false },
+  { id: 'browL', name: 'Vänster ögonbryn', bi: true, plus: 'höjt', minus: 'sänkt' },
+  { id: 'browR', name: 'Höger ögonbryn', bi: true, plus: 'höjt', minus: 'sänkt' },
+  { id: 'gazeX', name: 'Blick i sidled', bi: true, plus: 'åt höger', minus: 'åt vänster' },
+  { id: 'gazeY', name: 'Blick upp och ned', bi: true, plus: 'uppåt', minus: 'nedåt' },
+  { id: 'wide', name: 'Spärra upp ögonen', bi: false },
+  { id: 'squint', name: 'Kisa', bi: false },
+  { id: 'smileL', name: 'Le med vänster mungipa', bi: false },
+  { id: 'smileR', name: 'Le med höger mungipa', bi: false },
+  { id: 'frown', name: 'Sur mun', bi: false },
+  { id: 'pucker', name: 'Puckla munnen', bi: false },
+  { id: 'cheek', name: 'Blås upp kinderna', bi: false },
+  { id: 'sneer', name: 'Rynka näsan', bi: false },
   // Joystick: spakar (−1…+1) och avtryckare (0…1). Upp och höger är plus.
   { id: 'gpLX', family: 'gp', name: 'Vänster spak – sidled', bi: true, plus: 'åt höger', minus: 'åt vänster' },
   { id: 'gpLY', family: 'gp', name: 'Vänster spak – höjd', bi: true, plus: 'uppåt', minus: 'nedåt' },
@@ -52,6 +64,20 @@ const FACE_ICONS = {
   mouthWidth: '<path d="M3 12.5c2.8-1.7 5.6-2.3 9-2.3s6.2.6 9 2.3c-2.2 3.6-5.2 5.2-9 5.2s-6.8-1.6-9-5.2z"/><path d="M3.5 6.5v3M20.5 6.5v3"/>',
   tongueOut: '<path d="M4.5 8.5c2.2 1.2 4.7 1.8 7.5 1.8s5.3-.6 7.5-1.8"/><path d="M8.8 10.4v4.6a3.2 3.2 0 0 0 6.4 0v-4.6"/><path d="M12 12v3.5"/>',
 };
+const FACE_EYE_PATH = '<path d="M2.5 12c3-4.2 6.2-6 9.5-6s6.5 1.8 9.5 6c-3 4.2-6.2 6-9.5 6S5.5 16.2 2.5 12z"/>';
+Object.assign(FACE_ICONS, {
+  brow: '<path d="M3.5 8.5c2.6-3.4 7-3.8 9.5-1.4"/><path d="M5 17.5c2-3 5-3.8 7-3.8s5 .8 7 3.8c-2 2.4-5 3.4-7 3.4s-5-1-7-3.4z"/><circle cx="12" cy="17.3" r="1.5" fill="currentColor" stroke="none"/>',
+  gazeX: `${FACE_EYE_PATH}<circle cx="14.6" cy="12" r="2.4"/><path d="M2 21h5M4.6 19l-2.4 2 2.4 2M22 21h-5M19.4 19l2.4 2-2.4 2"/>`,
+  gazeY: `${FACE_EYE_PATH}<circle cx="12" cy="10.4" r="2.4"/><path d="M21.5 3v5M19.5 5.4l2-2.4 2 2.4"/>`,
+  wide: '<path d="M2.5 12c3-6 6.2-8.2 9.5-8.2s6.5 2.2 9.5 8.2c-3 6-6.2 8.2-9.5 8.2S5.5 18 2.5 12z"/><circle cx="12" cy="12" r="3.6"/><path d="M12 1.5v1.6M5 4l1 1.2M19 4l-1 1.2"/>',
+  squint: '<path d="M2.5 12.5c3-2.6 6.2-3.8 9.5-3.8s6.5 1.2 9.5 3.8c-3 2.2-6.2 3.2-9.5 3.2s-6.5-1-9.5-3.2z"/><circle cx="12" cy="12.4" r="1.4" fill="currentColor" stroke="none"/>',
+  smileSide: `<circle cx="12" cy="12" r="9"/>${FACE_EYES}<path d="M7.8 15.4c1.6.9 3.2 1.1 4.6.7s2.6-1.4 3.6-3"/>`,
+  frown: `<circle cx="12" cy="12" r="9"/>${FACE_EYES}<path d="M8 17.2c.9-2 2.3-3 4-3s3.1 1 4 3"/>`,
+  pucker: `<circle cx="12" cy="12" r="9"/>${FACE_EYES}<circle cx="12" cy="15.4" r="1.9"/>`,
+  cheek: '<path d="M7 5c-5 1-6 8-2.6 12.5C6 19.800 9 21 12 21s6-1.200 7.600-3.500C23 13 22 6 17 5c-1.400 1.600-8.600 1.600-10 0z"/><circle cx="9.200" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="14.800" cy="10" r=".9" fill="currentColor" stroke="none"/><path d="M10 16.500h4"/>',
+  sneer: '<path d="M12 3.500v8.500c-3.500.2-4.500 1.200-4.500 2.700 0 1.500 1.700 2.300 4.500 2.300s4.500-.8 4.500-2.300c0-1.500-1-2.500-4.500-2.700"/><path d="M5 5.500l2.500 1.800M19 5.500l-2.500 1.800"/>',
+});
+FACE_ICONS.browL = FACE_ICONS.brow; FACE_ICONS.browR = FACE_ICONS.brow; FACE_ICONS.smileL = FACE_ICONS.smileSide; FACE_ICONS.smileR = FACE_ICONS.smileSide;
 FACE_ICONS.blinkL = FACE_ICONS.blink;
 FACE_ICONS.blinkR = FACE_ICONS.blink;
 const faceIconSvg = (id, cls = 'set-icon') => (FACE_ICONS[id] ? `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FACE_ICONS[id]}</svg>` : '');
@@ -203,9 +229,9 @@ face.rangeBusy = false;
 const faceUsesFace = () => faceRows().some((r) => faceFamily(r.src) === 'face' || (r.gate && faceFamily(r.gate) === 'face'));
 function faceUpdateTracking() {
   if (!face.fc) return;
-  const need = faceUsesFace() || (ui.faceMask.value !== 'off') || face.viewVisible || face.calibrating || face.rangeBusy;
+  const need = faceUsesFace() || (ui.faceMask.value !== 'off') || face.viewVisible || face.calibrating || face.rangeBusy || face.autoCal;
   face.fc.active = need;
-  face.fc.tongueOn = face.viewVisible || face.calibrating || faceRows().some((r) => r.src === 'tongueOut' || r.gate === 'tongueOut');
+  face.fc.tongueOn = face.viewVisible || face.calibrating || face.autoCal || faceRows().some((r) => r.src === 'tongueOut' || r.gate === 'tongueOut');
   if (!need && face.last) { face.last = null; faceReleaseAll('face'); faceRenderRows(); }
 }
 function faceWatch(id, key) {
@@ -398,7 +424,7 @@ function faceRestoreSynth(st) {
 function faceHandle(p0, family = 'face') {
   if (family === 'gp') face.lastGp = p0; else face.last = p0;
   const rows = faceRows();
-  if (family === 'face') faceMaskDraw(p0.tracking ? p0.values : null, p0.tracking ? p0.extra : null);
+  if (family === 'face') faceMaskDraw(p0.tracking ? p0.values : null);
   if (!p0.tracking) {
     faceReleaseAll(family);
     faceRenderLive();
@@ -478,6 +504,7 @@ async function faceStart() {
     $('face-toggle').querySelector('span').textContent = t('Stäng av kameran');
     $('face-calibrate').disabled = false;
     $('face-calibrate-range').disabled = false;
+    $('face-calibrate-auto').disabled = false;
     $('face-view').hidden = false;
     faceApplyView();
     faceUpdateTracking();
@@ -504,7 +531,9 @@ function faceStop() {
   if (tg) { tg.setAttribute('aria-pressed', 'false'); tg.querySelector('span').textContent = t('Slå på kameran'); }
   if ($('face-calibrate')) $('face-calibrate').disabled = true;
   if ($('face-calibrate-range')) $('face-calibrate-range').disabled = true;
+  if ($('face-calibrate-auto')) $('face-calibrate-auto').disabled = true;
   faceRangeRun++; // avbryter en pågående mätning av omfånget
+  faceAutoRun++; face.autoStop = false;
   if ($('face-view')) $('face-view').hidden = true;
   faceApplyView();
   faceStatus('Kameran är av.');
@@ -815,20 +844,55 @@ function faceGamepadFrame() {
 // Omfånget sparas med inställningarna (följer med i Mina presets). Själva kalibreringen (neutralläget) sparas bara på
 // enheten och bara om man själv slår på det (Spara kalibreringen), och kan aldrig innehålla någon bild.
 const FACE_RANGE_DEF = { yaw: 30, pitch: 20, roll: 25 };
-const FACE_EXP_DEF = { mouthOpen: 0.5, smile: 0.5, blinkL: 0.6, blinkR: 0.6 };
-// Stegen i kalibreringen av rörelseomfånget. title = det som visas stort, text = vad man ska göra, icon = symbol, keys = vilka
-// värden som sätts (blinkning gäller båda ögonen).
+const FACE_EXP_DEF = { mouthOpen: 0.5, smile: 0.5, blinkL: 0.6, blinkR: 0.6, tongueOut: 1, mouthWidth: 0.1,
+  browL: 0.5, browR: 0.5, gazeX: 0.4, gazeY: 0.4, wide: 0.5, squint: 0.5, smileL: 0.5, smileR: 0.5, frown: 0.4, pucker: 0.6, cheek: 0.5, sneer: 0.4 };
+const FACE_BI_KEYS = ['yaw', 'pitch', 'roll', 'browL', 'browR', 'gazeX', 'gazeY']; // går åt två håll (dödzonen gäller dem)
+const faceDefault = (k) => FACE_RANGE_DEF[k] ?? FACE_EXP_DEF[k];
+// Alla rörelser som kalibreringen känner till. keys = vilka värden som sätts (blinkning gäller båda ögonen, leendet båda
+// mungiporna). bi = mäts åt båda hållen (största utslaget). deg = grader (annars uttrycksenheter). Används av både
+// "Kalibrera rörelseomfång" (ett steg i taget) och "Enkel kalibrering" (alla på en gång).
 const FACE_RANGE_STEPS = [
-  { key: 'yaw', icon: 'yaw', bi: true, title: 'Vrid huvudet', text: 'Vrid huvudet så långt du kan åt vänster och åt höger' },
-  { key: 'pitch', icon: 'pitch', bi: true, title: 'Nicka', text: 'Nicka så långt du kan uppåt och nedåt' },
-  { key: 'roll', icon: 'roll', bi: true, title: 'Luta huvudet', text: 'Luta huvudet så långt du kan mot ena axeln och sedan mot den andra' },
+  { key: 'yaw', icon: 'yaw', bi: true, deg: true, title: 'Vrid huvudet', text: 'Vrid huvudet så långt du kan åt vänster och åt höger' },
+  { key: 'pitch', icon: 'pitch', bi: true, deg: true, title: 'Nicka', text: 'Nicka så långt du kan uppåt och nedåt' },
+  { key: 'roll', icon: 'roll', bi: true, deg: true, title: 'Luta huvudet', text: 'Luta huvudet så långt du kan mot ena axeln och sedan mot den andra' },
   { key: 'mouthOpen', icon: 'mouthOpen', bi: false, title: 'Öppna munnen', text: 'Öppna munnen så mycket du kan' },
-  { key: 'smile', icon: 'smile', bi: false, title: 'Le', text: 'Le så brett du kan' },
+  { key: 'smile', keys: ['smile', 'smileL', 'smileR'], icon: 'smile', bi: false, title: 'Le', text: 'Le så brett du kan' },
   { key: 'blink', keys: ['blinkL', 'blinkR'], icon: 'blink', bi: false, title: 'Blinka', text: 'Blinka med båda ögonen, hårt och tydligt' },
+  { key: 'brow', keys: ['browL', 'browR'], icon: 'brow', bi: true, title: 'Höj ögonbrynen', text: 'Höj ögonbrynen så högt du kan (sänk dem gärna också)' },
+  { key: 'gazeX', icon: 'gazeX', bi: true, title: 'Titta åt sidorna', text: 'Titta åt vänster och åt höger utan att vrida huvudet' },
+  { key: 'gazeY', icon: 'gazeY', bi: true, title: 'Titta upp och ned', text: 'Titta uppåt och nedåt utan att nicka' },
+  { key: 'wide', icon: 'wide', bi: false, title: 'Spärra upp ögonen', text: 'Spärra upp ögonen så mycket du kan' },
+  { key: 'squint', icon: 'squint', bi: false, title: 'Kisa', text: 'Kisa med ögonen' },
+  { key: 'mouthWidth', icon: 'mouthWidth', bi: true, title: 'Munnens bredd', text: 'Dra ut mungiporna brett, och spetsa sedan munnen smalt' },
+  { key: 'pucker', icon: 'pucker', bi: false, title: 'Puckla munnen', text: 'Puckla munnen, som en kyss' },
+  { key: 'cheek', icon: 'cheek', bi: false, title: 'Blås upp kinderna', text: 'Blås upp kinderna' },
+  { key: 'frown', icon: 'frown', bi: false, title: 'Sur mun', text: 'Dra ner mungiporna, sur mun' },
+  { key: 'sneer', icon: 'sneer', bi: false, title: 'Rynka näsan', text: 'Rynka på näsan' },
+  { key: 'tongueOut', icon: 'tongueOut', bi: false, title: 'Sticka ut tungan', text: 'Sticka ut tungan, med öppen mun' },
 ];
+// Ett uppmätt största utslag (top) blir det nya omfånget: 85 % av det. Null om ingen märkbar rörelse gjordes.
+function faceRangeFor(s, top) {
+  const k = s.key;
+  const small = s.deg ? 3 : k === 'mouthWidth' ? 0.02 : 0.05;
+  if (!(top >= small)) return null;
+  if (s.deg) return faceClamp(Math.round(top * 0.85), 5, 60);
+  const lo = k === 'mouthWidth' ? 0.03 : 0.08, hi = k === 'mouthWidth' ? 0.5 : 1;
+  return faceClamp(Math.round(top * 0.85 * 100) / 100, lo, hi);
+}
+const faceRangeKeys = (s) => s.keys || [s.key];
+const faceRangeText = (s, v) => (s.deg ? `${t(s.title)} ±${v}°` : `${t(s.title)} ${Math.round(v * 100)} %`);
+// Största utslaget hos en rörelse just nu (från motorns avvikelse från neutralläget)
+function faceRangeTop(s) {
+  let top = 0;
+  for (const k of faceRangeKeys(s)) {
+    const rel = face.last?.rel?.[k];
+    if (Number.isFinite(rel)) top = Math.max(top, s.bi ? Math.abs(rel) : rel);
+  }
+  return top;
+}
 
 // Kortet som visar vad man ska göra just nu: en stor symbol, texten, nedräkningen och alla steg som en lista
-function faceCalCard(show, idx, step, secs) {
+function faceCalCard(show, idx, step, secs, done = null) { // done: mängd av klara steg (index i FACE_RANGE_STEPS) vid Enkel kalibrering
   const card = $('face-cal');
   if (!card) return;
   card.hidden = !show;
@@ -839,8 +903,8 @@ function faceCalCard(show, idx, step, secs) {
     list.innerHTML = all.map((s) => `<li>${faceIconSvg(s.icon)}<span>${t(s.title)}</span></li>`).join('');
   }
   [...list.children].forEach((li, i) => {
-    li.classList.toggle('done', i < idx);
-    li.classList.toggle('now', i === idx);
+    li.classList.toggle('done', done ? i > 0 && done.has(i - 1) : i < idx);
+    li.classList.toggle('now', !done && i === idx);
   });
   const big = $('face-cal-icon');
   big.innerHTML = FACE_ICONS[step.icon] || '';
@@ -849,6 +913,8 @@ function faceCalCard(show, idx, step, secs) {
 }
 const FACE_CAL_KEY = 'hoverPadsFaceCal';
 
+// Rörelser som har en egen siffra under Fler rörelser (de första har egna fält ovanför)
+const FACE_EXTRA_RANGE = Object.keys(FACE_EXP_DEF).filter((k) => !['mouthOpen', 'smile', 'blinkL', 'blinkR'].includes(k));
 function faceRangeStored() {
   try { const o = JSON.parse(ui.faceRange.value || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; }
 }
@@ -863,7 +929,8 @@ function faceApplyRange() {
   $('gp-dead-value').textContent = `${Number(ui.gpDead.value) || 0} %`;
   if (!face.fc) return;
   const r = faceRangeStored(), o = face.fc.opts;
-  for (const k of Object.keys(FACE_RANGE_DEF)) { o.range[k] = Number(r[k]) > 0 ? Number(r[k]) : FACE_RANGE_DEF[k]; o.dead[k] = dead; }
+  for (const k of Object.keys(FACE_RANGE_DEF)) o.range[k] = Number(r[k]) > 0 ? Number(r[k]) : FACE_RANGE_DEF[k];
+  for (const k of FACE_BI_KEYS) o.dead[k] = dead;
   for (const k of Object.keys(FACE_EXP_DEF)) o.expressionRange[k] = Number(r[k]) > 0 ? Number(r[k]) : FACE_EXP_DEF[k];
 }
 // Siffrorna under Anpassa följer det sparade omfånget
@@ -874,6 +941,10 @@ function faceRangeRender() {
     if (el && document.activeElement !== el) el.value = Number(r[k]) > 0 ? r[k] : FACE_RANGE_DEF[k];
   }
   // Uttrycken i procent av fullt utslag (blinkning gäller båda ögonen)
+  for (const k of FACE_EXTRA_RANGE) {
+    const el = $(`face-range-x-${k}`);
+    if (el && document.activeElement !== el) el.value = Math.round((Number(r[k]) > 0 ? Number(r[k]) : FACE_EXP_DEF[k]) * 100);
+  }
   for (const [id, k] of [['mouthOpen', 'mouthOpen'], ['smile', 'smile'], ['blink', 'blinkL']]) {
     const el = $(`face-range-${id}`);
     if (el && document.activeElement !== el) el.value = Math.round((Number(r[k]) > 0 ? Number(r[k]) : FACE_EXP_DEF[k]) * 100);
@@ -899,7 +970,7 @@ let faceRangeRun = 0; // ökas när en körning startar eller avbryts
 async function faceCalibrateRange() {
   const btn = $('face-calibrate-range');
   if (faceRangeRun && btn.dataset.running) { faceRangeRun++; return; } // andra trycket avbryter
-  if (!face.on) return;
+  if (!face.on || face.rangeBusy) return;
   const run = ++faceRangeRun;
   btn.dataset.running = '1';
   btn.querySelector('span').textContent = t('Avbryt');
@@ -922,21 +993,16 @@ async function faceCalibrateRange() {
       const t0 = performance.now();
       while (performance.now() - t0 < face.rangeMs.measure) {
         if (run !== faceRangeRun) break;
-        for (const k of keys) {
-          const rel = face.last?.rel?.[k];
-          if (Number.isFinite(rel)) top = Math.max(top, s.bi ? Math.abs(rel) : rel);
-        }
+        top = Math.max(top, faceRangeTop(s));
         const left = Math.ceil((face.rangeMs.measure - (performance.now() - t0)) / 1000);
         faceCalCard(true, i + 1, s, left);
         faceStatus(`${label} – ${left} s`);
         await new Promise((r) => setTimeout(r, 80));
       }
       if (run !== faceRangeRun) break;
-      if (s.bi ? top >= 3 : top >= 0.05) { // en märkbar rörelse: skalan blir 85 % av den största
-        const v = s.bi ? faceClamp(Math.round(top * 0.85), 5, 60) : faceClamp(Math.round(top * 0.85 * 100) / 100, 0.08, 1);
-        keys.forEach((k) => { stored[k] = v; });
-        result.push(s.bi ? `${t(s.title)} ±${v}°` : `${t(s.title)} ${Math.round(v * 100)} %`);
-      } else result.push(`${t(s.title)}: ${t('ingen rörelse märktes')}`);
+      const v = faceRangeFor(s, top);
+      if (v != null) { keys.forEach((k) => { stored[k] = v; }); result.push(faceRangeText(s, v)); } // skalan blir 85 % av det största utslaget
+      else result.push(`${t(s.title)}: ${t('ingen rörelse märktes')}`);
       faceRangeSave(stored);
       faceRangeRender();
     }
@@ -955,6 +1021,65 @@ async function faceCalibrateRange() {
   }
 }
 
+// ---------- Enkel kalibrering: rör ansiktet fritt, alla rörelser mäts samtidigt ----------
+// Först neutralläget (2 s). Sedan visar kortet alla rörelser som en lista: gör dem i vilken ordning du vill – varje
+// rörelse bockas av när den märkts. Klar när alla är bockade, när tiden (25 s) gått ut eller när man trycker Klar.
+// Då sätts omfånget för varje rörelse som märkts (85 % av det största utslaget); övriga behåller sina värden.
+let faceAutoRun = 0;
+async function faceCalibrateAuto() {
+  const btn = $('face-calibrate-auto');
+  if (btn.dataset.running) { face.autoStop = true; return; } // andra trycket: klar nu (det som mätts används)
+  if (!face.on || face.rangeBusy) return;
+  const run = ++faceAutoRun;
+  face.autoStop = false;
+  btn.dataset.running = '1';
+  btn.querySelector('span').textContent = t('Klar');
+  $('face-calibrate').disabled = true;
+  $('face-calibrate-range').disabled = true;
+  face.rangeBusy = true; face.autoCal = true;
+  faceUpdateTracking();
+  const steps = FACE_RANGE_STEPS, tops = steps.map(() => 0), done = new Set();
+  const seen = (s, top) => top >= (s.deg ? faceDefault(s.key) * 0.5 : faceDefault(s.key) * 0.6);
+  try {
+    await faceCalibrate();
+    if (run !== faceAutoRun || !face.on) return;
+    const t0 = performance.now(), total = 25000;
+    let allAt = 0;
+    while (run === faceAutoRun && face.on && !face.autoStop && performance.now() - t0 < total) {
+      steps.forEach((s, i) => {
+        tops[i] = Math.max(tops[i], faceRangeTop(s));
+        if (!done.has(i) && seen(s, tops[i])) done.add(i);
+      });
+      if (done.size === steps.length && !allAt) allAt = performance.now();
+      if (allAt && performance.now() - allAt > 800) break;
+      const left = Math.ceil((total - (performance.now() - t0)) / 1000);
+      faceCalCard(true, 0, { icon: 'neutral', title: 'Rör ansiktet fritt', text: 'Vrid, nicka och luta huvudet, öppna munnen, le, blinka, höj ögonbrynen, titta åt sidorna … gör alla rörelser, så stora du kan. De bockas av här när de märkts' }, left, done);
+      faceStatus(`${t('Enkel kalibrering')}: ${done.size}/${steps.length} – ${left} s`);
+      await new Promise((r) => setTimeout(r, 80));
+    }
+    if (run !== faceAutoRun || !face.on) { faceStatus('Avbrutet.'); return; }
+    const stored = faceRangeStored(), set = [], miss = [];
+    steps.forEach((s, i) => {
+      const v = faceRangeFor(s, tops[i]);
+      if (v == null) { miss.push(t(s.title)); return; }
+      faceRangeKeys(s).forEach((k) => { stored[k] = v; });
+      set.push(t(s.title));
+    });
+    faceRangeSave(stored);
+    faceRangeRender();
+    faceStatus(`${t('Klart. Omfånget är inställt för')} ${set.length} ${t('rörelser')}.${miss.length ? ` ${t('Märktes inte (behåller sitt värde):')} ${miss.join(', ')}.` : ''}`);
+    log(t('Rörelseomfånget är kalibrerat.'));
+  } finally {
+    face.rangeBusy = false; face.autoCal = false; face.autoStop = false;
+    faceCalCard(false);
+    faceUpdateTracking();
+    delete btn.dataset.running;
+    btn.querySelector('span').textContent = t('Enkel kalibrering');
+    if (face.on) { $('face-calibrate').disabled = false; $('face-calibrate-range').disabled = false; }
+    faceCalStore();
+  }
+}
+
 function setupFace() {
   document.querySelectorAll('[data-face-icon]').forEach((el) => el.insertAdjacentHTML('afterbegin', faceIconSvg(el.dataset.faceIcon)));
   if (!$('face-set')) return;
@@ -965,6 +1090,18 @@ function setupFace() {
   $('face-toggle').addEventListener('click', () => (face.on ? faceStop() : faceStart()));
   $('face-calibrate').addEventListener('click', faceCalibrate);
   $('face-calibrate-range').addEventListener('click', faceCalibrateRange);
+  $('face-calibrate-auto').addEventListener('click', faceCalibrateAuto);
+  // Fler rörelser (bryn, blick, ögon, mun, kinder): omfång i procent av max, som blinkning och leende
+  $('face-range-more').innerHTML = FACE_EXTRA_RANGE.map((k) => `<label class="face-f"><span class="lbl">${faceIconSvg(k)}${t(FACE_SRC[k]?.name || k)} (%)</span><input type="number" id="face-range-x-${k}" min="${k === 'mouthWidth' ? 3 : 8}" max="${k === 'mouthWidth' ? 50 : 100}" step="1"></label>`).join('');
+  for (const k of FACE_EXTRA_RANGE) {
+    $(`face-range-x-${k}`).addEventListener('change', (e) => {
+      const o = faceRangeStored();
+      const lo = k === 'mouthWidth' ? 0.03 : 0.08, hi = k === 'mouthWidth' ? 0.5 : 1;
+      o[k] = faceClamp((Math.round(Number(e.target.value)) || Math.round(FACE_EXP_DEF[k] * 100)) / 100, lo, hi);
+      faceRangeSave(o);
+      faceRangeRender();
+    });
+  }
   // Rörelseomfånget för hand (grader som motsvarar fullt utslag)
   for (const k of Object.keys(FACE_RANGE_DEF)) {
     $(`face-range-${k}`).addEventListener('change', (e) => {

@@ -2491,3 +2491,5 @@ body.locked #pupil-btn { display: none; }
 
 /* MIDI-statusen står under Inställningar → Ut, MIDI & OSC, inte i sidhuvudet */
 #midi-set #midi-status { display: inline-block; max-width: 100%; white-space: normal; font-size: 0.85rem; padding: 3px 10px; }
+.face-more { margin: 4px 0 10px; }
+.face-more summary { cursor: pointer; font-size: .9rem; padding: 4px 0; }

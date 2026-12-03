@@ -3,10 +3,9 @@
 // Lätt av design: en enda liten canvas med enkla former, inga bilder och ingen extra modell. Den ritas bara när ett
 // nytt värde kommit (högst ~30 gånger i sekunden, samma takt som spårningen), bara på spelsidorna och bara när
 // bysten är vald. Rörelserna kommer från samma normaliserade värden (−1…+1 / 0…1) som kopplingarna använder, så
-// kalibreringen, omfånget och dödzonen gäller också här. Dessutom (js/face/engine.js, `extra`, råa värden som jämnas
-// ut här): ögonbryn var för sig, blick, uppspärrade/hopknipna ögon, leende på varje sida, sur mun, puckel/rund mun och
-// uppblåsta kinder.
-const FACE_MASK = { cv: null, cx: null, key: '', s: {} };
+// kalibreringen, omfånget och dödzonen gäller också här. Det gäller även ögonbryn var för sig, blick, uppspärrade/
+// hopknipna ögon, leende på varje sida, sur mun, puckel/rund mun och uppblåsta kinder.
+const FACE_MASK = { cv: null, cx: null, key: '' };
 const FM_KEYS = ['yaw', 'pitch', 'roll', 'blinkL', 'blinkR', 'mouthOpen', 'smile', 'mouthWidth', 'tongueOut',
   'browL', 'browR', 'gazeX', 'gazeY', 'wide', 'squint', 'smileL', 'smileR', 'frown', 'pucker', 'cheek', 'sneer'];
 
@@ -19,16 +18,11 @@ function fmShade(hex, amt) {
   return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
 }
 
-function faceMaskDraw(v, ex) {
+function faceMaskDraw(v) {
   const m = FACE_MASK;
   if (faceMaskMode() === 'off' || !isPlayTab()) return;
-  // Jämna ut: huvudets rörelser är redan filtrerade, de råa uttrycken jämnas här (och brus under 2 % ignoreras)
-  const S = m.s, tgt = { ...(v || {}), ...(ex || {}) };
-  for (const k of FM_KEYS) {
-    const raw = tgt[k] || 0;
-    S[k] = !ex || S[k] == null || (v && k in v) ? raw : S[k] + (raw - S[k]) * 0.6; // (huvudet är redan filtrerat)
-  }
-  const g = {}; for (const k of FM_KEYS) g[k] = Math.round(S[k] * 50) / 50;
+  // Värdena är redan filtrerade och kalibrerade av motorn (js/face/engine.js). Under 2 % ritas inte om.
+  const g = {}; for (const k of FM_KEYS) g[k] = Math.round(((v && v[k]) || 0) * 50) / 50;
   const skin = ui.faceSkin.value, hair = ui.faceHair.value, shirt = ui.faceShirt.value, fig = ui.faceFigure.value;
   const key = FM_KEYS.map((k) => g[k]).join() + skin + hair + shirt + fig;
   if (key === m.key) return;
@@ -201,4 +195,4 @@ function faceMaskDraw(v, ex) {
 }
 
 // Viloläge (inget ansikte i bild eller figuren/färgerna ändrade): ritar om från noll
-function faceMaskIdle() { FACE_MASK.key = ''; FACE_MASK.s = {}; faceMaskDraw(null, null); }
+function faceMaskIdle() { FACE_MASK.key = ''; faceMaskDraw(null); }

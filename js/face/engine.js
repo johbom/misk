@@ -24,7 +24,11 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0));
 
 // Rå parametrar vi följer. Pose i grader, övriga 0..1 (mungipsbredd är en kvot).
-const RAW_KEYS = ["yaw", "pitch", "roll", "blinkL", "blinkR", "mouthOpen", "mouthWidth", "smile", "tongueOut"];
+// Fler uttryck (bryn, blick, ögon, mun, kinder): kalibreras och mäts som de andra. Bryn och blick går åt två håll (−1…+1),
+// övriga 0…1. Används av kopplingarna (js/face.js) och bysten (js/facemask.js).
+const EXTRA_BI = ["browL", "browR", "gazeX", "gazeY"];
+const EXTRA_EXPR = ["wide", "squint", "smileL", "smileR", "frown", "pucker", "cheek", "sneer"];
+const RAW_KEYS = ["yaw", "pitch", "roll", "blinkL", "blinkR", "mouthOpen", "mouthWidth", "smile", "tongueOut", ...EXTRA_BI, ...EXTRA_EXPR];
 
 export class FaceControl {
   constructor(opts = {}) {
@@ -33,13 +37,15 @@ export class FaceControl {
       // Vinkelutslag (grader) som motsvarar 1.0 efter kalibrering
       range: { yaw: 30, pitch: 20, roll: 25 },
       // Hur mycket uttryck över neutralt som motsvarar 1.0 (blendshape-enheter)
-      expressionRange: { blinkL: 0.6, blinkR: 0.6, mouthOpen: 0.5, smile: 0.5, tongueOut: 1, mouthWidth: 0.1 },
+      expressionRange: { blinkL: 0.6, blinkR: 0.6, mouthOpen: 0.5, smile: 0.5, tongueOut: 1, mouthWidth: 0.1,
+        browL: 0.5, browR: 0.5, gazeX: 0.4, gazeY: 0.4, wide: 0.5, squint: 0.5, smileL: 0.5, smileR: 0.5, frown: 0.4, pucker: 0.6, cheek: 0.5, sneer: 0.4 },
       // Dödzon (andel av utslaget): små rörelser kring neutralläget räknas som stillastående
-      dead: { yaw: 0.05, pitch: 0.05, roll: 0.05 },
+      dead: { yaw: 0.05, pitch: 0.05, roll: 0.05, browL: 0.05, browR: 0.05, gazeX: 0.05, gazeY: 0.05 },
       // Tecken per pose-axel – justera om en riktning känns åt fel håll
       sign: { yaw: -1, pitch: -1, roll: 1 }, // (testat: utan vändning blev vridning och nick spegelvända)
       // Trösklar (på/av med hysteres) för digitala tillstånd
-      thresholds: { blinkL: [0.6, 0.4], blinkR: [0.6, 0.4], mouthOpen: [0.35, 0.2], smile: [0.5, 0.3], tongueOut: [0.5, 0.3] },
+      thresholds: { blinkL: [0.6, 0.4], blinkR: [0.6, 0.4], mouthOpen: [0.35, 0.2], smile: [0.5, 0.3], tongueOut: [0.5, 0.3],
+        wide: [0.5, 0.3], squint: [0.5, 0.3], smileL: [0.5, 0.3], smileR: [0.5, 0.3], frown: [0.5, 0.3], pucker: [0.5, 0.3], cheek: [0.5, 0.3], sneer: [0.5, 0.3] },
       tongueScale: 0.06, // hur mycket rödare (R−G)/summa ska vara än hakans hud för att tungan räknas som fullt ute
       minInterval: 30, // ms mellan två spårningar (cirka 30 bilder i sekunden som mest)
       searchInterval: 100, // ms mellan två försök när inget ansikte syns
@@ -146,21 +152,20 @@ export class FaceControl {
     // (skalinvariant, oberoende av avstånd till kameran)
     const mouthWidth = dist(lm[61], lm[291]) / (dist(lm[33], lm[263]) || 1);
 
-    // Fler uttryck, bara för bysten (js/facemask.js): ingen kalibrering och inga kopplingar, alltså råa värden 0…1
-    // (bryn och blick −1…+1). Kostar nästan inget – blendshapes räknas ut ändå.
     const q = (k) => b[k] ?? 0, avg = (a, c) => (q(a) + q(c)) / 2;
+    // Bryn: upp (ytterkant eller innerkant) minus ner. Blick: plus = åt höger i den spegelvända bilden, och uppåt.
     const extra = {
       browL: clamp(Math.max(q("browOuterUpLeft"), q("browInnerUp") * 0.9) - q("browDownLeft"), -1, 1),
       browR: clamp(Math.max(q("browOuterUpRight"), q("browInnerUp") * 0.9) - q("browDownRight"), -1, 1),
-      gazeX: clamp((q("eyeLookInLeft") + q("eyeLookOutRight") - q("eyeLookOutLeft") - q("eyeLookInRight")) / 2 * 1.6, -1, 1),
-      gazeY: clamp((avg("eyeLookUpLeft", "eyeLookUpRight") - avg("eyeLookDownLeft", "eyeLookDownRight")) * 1.8, -1, 1),
+      gazeX: (q("eyeLookInLeft") + q("eyeLookOutRight") - q("eyeLookOutLeft") - q("eyeLookInRight")) / 2,
+      gazeY: avg("eyeLookUpLeft", "eyeLookUpRight") - avg("eyeLookDownLeft", "eyeLookDownRight"),
       wide: avg("eyeWideLeft", "eyeWideRight"), squint: avg("eyeSquintLeft", "eyeSquintRight"),
       smileL: q("mouthSmileLeft"), smileR: q("mouthSmileRight"), frown: avg("mouthFrownLeft", "mouthFrownRight"),
       pucker: Math.max(q("mouthPucker"), q("mouthFunnel") * 0.8), cheek: q("cheekPuff"), sneer: avg("noseSneerLeft", "noseSneerRight"),
     };
     const s = this.opts.sign;
     return {
-      extra,
+      ...extra,
       yaw: yaw * s.yaw, pitch: pitch * s.pitch, roll: roll * s.roll,
       blinkL: b.eyeBlinkLeft ?? 0, blinkR: b.eyeBlinkRight ?? 0,
       mouthOpen: b.jawOpen ?? 0,
@@ -233,6 +238,8 @@ export class FaceControl {
       mouthOpen: expr("mouthOpen"), smile: expr("smile"), tongueOut: expr("tongueOut"),
       mouthWidth: width,
     };
+    for (const k of EXTRA_BI) values[k] = dz(clamp((f[k] - n[k]) / er[k], -1, 1), this.opts.dead[k] || 0);
+    for (const k of EXTRA_EXPR) values[k] = expr(k);
     // Raw blendshapes behöver ej neutral-subtraheras om ej kalibrerad -> använd direkt
     if (!this.calibrated) for (const k of ["blinkL", "blinkR", "mouthOpen", "smile", "tongueOut"]) values[k] = clamp(f[k] / er[k], 0, 1);
 
@@ -246,7 +253,6 @@ export class FaceControl {
 
     this.last = {
       t, tracking: true, calibrated: !!this.calibrated,
-      extra: raw.extra, // se _extractRaw (bara för bysten)
       values, // alla -1..1 (pose, mouthWidth) eller 0..1 (övriga)
       degrees: { yaw: f.yaw - n.yaw, pitch: f.pitch - n.pitch, roll: f.roll - n.roll },
       rel: Object.fromEntries(RAW_KEYS.map((k) => [k, f[k] - n[k]])), // avvikelse från neutralläget (grader eller uttrycksenheter), för att mäta omfånget
