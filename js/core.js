@@ -113,6 +113,7 @@ const ui = {
   faceMap: $('face-map'),
   faceShow: $('face-show'),
   faceMask: $('face-mask-sel'),
+  faceFigure: $('face-figure'),
   faceSkin: $('face-skin'),
   faceHair: $('face-hair'),
   faceShirt: $('face-shirt'),

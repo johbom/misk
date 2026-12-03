@@ -1220,6 +1220,7 @@ const EN = {
   'Kameran på spelsidan': 'Camera on the play page',
   'Bakgrund': 'Background',
   'Infälld bild': 'Inset picture',
+  'Figur': 'Figure', 'Människa': 'Human', 'Katt': 'Cat', 'Björn': 'Bear', 'Robot': 'Robot',
   'Hudton': 'Skin tone', 'Hår': 'Hair', 'Tröja': 'Shirt',
   'Ljus': 'Light', 'Medel': 'Medium', 'Brun': 'Brown', 'Mörkbrun': 'Dark brown', 'Mörk': 'Dark', 'Grön': 'Green', 'Blå': 'Blue', 'Lila': 'Purple',
   'Brunt': 'Brown', 'Svart': 'Black', 'Blont': 'Blond', 'Rött': 'Red', 'Grått': 'Gray', 'Vitt': 'White', 'Blått': 'Blue', 'Rosa': 'Pink',
