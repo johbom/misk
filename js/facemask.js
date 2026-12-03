@@ -4,7 +4,7 @@
 // när ett nytt värde kommit (högst ~30 gånger i sekunden, samma takt som spårningen), bara på spelsidorna och bara när
 // bysten är vald. Rörelserna kommer från samma normaliserade värden (−1…+1 / 0…1) som kopplingarna använder, så
 // kalibreringen, omfånget och dödzonen gäller också här.
-const FACE_MASK = { cv: null, cx: null, key: '', skin: '#f2c9a0', hair: '#4a3224' };
+const FACE_MASK = { cv: null, cx: null, key: '' };
 
 function faceMaskMode() { return ui.faceMask ? ui.faceMask.value : 'off'; }
 
@@ -16,8 +16,10 @@ function faceMaskDraw(v) {
   const yaw = g('yaw'), pitch = g('pitch'), roll = g('roll'), bl = g('blinkL'), br = g('blinkR');
   const open = g('mouthOpen'), smile = g('smile'), wid = g('mouthWidth'), tongue = g('tongueOut');
   const key = [yaw, pitch, roll, bl, br, open, smile, wid, tongue].join();
-  if (key === m.key) return;
-  m.key = key;
+  const skin = ui.faceSkin.value, hair = ui.faceHair.value, shirt = ui.faceShirt.value;
+  const key2 = key + skin + hair + shirt;
+  if (key2 === m.key) return;
+  m.key = key2;
   if (!m.cv) {
     m.cv = $('face-mask');
     if (!m.cv) return;
@@ -28,9 +30,9 @@ function faceMaskDraw(v) {
   c.lineCap = 'round'; c.lineJoin = 'round';
 
   // Axlar och hals står stilla
-  c.fillStyle = '#3a6ea5';
+  c.fillStyle = shirt;
   c.beginPath(); c.moveTo(10, 360); c.quadraticCurveTo(20, 268, 120, 252); c.lineTo(200, 252); c.quadraticCurveTo(300, 268, 310, 360); c.closePath(); c.fill();
-  c.fillStyle = m.skin;
+  c.fillStyle = skin;
   c.fillRect(135, 205, 50, 60);
   c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(135, 205, 50, 14);
 
@@ -38,10 +40,10 @@ function faceMaskDraw(v) {
   c.save();
   c.translate(160 + yaw * 26, 150 - pitch * 12);
   c.rotate(roll * 0.38);
-  c.fillStyle = m.skin;
+  c.fillStyle = skin;
   c.beginPath(); c.ellipse(-79, 8, 10, 18, 0, 0, 7); c.ellipse(79, 8, 10, 18, 0, 0, 7); c.fill(); // öron
   c.beginPath(); c.ellipse(0, 0, 76, 92, 0, 0, 7); c.fill(); // ansikte
-  c.fillStyle = m.hair;
+  c.fillStyle = hair;
   c.beginPath(); c.ellipse(0, -30, 80, 66, 0, Math.PI, 0); c.quadraticCurveTo(48, -52 - pitch * 6, 0, -48); c.quadraticCurveTo(-48, -52 - pitch * 6, -80, -30); c.fill(); // hår
 
   const fx = yaw * 22, fy = -pitch * 8; // ansiktsdragens förskjutning

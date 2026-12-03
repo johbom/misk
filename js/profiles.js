@@ -14,7 +14,7 @@ const PUPIL_ICONS = ['pointer', 'eye', 'switch', 'face', 'gamepad', 'keyboard', 
 // Det som hör till eleven (hur man spelar och ser appen), inte till ett preset
 const PUPIL_KEYS = ['playOn', 'dwell', 'releaseDelay', 'lockout', 'hitSlop', 'showPointer', 'dwellClick', 'uiSize', 'steppers',
   'highContrast', 'reduceMotion', 'scanMode', 'scanSpeed', 'switch1Key', 'switch2Key', 'noteKeys', 'chordKeys', 'showKeys',
-  'lockSound', 'lockPresets', 'shortcutKeys', 'faceMap', 'faceShow', 'faceMask', 'faceOpacity', 'faceHud', 'faceHidePads',
+  'lockSound', 'lockPresets', 'shortcutKeys', 'faceMap', 'faceShow', 'faceMask', 'faceSkin', 'faceHair', 'faceShirt', 'faceOpacity', 'faceHud', 'faceHidePads',
   'btnShowFxpad', 'btnShowSong', 'btnShowSeq', 'btnShowFx', 'btnShowArp', 'btnShowBall', 'markHide', 'faceRange', 'faceDead',
   'gpDead', 'keepAwake', 'gpDevice', 'playMode', 'padSpace', 'vibrato', 'noteLength'];
 const pupilKeys = () => PUPIL_KEYS.filter((k) => SAVED.includes(k) && ui[k]);

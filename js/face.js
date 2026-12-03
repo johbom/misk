@@ -1018,7 +1018,7 @@ function setupFace() {
   faceWatch('gamepad-set', 'gpVisible');
   faceRangeRender();
   ui.faceShow.addEventListener('change', faceApplyView);
-  ui.faceMask.addEventListener('change', faceApplyView);
+  [ui.faceMask, ui.faceSkin, ui.faceHair, ui.faceShirt].forEach((el) => el.addEventListener('change', faceApplyView));
   ui.faceHud.addEventListener('change', faceApplyView);
   ui.faceHidePads.addEventListener('change', faceApplyView);
   ui.faceOpacity.addEventListener('input', faceApplyView);
