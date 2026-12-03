@@ -1146,13 +1146,13 @@ function setupFace() {
   ui.faceShow.addEventListener('change', faceApplyView);
   // Välj man en karaktär föreslås ett hår som passar den (kan ändras efteråt)
   ui.faceChar.addEventListener('change', () => {
-    const h = { elegant: '#3b2a22', page: '#17141a', gent: '#6b3b24', prof: '#b9bdc6', rebel: '#6e1f35' }[ui.faceChar.value];
+    const h = { elegant: '#3b2a22', page: '#17141a', gent: '#6b3b24', prof: '#b9bdc6', gips: '#e0dacb' }[ui.faceChar.value];
     if (h && ui.faceHair.value !== h) { ui.faceHair.value = h; ui.faceHair.dispatchEvent(new Event('change')); }
   });
   // Byter man figur föreslås färger som passar den (kan ändras efteråt)
   ui.faceFigure.addEventListener('change', () => {
     const f = ui.faceFigure.value, set = (el, v) => { if (el.value !== v) { el.value = v; el.dispatchEvent(new Event('change')); } };
-    const humanHair = { elegant: '#3b2a22', page: '#17141a', gent: '#6b3b24', prof: '#b9bdc6', rebel: '#6e1f35' }[ui.faceChar.value] || '#3b2a22';
+    const humanHair = { elegant: '#3b2a22', page: '#17141a', gent: '#6b3b24', prof: '#b9bdc6' }[ui.faceChar.value] || '#3b2a22';
     if (f === 'robot') { set(ui.faceSkin, '#f4f6f8'); set(ui.faceHair, '#2bb8e6'); }
     else if (f === 'sloth') { set(ui.faceSkin, '#ecd5a6'); set(ui.faceHair, '#7a4a2c'); }
     else {

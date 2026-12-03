@@ -1232,7 +1232,7 @@ const EN = {
   'Elegant': 'Elegant',
   'Gentleman': 'Gentleman',
   'Professor': 'Professor',
-  'Rebell': 'Rebel',
+  'Gipsbyst': 'Plaster bust',
   'Lejon': 'Lion',
   'Kort': 'Short',
   'Page': 'Bob',
