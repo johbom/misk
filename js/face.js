@@ -398,7 +398,7 @@ function faceRestoreSynth(st) {
 function faceHandle(p0, family = 'face') {
   if (family === 'gp') face.lastGp = p0; else face.last = p0;
   const rows = faceRows();
-  if (family === 'face') faceMaskDraw(p0.tracking ? p0.values : null);
+  if (family === 'face') faceMaskDraw(p0.tracking ? p0.values : null, p0.tracking ? p0.extra : null);
   if (!p0.tracking) {
     faceReleaseAll(family);
     faceRenderLive();
