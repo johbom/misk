@@ -24,6 +24,7 @@ function fmShade(hex, amt) {
   return `rgb(${f(r)},${f(g)},${f(b)})`;
 }
 // Lysfärg för robotens ögon: mörka färger lyfts så att de lyser
+function fmMix(a, b, t) { const A = fmRgb(a), B = fmRgb(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',') + ')'; }
 function fmGlow(hex) { const [r, g, b] = fmRgb(hex); return fmShade(hex, (0.3 * r + 0.59 * g + 0.11 * b) < 140 ? 0.55 : 0.1); }
 
 // Fjädern under robothuvudet: huvudet är en massa på en fjäder som följer målpunkten (svagt dämpad, ger några studsar)
@@ -199,7 +200,19 @@ function fmPaint(c, g, o) {
       for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 64, 6, 9, 17, s * 0.1, 0, 7); c.fill(); c.stroke(); c.fillStyle = 'rgba(0,0,0,.1)'; c.beginPath(); c.ellipse(s * 64, 7, 4, 10, 0, 0, 7); c.fill(); c.fillStyle = skin; }
     }
     c.fillStyle = shade(-60, -90, 60, 90); c.strokeStyle = line; c.lineWidth = 1.3;
-    c.beginPath(); c.moveTo(0, -98); c.bezierCurveTo(54 * puff, -98, 70 * puff, -52, 65 * puff, -8); c.bezierCurveTo(60 * puff, 40, 36 * jw, 86, 0, 100); c.bezierCurveTo(-36 * jw, 86, -60 * puff, 40, -65 * puff, -8); c.bezierCurveTo(-70 * puff, -52, -54 * puff, -98, 0, -98); c.closePath(); c.fill(); c.stroke();
+    const facePath = () => { c.beginPath(); c.moveTo(0, -98); c.bezierCurveTo(54 * puff, -98, 70 * puff, -52, 65 * puff, -8); c.bezierCurveTo(60 * puff, 40, 36 * jw, 86, 0, 100); c.bezierCurveTo(-36 * jw, 86, -60 * puff, 40, -65 * puff, -8); c.bezierCurveTo(-70 * puff, -52, -54 * puff, -98, 0, -98); c.closePath(); };
+    facePath(); c.fill();
+    if (hum) { // mjuka, lagda skuggor och ljus i stället för platt färg
+      c.save(); facePath(); c.clip();
+      const blob = (x, y, rx, ry, col, a) => { const gr = c.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', 0)); c.save(); c.translate(0, y); c.scale(1, ry / rx); c.translate(0, -y); c.fillStyle = gr; c.fillRect(x - rx, y - rx, rx * 2, rx * 2); c.restore(); };
+      blob(0, -62, 50, 26, 'rgba(255,248,236,A)', 0.42);          // ljus panna
+      blob(-4, 4, 20, 36, 'rgba(255,244,230,A)', 0.2);            // näsrygg
+      for (const sd of [-1, 1]) { blob(sd * 62, 10, 22, 70, 'rgba(120,60,40,A)', 0.2); blob(sd * 40, 36, 18, 12, 'rgba(240,120,110,A)', CH.beard ? 0 : 0.34); }
+      blob(0, 104, 60, 24, 'rgba(110,56,40,A)', 0.3);             // skugga under hakan
+      blob(0, 78, 18, 10, 'rgba(255,244,230,A)', 0.18);           // hakans ljus
+      c.restore();
+    }
+    c.strokeStyle = line; c.lineWidth = 1.3; facePath(); c.stroke();
     if (CH.beard) { // helskägg längs käken
       c.fillStyle = lg(-60, 0, 60, 100, [0, fmShade(hair, 0.15)], [1, fmShade(hair, -0.3)]);
       c.beginPath(); c.moveTo(-65 * puff, -8); c.bezierCurveTo(-60 * puff, 40, -36 * jw, 86, 0, 100); c.bezierCurveTo(36 * jw, 86, 60 * puff, 40, 65 * puff, -8);
@@ -214,7 +227,8 @@ function fmPaint(c, g, o) {
   const eyeY = robot ? 2 : sloth ? 4 : fox ? 2 : cat ? -2 : -4;
 
   // Rodnad på kinderna (människan)
-  if (hum && !CH.beard) { c.fillStyle = 'rgba(238,110,116,.26)'; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 44 * sq + fx * 0.6, 30 + fy, 14 * puff, 8.5, 0, 0, 7); c.fill(); } }
+  if (hum && !CH.beard) { c.fillStyle = 'rgba(238,110,116,.1)'; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 44 * sq + fx * 0.6, 32 + fy, 11 * puff, 6.5, 0, 0, 7); c.fill(); } }
+  if (hum && !CH.beard && CH.front !== 'back') { c.fillStyle = 'rgba(150,84,60,.35)'; for (const s of [-1, 1]) for (const [dx, dy] of [[-8, 0], [0, -3], [8, 1], [-3, 4], [4, 5]]) { c.beginPath(); c.arc(s * 40 * sq + fx * 0.6 + dx * s, 24 + fy + dy, 0.9, 0, 7); c.fill(); } } // fräknar
 
   // ---------- Ögon ----------
   const eye = (x, blink) => {
@@ -249,6 +263,11 @@ function fmPaint(c, g, o) {
     const tilt = cat ? -6.5 : fox ? -3.5 : hum ? -1.5 : -1.2; // yttre hörnet något högre
     const ix = ex - s * w * 0.92, ox = ex + s * w * 0.92, iy = ey + 2, oy = ey + tilt;
     const almond = () => { c.beginPath(); c.moveTo(ix, iy); c.quadraticCurveTo(ex, ey - big * op - 1, ox, oy); c.quadraticCurveTo(ex, ey + 10 * op + 1, ix, iy); c.closePath(); };
+    if (hum) { // mjuk ögonskugga och ögonlocksveck
+      const lg2 = c.createRadialGradient(ex, ey - 8, 2, ex, ey - 8, 26); lg2.addColorStop(0, 'rgba(140,80,80,.3)'); lg2.addColorStop(1, 'rgba(140,80,80,0)');
+      c.fillStyle = lg2; c.beginPath(); c.ellipse(ex, ey - 8, 26, 17, 0, 0, 7); c.fill();
+      c.strokeStyle = 'rgba(110,60,56,.5)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(ix + s * 3, iy - 6); c.quadraticCurveTo(ex, ey - big * op - 9, ox, oy - 4); c.stroke();
+    }
     if (op < 0.14) { // slutet öga: en mjuk lins med fransar
       c.strokeStyle = ink; c.lineWidth = 2.8; c.beginPath(); c.moveTo(ix, iy); c.quadraticCurveTo(ex, ey + 7, ox, oy); c.stroke();
       if (hum) { c.lineWidth = 1.6; for (const d of [0.2, 0.55, 0.9]) { const lx = ix + (ox - ix) * d, ly = iy + (oy - iy) * d + 5.5 * Math.sin(Math.PI * d); c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx + s * 1.5, ly + 4.5); c.stroke(); } }
@@ -259,6 +278,7 @@ function fmPaint(c, g, o) {
       const rg = c.createRadialGradient(px, py, 1, px, py, R); rg.addColorStop(0, fmShade(ir, 0.3)); rg.addColorStop(.7, ir); rg.addColorStop(1, fmShade(ir, -0.55));
       c.fillStyle = rg; c.beginPath(); c.arc(px, py, R, 0, 7); c.fill();
       c.fillStyle = '#0c0a0c'; c.beginPath(); c.ellipse(px, py, cat || fox ? 2.2 : 4.8, cat || fox ? 8.5 : 4.8, 0, 0, 7); c.fill();
+      if (hum) { c.strokeStyle = fmShade(ir, -0.6); c.lineWidth = 1.3; c.beginPath(); c.arc(px, py, R - 0.6, 0, 7); c.stroke(); c.strokeStyle = fmShade(ir, 0.45); c.globalAlpha = 0.5; c.lineWidth = 0.9; for (let a = 0; a < 6.28; a += 0.7) { c.beginPath(); c.moveTo(px + Math.cos(a) * 5.4, py + Math.sin(a) * 5.4); c.lineTo(px + Math.cos(a) * 9.5, py + Math.sin(a) * 9.5); c.stroke(); } c.globalAlpha = 1; c.fillStyle = '#0c0a0c'; c.beginPath(); c.arc(px, py, 4.8, 0, 7); c.fill(); }
       c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath(); c.arc(px - 3.6, py - 4, hum ? 2.6 : 1.7, 0, 7); c.fill();
       if (hum) { c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(px + 3.4, py + 3.6, 1.3, 0, 7); c.fill(); }
       c.fillStyle = 'rgba(0,0,0,.15)'; c.fillRect(ex - 26, ey - 22, 52, 10 + 6 * (1 - op)); // lockets skugga
@@ -316,7 +336,9 @@ function fmPaint(c, g, o) {
   else if (sloth) { c.fillStyle = '#0c0706'; c.beginPath(); c.ellipse(nx, ny, 13, 9, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(nx - 4, ny - 3.5, 4.5, 2.2, -0.2, 0, 7); c.fill(); }
   else if (hum) { // liten, enkel näsa: en mjuk båge och två nostrar
     if (CH.stud) { c.fillStyle = gold; c.beginPath(); c.arc(nx + 10, ny + 1, 2.2, 0, 7); c.fill(); }
-    c.strokeStyle = 'rgba(150,84,72,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(nx - 6, ny + 1); c.quadraticCurveTo(nx, ny + 7, nx + 6, ny + 1); c.stroke();
+    c.fillStyle = 'rgba(150,84,60,.16)'; c.beginPath(); c.ellipse(nx + 3, ny + 4, 9, 6, 0, 0, 7); c.fill(); // nässkugga
+    c.fillStyle = 'rgba(255,246,232,.5)'; c.beginPath(); c.ellipse(nx - 1, ny - 1.5, 3.4, 2.4, 0, 0, 7); c.fill(); // glans på nästippen
+    c.strokeStyle = 'rgba(150,84,72,.5)'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(nx - 7, ny + 2); c.quadraticCurveTo(nx - 6, ny + 6, nx - 2, ny + 6); c.moveTo(nx + 7, ny + 2); c.quadraticCurveTo(nx + 6, ny + 6, nx + 2, ny + 6); c.stroke();
     c.fillStyle = 'rgba(150,84,72,.45)'; for (const d of [-3.4, 3.4]) { c.beginPath(); c.ellipse(nx + d, ny + 3.2, 1.3, 1, 0, 0, 7); c.fill(); }
     c.strokeStyle = 'rgba(150,84,72,.22)'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(nx - 3, ny - 14); c.quadraticCurveTo(nx - 5, ny - 4, nx - 5, ny); c.stroke();
   }
@@ -349,11 +371,11 @@ function fmPaint(c, g, o) {
     }
     if (hum) {
       // överläpp (amorbåge) och fylligare underläpp, mjuka korallfärger
-      c.fillStyle = 'rgba(206,92,108,.96)';
+      c.fillStyle = fmMix(skin, '#b84a58', 0.5);
       c.beginPath(); c.moveTo(mx - mw, yL); c.bezierCurveTo(mx - mw * 0.55, yL - 8, mx - 4, mT - 9, mx, mT - 4); c.bezierCurveTo(mx + 4, mT - 9, mx + mw * 0.55, yR - 8, mx + mw, yR); c.quadraticCurveTo(mx, cT, mx - mw, yL); c.closePath(); c.fill();
-      c.fillStyle = 'rgba(232,124,138,.96)';
+      c.fillStyle = fmMix(skin, '#d8707e', 0.55);
       c.beginPath(); c.moveTo(mx - mw, yL); c.quadraticCurveTo(mx, cB, mx + mw, yR); c.quadraticCurveTo(mx, cB + 16, mx - mw, yL); c.closePath(); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.ellipse(mx, mB + 5, mw * 0.36, 1.7, 0, 0, 7); c.fill(); // glans
+      c.fillStyle = 'rgba(255,255,255,.38)'; c.beginPath(); c.ellipse(mx, mB + 5, mw * 0.3, 1.9, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(120,60,50,.12)'; c.beginPath(); c.ellipse(mx, mB + 15, mw * 0.4, 3, 0, 0, 7); c.fill(); // glans + hakskugga
       c.strokeStyle = 'rgba(120,40,52,.45)'; c.lineWidth = 1.1; c.beginPath(); top(true); c.stroke(); // läpparnas linje
     } else {
       c.strokeStyle = sloth ? '#1c0e0a' : 'rgba(40,22,26,.85)'; c.lineWidth = sloth ? 3.4 : 2;
@@ -400,6 +422,7 @@ function fmPaint(c, g, o) {
     else if (fr2 === 'back') { for (const d of [0, 12, 24]) { c.beginPath(); c.moveTo(-34 + d, -88 + d * 0.3); c.bezierCurveTo(-20 + d, -108 + d * 0.2, 10 + d, -108, 34 + d * 0.6, -96 + d * 0.5); c.stroke(); } }
     else if (fr2 === 'mohawk') { c.beginPath(); c.moveTo(-4, -140); c.lineTo(-2, -104); c.moveTo(10, -144); c.lineTo(8, -104); c.stroke(); }
     else { c.beginPath(); c.moveTo(-44, -100); c.bezierCurveTo(-10, -118, 34, -108, 56, -80); c.stroke(); c.beginPath(); c.moveTo(-18, -92); c.bezierCurveTo(10, -92, 38, -80, 52, -52); c.stroke(); }
+    if (fr2 !== 'mohawk') { c.strokeStyle = fmShade(hair, -0.35); c.globalAlpha = 0.5; c.lineWidth = 1.1; for (let i = 0; i < 9; i++) { const x0 = -50 + i * 12; c.beginPath(); c.moveTo(x0, -98 + Math.abs(x0) * 0.1); c.quadraticCurveTo(x0 + 6 + i, -86, x0 + 2 + (i - 4) * 3, -62 + lift); c.stroke(); } c.globalAlpha = 1; }
     if (CH.hoop) { c.strokeStyle = gold; c.lineWidth = 2; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * 65, 26, 7, 0, 7); c.stroke(); } }
   }
   c.restore();
