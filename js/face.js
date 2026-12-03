@@ -574,7 +574,7 @@ function faceApplyView() {
   document.body.classList.toggle('face-mask-bg', mk === 'bg');
   document.body.classList.toggle('face-mask-pip', mk === 'pip');
   $('face-char-row').hidden = ui.faceFigure.value !== 'human'; // karaktär gäller bara människan
-  if (mk !== 'off') faceMaskIdle();
+  faceMaskIdle();
   faceUpdateTracking();
   document.body.classList.toggle('face-bg', show && mode === 'bg');
   document.body.classList.toggle('face-pip', show && mode === 'pip');

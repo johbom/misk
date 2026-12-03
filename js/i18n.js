@@ -1233,6 +1233,7 @@ const EN = {
   'Gentleman': 'Gentleman',
   'Professor': 'Professor',
   'Gipsbyst': 'Plaster bust',
+  'Förhandsvisning av bysten': 'Preview of the bust',
   'Lejon': 'Lion',
   'Kort': 'Short',
   'Page': 'Bob',

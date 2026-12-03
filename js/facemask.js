@@ -42,8 +42,16 @@ function fmSpring(rest, now) {
   return a;
 }
 
+// Var bysten ritas: på spelsidorna (om den är på) och i förhandsvisningen under Inställningar → Ansikte
+function fmTargets() {
+  const t = [];
+  if (faceMaskMode() !== 'off' && isPlayTab()) t.push('face-mask');
+  const pv = $('face-prev'); if (pv && pv.offsetParent) t.push('face-prev');
+  return t;
+}
+
 function faceMaskDraw(v) {
-  if (faceMaskMode() === 'off' || !isPlayTab()) return;
+  if (!fmTargets().length) return;
   const m = FACE_MASK;
   m.v = {}; for (const k of FM_KEYS) m.v[k] = Math.round(((v && v[k]) || 0) * 50) / 50; // under 2 % ritas inte om
   faceMaskRender();
@@ -52,7 +60,7 @@ function faceMaskDraw(v) {
 function faceMaskRender() {
   const m = FACE_MASK;
   m.raf = 0;
-  if (faceMaskMode() === 'off' || !isPlayTab()) return;
+  const targets = fmTargets(); if (!targets.length) return;
   const g = m.v;
   let skin = fmPick(ui.faceSkin), hair = fmPick(ui.faceHair), shirt = fmPick(ui.faceShirt); const chr = ui.faceChar.value;
   let fig = ui.faceFigure.value; if (!FM_FIGS.includes(fig)) fig = 'human';
@@ -62,15 +70,14 @@ function faceMaskRender() {
   const rot = roll * 0.38;
   let ant = null;
   if (fig === 'robot') { ant = fmSpring([hx, hy], performance.now()); hx += ant.dx; hy += ant.dy; } else m.ant = null;
-  const key = FM_KEYS.map((k) => g[k]).join() + skin + hair + shirt + fig + chr + (ant ? `${Math.round(ant.dx * 4)},${Math.round(ant.dy * 4)}` : '');
+  const key = FM_KEYS.map((k) => g[k]).join() + skin + hair + shirt + fig + chr + targets.join() + (ant ? `${Math.round(ant.dx * 4)},${Math.round(ant.dy * 4)}` : '');
   if (key === m.key && (!ant || !ant.live)) return;
   m.key = key;
-  if (!m.cv) {
-    m.cv = $('face-mask');
-    if (!m.cv) return;
-    m.cx = m.cv.getContext('2d');
+  m.cxs = m.cxs || {};
+  for (const id of targets) {
+    if (!m.cxs[id]) { const cv = $(id); if (!cv) continue; m.cxs[id] = cv.getContext('2d'); }
+    fmPaint(m.cxs[id], g, { skin, hair, shirt, fig, chr, hx, hy, rot });
   }
-  fmPaint(m.cx, g, { skin, hair, shirt, fig, chr, hx, hy, rot });
   if (ant && ant.live) m.raf = requestAnimationFrame(faceMaskRender); // huvudet svävar vidare tills det lugnat sig
 }
 
