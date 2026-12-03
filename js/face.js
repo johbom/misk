@@ -1149,6 +1149,17 @@ function setupFace() {
     const h = { elegant: '#3b2a22', page: '#17141a', gent: '#6b3b24', prof: '#b9bdc6', rebel: '#6e1f35' }[ui.faceChar.value];
     if (h && ui.faceHair.value !== h) { ui.faceHair.value = h; ui.faceHair.dispatchEvent(new Event('change')); }
   });
+  // Byter man figur föreslås färger som passar den (kan ändras efteråt)
+  ui.faceFigure.addEventListener('change', () => {
+    const f = ui.faceFigure.value, set = (el, v) => { if (el.value !== v) { el.value = v; el.dispatchEvent(new Event('change')); } };
+    const humanHair = { elegant: '#3b2a22', page: '#17141a', gent: '#6b3b24', prof: '#b9bdc6', rebel: '#6e1f35' }[ui.faceChar.value] || '#3b2a22';
+    if (f === 'robot') { set(ui.faceSkin, '#f4f6f8'); set(ui.faceHair, '#2bb8e6'); }
+    else if (f === 'sloth') { set(ui.faceSkin, '#ecd5a6'); set(ui.faceHair, '#7a4a2c'); }
+    else {
+      if (['#f4f6f8', '#ecd5a6'].includes(ui.faceSkin.value)) set(ui.faceSkin, f === 'human' ? '#e8c4a4' : '#d4a67c');
+      if (['#2bb8e6', '#7a4a2c'].includes(ui.faceHair.value)) set(ui.faceHair, f === 'human' ? humanHair : '#6b3b24');
+    }
+  });
   [ui.faceMask, ui.faceFigure, ui.faceChar, ui.faceSkin, ui.faceHair, ui.faceShirt].forEach((el) => el.addEventListener('change', faceApplyView));
   ui.faceHud.addEventListener('change', faceApplyView);
   ui.faceHidePads.addEventListener('change', faceApplyView);
