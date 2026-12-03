@@ -130,6 +130,58 @@ const HELP = {
     sv: 'Elevprofiler är till för läraren. En profil sparar <strong>hur en elev spelar</strong>: spelsätt och tider, ögon-, kontakt-, ansikts- och joystickstyrning, rutstorlek, kontrast och vilka knappar som syns på spelytan. Elevens egna <strong>presets hör till profilen</strong>: varje profil har sin egen lista, och ett preset sparar bara musiken (ljud, ackord, toner). Även <strong>Song</strong> (mönster och låtar) är elevens egen. Välj elev här, i sidhuvudet eller på startskärmen ("Vem spelar?"). Med <strong>Spara ändringar automatiskt</strong> hamnar det du ändrar under Styrning och Visning i den valda profilen. Exportera profilerna till en fil (med presets) för att flytta dem till en annan enhet. Profilerna ligger i webbläsaren på den här enheten och försvinner om webbplatsdata rensas, så exportera en säkerhetskopia.',
     en: 'Pupil profiles are for the teacher. A profile saves <strong>how a pupil plays</strong>: play mode and timings, eye, switch, face and joystick control, pad size, contrast and which buttons are shown on the play area. The pupil\'s own <strong>presets belong to the profile</strong>: each profile has its own list, and a preset only saves the music (sound, chords, notes). <strong>Song</strong> (patterns and tracks) is also the pupil\'s own. Choose a pupil here, in the header or on the start screen ("Who is playing?"). With <strong>Save changes automatically</strong> what you change under Control and Display is stored in the selected profile. Export the profiles to a file (with presets) to move them to another device. Profiles live in the browser on this device and disappear if site data is cleared, so export a backup.',
   },
+  'synth-g-engine': {
+    sv: 'Motorn är själva ljudgeneratorn. <strong>Oscillatorer</strong> är det klassiska (vågformer genom filter), <strong>Sträng</strong> och <strong>Resonans</strong> låter som slagna eller plockade ting, <strong>FM</strong> ger metalliska och klockliknande toner, <strong>Wavetable</strong> glider mellan vågformer och det finns även röst-, blås- och granulärmotorer. Byter du motor ändras vilka grupper som visas under.',
+    en: 'The engine is the sound generator itself. <strong>Oscillators</strong> are the classic kind (waveforms through a filter), <strong>String</strong> and <strong>Resonance</strong> sound like struck or plucked things, <strong>FM</strong> gives metallic and bell-like tones, <strong>Wavetable</strong> glides between waveforms, and there are voice, wind and granular engines too. Changing the engine changes which groups are shown below.',
+  },
+  'synth-g-osc1': {
+    sv: 'Oscillator 1 är grundtonen: vågformen (sinus är mjuk, sågtand och fyrkant är skarpa), oktav och finstämning. Börja här när du vill forma ett eget ljud.',
+    en: 'Oscillator 1 is the base tone: the waveform (sine is soft, sawtooth and square are sharp), octave and fine tuning. Start here when shaping your own sound.',
+  },
+  'synth-g-osc2': {
+    sv: 'Oscillator 2 läggs till oscillator 1. <strong>Mix</strong> blandar ihop dem, och en lätt avstämning mellan dem ger ett fylligare, "bredare" ljud. <strong>FM</strong> låter oscillator 2 förvränga oscillator 1 till metalliska toner.',
+    en: 'Oscillator 2 is added to oscillator 1. <strong>Mix</strong> blends them, and a slight detune between them gives a fuller, "wider" sound. <strong>FM</strong> lets oscillator 2 distort oscillator 1 into metallic tones.',
+  },
+  'synth-g-filter': {
+    sv: 'Filtret tar bort delar av ljudet. <strong>Lågpass</strong> släpper igenom det mörka och gör ljudet mjukare, <strong>högpass</strong> tar bort basen, <strong>bandpass</strong> släpper bara igenom ett band. <strong>Frekvens</strong> är var gränsen går, och <strong>Q</strong> (resonans) förstärker just där och ger ett vasst, vinande ljud.',
+    en: 'The filter removes parts of the sound. <strong>Low-pass</strong> lets the dark through and softens the sound, <strong>high-pass</strong> removes the bass, <strong>band-pass</strong> lets only one band through. <strong>Frequency</strong> is where the cutoff lies, and <strong>Q</strong> (resonance) boosts right there for a sharp, whistling sound.',
+  },
+  'synth-g-env': {
+    sv: 'Volymkurvan (ADSR) bestämmer hur ljudet utvecklas efter att du tryckt: <strong>Attack</strong> hur snabbt det kommer in (kort = slag, långt = mjukt), <strong>Decay</strong> hur snabbt det faller till <strong>Sustain</strong> (nivån som hålls medan du håller kvar), och <strong>Release</strong> hur länge det klingar ut efter att du släppt.',
+    en: 'The envelope (ADSR) decides how the sound develops after you press: <strong>Attack</strong> how fast it comes in (short = a hit, long = soft), <strong>Decay</strong> how fast it falls to <strong>Sustain</strong> (the level held while you keep pressing), and <strong>Release</strong> how long it rings out after you let go.',
+  },
+  'synth-g-lfo': {
+    sv: 'LFO är en långsam svängning som får något att vandra av sig självt: <strong>vibrato</strong> (tonhöjden), <strong>tremolo</strong> (volymen) eller <strong>filter</strong> (ljusare och mörkare). <strong>Hastighet</strong> är hur snabbt den svänger och <strong>Djup</strong> hur mycket.',
+    en: 'An LFO is a slow oscillation that makes something move by itself: <strong>vibrato</strong> (pitch), <strong>tremolo</strong> (volume) or <strong>filter</strong> (brighter and darker). <strong>Rate</strong> is how fast it swings and <strong>Depth</strong> how much.',
+  },
+  'synth-fx': {
+    sv: 'Effekterna läggs på ljudet efter filtret: <strong>eko</strong> (delay) upprepar tonen, <strong>reverb</strong> ger rumsklang, och det finns även kor och distorsion. Lite räcker långt – för mycket reverb gör det grumligt, särskilt med ackord.',
+    en: 'The effects are added to the sound after the filter: <strong>echo</strong> (delay) repeats the note, <strong>reverb</strong> gives room sound, and there are chorus and distortion too. A little goes a long way – too much reverb gets muddy, especially with chords.',
+  },
+  'synth-g-fm': {
+    sv: 'FM-motorn bygger ljudet av små svängningar (operatorer) som påverkar varandra. <strong>Algoritmen</strong> bestämmer hur de är kopplade, och det ger allt från mjuka elpianon till klockor och metall. Prova olika algoritmer och lyssna.',
+    en: 'The FM engine builds the sound from small oscillations (operators) that affect each other. The <strong>algorithm</strong> decides how they are connected, giving anything from soft electric pianos to bells and metal. Try different algorithms and listen.',
+  },
+  'synth-g-wt': {
+    sv: 'Wavetable glider mellan olika vågformer i en <strong>tabell</strong>. <strong>Position</strong> väljer var i tabellen du är, och rör du den (till exempel med LFO) förändras klangen medan tonen håller. Bra för levande, föränderliga ljud.',
+    en: 'Wavetable glides between different waveforms in a <strong>table</strong>. <strong>Position</strong> picks where in the table you are, and moving it (for example with an LFO) changes the timbre while the note holds. Good for lively, evolving sounds.',
+  },
+  'synth-g-voice': {
+    sv: 'Röstmotorn formar vokaler, som "aa" och "oo". <strong>Röstläge</strong> väljer typ av röst eller kör, och reglagen ändrar vokalen och hur många röster som sjunger tillsammans.',
+    en: 'The voice engine shapes vowels, like "ah" and "oo". <strong>Voice type</strong> picks the kind of voice or choir, and the controls change the vowel and how many voices sing together.',
+  },
+  'synth-g-wind': {
+    sv: 'Blåsmotorn efterliknar ett blåsinstrument: <strong>flöjt</strong> (luftigt) eller <strong>rörblad</strong> (klarinett, mer nasalt). Reglagen styr hur mycket luft och andning det är i tonen.',
+    en: 'The wind engine imitates a wind instrument: <strong>flute</strong> (airy) or <strong>reed</strong> (clarinet, more nasal). The controls set how much air and breath is in the tone.',
+  },
+  'synth-g-grain': {
+    sv: 'Granulär syntes delar en <strong>källa</strong> (ett ljud) i små korn och spelar upp dem tätt. Kornens storlek och spridning ger allt från skimrande moln till knastrande texturer. Passar atmosfärer mer än melodier.',
+    en: 'Granular synthesis cuts a <strong>source</strong> (a sound) into tiny grains and plays them densely. Grain size and spread give anything from shimmering clouds to crackling textures. Better for atmospheres than melodies.',
+  },
+  'synth-g-vocoder': {
+    sv: 'Vocodern gör att ett ljud "pratar" med formen från ett annat. Fler <strong>band</strong> ger tydligare, mer begriplig röst, färre ger ett mer robotaktigt ljud.',
+    en: 'The vocoder makes one sound "talk" with the shape of another. More <strong>bands</strong> give a clearer, more intelligible voice, fewer give a more robotic sound.',
+  },
   'user-presets': {
     sv: 'Mina presets sparar allt på ett ställe under ett namn: ljud, ackord, färger, formation och alla inställningar. Ladda ett preset för att komma tillbaka till exakt det läget. De sparas på den här enheten. Song (trum- och ackordmönster) sparas separat och följer inte med.',
     en: 'My presets saves everything in one place under a name: sound, chords, colours, formation and all settings. Load a preset to get back to exactly that state. They are saved on this device. Song (drum and chord patterns) is saved separately and is not included.',

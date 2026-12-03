@@ -361,6 +361,7 @@ const EN = {
   'Paus': 'Rest',
   'Rensa': 'Clear',
   'Steg': 'Steps',
+  'Steg nr': 'Step no.',
   'Sequencerns inställningar': 'Sequencer settings',
   'Stäng sequencerns inställningar': 'Close the sequencer settings',
   'Stäng (sequencern fortsätter)': 'Close (the sequencer keeps going)',
