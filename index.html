@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Hover Pads" />
   <meta name="theme-color" content="#12131a" />
   <title>Hover Pads – ljud &amp; MIDI</title>
-  <link rel="stylesheet" href="css/style.css?v=262" />
+  <link rel="stylesheet" href="css/style.css?v=275" />
   <script>
     // Visa fel direkt på skärmen (t.ex. på iPhone där konsolen inte syns)
     // Gick en av appens filer inte att hämta (nätet svek, eller uppdatering mitt i)? Då saknas delar av appen
@@ -50,7 +50,7 @@
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
   <!-- Språk: svenska eller engelska (översätter sidan när den körs) -->
-  <script src="js/i18n.js?v=262"></script>
+  <script src="js/i18n.js?v=275"></script>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -58,6 +58,7 @@
 <body data-tab="notes">
   <div id="face-hud" aria-hidden="true"></div>
   <video id="face-bg" playsinline muted hidden aria-hidden="true" tabindex="-1"></video>
+  <canvas id="face-mask" width="480" height="540" aria-hidden="true"></canvas>
   <!-- Webbläsare kräver ett klick innan ljud får spelas: det klicket väljer också var man börjar -->
   <div id="start-overlay">
     <h2 id="start-title">Var vill du börja?</h2>
@@ -715,6 +716,7 @@
         <div class="face-btns">
           <button type="button" id="face-toggle" aria-pressed="false" data-icon="camera"><span>Slå på kameran</span></button>
           <button type="button" id="face-calibrate" disabled data-icon="target"><span>Kalibrera</span></button>
+          <button type="button" id="face-calibrate-auto" disabled data-icon="quick"><span>Enkel kalibrering</span></button>
           <button type="button" id="face-calibrate-range" disabled data-icon="ruler"><span>Kalibrera rörelseomfång</span></button>
         </div>
         <p class="gp-status" id="face-status" aria-live="polite"></p>
@@ -738,6 +740,7 @@
           <label class="face-f"><span class="lbl" data-face-icon="blink">Blinkning (% av max)</span><input type="number" id="face-range-blink" min="8" max="100" step="1" value="60"></label>
           <button type="button" id="face-range-reset" class="switch-reset">Återställ omfång</button>
         </div>
+        <details class="face-more"><summary>Fler rörelser: bryn, blick, ögon, mun och kinder</summary><div class="face-fit" id="face-range-more"></div></details>
         <label class="slider">
           <span class="lbl" data-icon="deadzone">Dödzon</span>
           <input type="range" id="face-dead" min="0" max="30" step="1" value="5" />
@@ -749,6 +752,18 @@
         <div class="face-show">
           <label class="face-f"><span class="lbl" data-icon="video">Kameran på spelsidan</span>
             <select id="face-show"><option value="off">Av</option><option value="bg">Bakgrund</option><option value="pip">Infälld bild</option></select></label>
+          <label class="face-f"><span class="lbl" data-icon="face">Byst som följer ansiktet</span>
+            <select id="face-mask-sel"><option value="off">Av</option><option value="bg">Bakgrund</option><option value="pip">Infälld bild</option></select></label>
+          <label class="face-f"><span class="lbl">Figur</span>
+            <select id="face-figure"><option value="human">Människa</option><option value="lion">Lejon</option><option value="fox">Räv</option><option value="robot">Robot</option><option value="sloth">Sengångare</option></select></label>
+          <label class="face-f" id="face-char-row"><span class="lbl">Karaktär</span>
+            <select id="face-char"><option value="elegant" selected>Elegant</option><option value="page">Page</option><option value="gent">Gentleman</option><option value="prof">Professor</option><option value="gips">Gipsbyst</option></select></label>
+          <label class="face-f"><span class="lbl">Hudton</span>
+            <select id="face-skin"><option value="#f1d9c7">Porslin</option><option value="#e8c4a4" selected>Ljus</option><option value="#d4a67c">Sand</option><option value="#a9764e">Brons</option><option value="#6c4630">Mörk</option><option value="#d9b45a">Guld</option><option value="#c3c8d0">Silver</option><option value="#8a95a5">Titan</option><option value="#3b4660">Midnatt</option><option value="#f4f6f8">Pärlvit</option><option value="#ecd5a6">Kräm</option></select></label>
+          <label class="face-f"><span class="lbl">Hår</span>
+            <select id="face-hair"><option value="#17141a">Svart</option><option value="#3b2a22" selected>Mörkbrunt</option><option value="#6b3b24">Kastanj</option><option value="#d9d3c3">Platina</option><option value="#b9bdc6">Silver</option><option value="#6e1f35">Burgund</option><option value="#c8a35a">Guld</option><option value="#20304f">Midnattsblått</option><option value="#1f5a4a">Smaragd</option><option value="#b24a24">Rödbrun</option><option value="#2bb8e6">Cyan</option><option value="#7a4a2c">Kanel</option></select></label>
+          <label class="face-f"><span class="lbl">Dräkt</span>
+            <select id="face-shirt"><option value="#1a1a1f">Svart</option><option value="#e9e3d6">Elfenben</option><option value="#1f3358" selected>Marin</option><option value="#6e1f35">Burgund</option><option value="#1f5a4a">Smaragd</option><option value="#cbb48a">Champagne</option><option value="#3b3f47">Grafit</option><option value="#4a2a52">Plommon</option><option value="#7fb2d9">Himmelsblå</option><option value="#6cc5a8">Mint</option><option value="#e8943a">Orange</option></select></label>
           <label class="face-f face-chk"><input type="checkbox" id="face-hidepads"> <span data-icon="eye">Dölj rutorna när ansiktsstyrningen är på</span></label>
           <label class="face-f face-chk"><input type="checkbox" id="face-hud-on" checked> <span data-icon="chart">Visa värden på spelsidan</span></label>
           <label class="face-f"><span class="lbl" data-icon="opacity">Synlighet</span>
@@ -1198,51 +1213,52 @@
     <p id="log" aria-live="off" data-kind="file-hint">Dra en ljudfil (wav/mp3) till en ruta på sidan Toner för att byta dess ljud.</p>
   </footer>
 
-  <script src="js/synth.js?v=262"></script>
-  <script src="js/fm-library.js?v=262"></script>
-  <script src="js/pm-library.js?v=262"></script>
-  <script src="js/wt-library.js?v=262"></script>
-  <script src="js/vwg-library.js?v=262"></script>
-  <script src="js/lib-levels.js?v=262"></script>
-  <script src="js/sound-library.js?v=262"></script>
-  <script src="js/layout.js?v=262"></script>
-  <script src="js/core.js?v=262"></script>
-  <script src="js/audio.js?v=262"></script>
-  <script src="js/drums.js?v=262"></script>
-  <script src="js/fx.js?v=262"></script>
-  <script src="js/pads.js?v=262"></script>
-  <script src="js/osc.js?v=262"></script>
-  <script src="js/arp.js?v=262"></script>
-  <script src="js/seq.js?v=262"></script>
-  <script src="js/song.js?v=262"></script>
-  <script src="js/help.js?v=262"></script>
-  <script src="js/xy.js?v=262"></script>
-  <script src="js/vibrato.js?v=262"></script>
-  <script src="js/position.js?v=262"></script>
-  <script src="js/notes.js?v=262"></script>
-  <script src="js/chords.js?v=262"></script>
-  <script src="js/sound.js?v=262"></script>
-  <script src="js/view.js?v=262"></script>
-  <script src="js/controls.js?v=262"></script>
-  <script src="js/access.js?v=262"></script>
-  <script src="js/settings.js?v=262"></script>
-  <script src="js/profiles.js?v=262"></script>
-  <script src="js/user-presets.js?v=262"></script>
-  <script src="js/wizard.js?v=262"></script>
-  <script src="js/quick.js?v=262"></script>
-  <script src="js/pwa.js?v=262"></script>
-  <script src="js/micrec.js?v=262"></script>
-  <script src="js/livein.js?v=262"></script>
-  <script src="js/fxpad.js?v=262"></script>
-  <script src="js/xyfx.js?v=262"></script>
-  <script src="js/xyrec.js?v=262"></script>
-  <script src="js/padrec.js?v=262"></script>
-  <script src="js/ball.js?v=262"></script>
-  <script src="js/gamepad.js?v=262"></script>
-  <script src="js/face.js?v=262"></script>
-  <script src="js/eyetest.js?v=262"></script>
-  <script src="js/wakelock.js?v=262"></script>
-  <script src="js/shortcuts.js?v=262"></script>
-  <script src="js/main.js?v=262"></script>
+  <script src="js/synth.js?v=275"></script>
+  <script src="js/fm-library.js?v=275"></script>
+  <script src="js/pm-library.js?v=275"></script>
+  <script src="js/wt-library.js?v=275"></script>
+  <script src="js/vwg-library.js?v=275"></script>
+  <script src="js/lib-levels.js?v=275"></script>
+  <script src="js/sound-library.js?v=275"></script>
+  <script src="js/layout.js?v=275"></script>
+  <script src="js/core.js?v=275"></script>
+  <script src="js/audio.js?v=275"></script>
+  <script src="js/drums.js?v=275"></script>
+  <script src="js/fx.js?v=275"></script>
+  <script src="js/pads.js?v=275"></script>
+  <script src="js/osc.js?v=275"></script>
+  <script src="js/arp.js?v=275"></script>
+  <script src="js/seq.js?v=275"></script>
+  <script src="js/song.js?v=275"></script>
+  <script src="js/help.js?v=275"></script>
+  <script src="js/xy.js?v=275"></script>
+  <script src="js/vibrato.js?v=275"></script>
+  <script src="js/position.js?v=275"></script>
+  <script src="js/notes.js?v=275"></script>
+  <script src="js/chords.js?v=275"></script>
+  <script src="js/sound.js?v=275"></script>
+  <script src="js/view.js?v=275"></script>
+  <script src="js/controls.js?v=275"></script>
+  <script src="js/access.js?v=275"></script>
+  <script src="js/settings.js?v=275"></script>
+  <script src="js/profiles.js?v=275"></script>
+  <script src="js/user-presets.js?v=275"></script>
+  <script src="js/wizard.js?v=275"></script>
+  <script src="js/quick.js?v=275"></script>
+  <script src="js/pwa.js?v=275"></script>
+  <script src="js/micrec.js?v=275"></script>
+  <script src="js/livein.js?v=275"></script>
+  <script src="js/fxpad.js?v=275"></script>
+  <script src="js/xyfx.js?v=275"></script>
+  <script src="js/xyrec.js?v=275"></script>
+  <script src="js/padrec.js?v=275"></script>
+  <script src="js/ball.js?v=275"></script>
+  <script src="js/gamepad.js?v=275"></script>
+  <script src="js/facemask.js?v=275"></script>
+  <script src="js/face.js?v=275"></script>
+  <script src="js/eyetest.js?v=275"></script>
+  <script src="js/wakelock.js?v=275"></script>
+  <script src="js/shortcuts.js?v=275"></script>
+  <script src="js/main.js?v=275"></script>
 </body>
 </html>

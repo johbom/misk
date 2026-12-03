@@ -241,6 +241,7 @@ function setupSegments() {
   segmentSelect(ui.markHide);
   segmentSelect(ui.playOn);
   segmentSelect(ui.faceShow);
+  segmentSelect(ui.faceMask);
   // Hjälpmedel → Tangentbord: Toner / Ackord, med menyns symboler
   const tabIcon = (tab) => document.querySelector(`#tabs [data-tab="${tab}"] svg`)?.innerHTML || '';
   segmentSelect(ui.keyPage, 'seg-pages', { notes: tabIcon('notes'), chords: tabIcon('chords') });
