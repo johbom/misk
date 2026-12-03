@@ -17,7 +17,7 @@ function faceMaskMode() { return ui.faceMask ? ui.faceMask.value : 'off'; }
 const fmPick = (sel) => sel.value || sel.querySelector('[selected]')?.value || sel.options[0].value;
 
 // Ljusare/mörkare variant av en färg (#rrggbb), amt −1…+1
-function fmRgb(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function fmRgb(hex) { if (hex[0] === 'r') return hex.match(/\d+/g).slice(0, 3).map(Number); const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
 function fmShade(hex, amt) {
   const f = (v) => Math.round(Math.max(0, Math.min(255, amt >= 0 ? v + (255 - v) * amt : v * (1 + amt))));
   const [r, g, b] = fmRgb(hex);
@@ -56,7 +56,7 @@ function faceMaskRender() {
   const g = m.v;
   let skin = fmPick(ui.faceSkin), hair = fmPick(ui.faceHair), shirt = fmPick(ui.faceShirt); const chr = ui.faceChar.value;
   let fig = ui.faceFigure.value; if (!FM_FIGS.includes(fig)) fig = 'human';
-  if (fig === 'human' && chr === 'gips') { skin = '#ece7dc'; hair = '#e0dacb'; shirt = '#d9d3c4'; } // gips: alltid vit
+  if (fig === 'human' && chr === 'gips') { hair = fmShade(skin, -0.07); shirt = fmShade(skin, -0.12); } // marmor: hela bysten får hudtonens färg
   const yaw = g.yaw || 0, pitch = g.pitch || 0, roll = g.roll || 0;
   let hx = 160 + yaw * 26, hy = 150 - pitch * 12;
   const rot = roll * 0.38;
@@ -78,8 +78,8 @@ function faceMaskRender() {
 const FM_CHARS = {
   elegant: { back: 'long', front: 'locks', jaw: 0.95, iris: '#4f7fa6' },
   page: { back: 'bob', front: 'blunt', jaw: 0.95, iris: '#4a3526' },
-  gent: { ears: true, front: 'short', beard: true, must: true, jaw: 1.2, bw: 1.6, iris: '#5a7a52' },
-  prof: { front: 'back', must: true, glasses: true, jaw: 1.05, bw: 1.7, sideHair: true, iris: '#6b8caa' },
+  gent: { nolash: true, ears: true, front: 'short', beard: true, must: true, jaw: 1.2, bw: 1.6, iris: '#5a7a52' },
+  prof: { nolash: true, front: 'back', must: true, glasses: true, jaw: 1.05, bw: 1.7, sideHair: true, iris: '#6b8caa' },
   gips: { ears: true, front: 'curls', plaster: true, jaw: 1.0, bw: 1.0, iris: '#d8d2c4' }, // klassisk gipsbyst: matt vit, tomma ögon, lockigt hår
 };
 
@@ -278,7 +278,7 @@ function fmPaint(c, g, o) {
     }
     if (op < 0.14) { // slutet öga: en mjuk lins med fransar
       c.strokeStyle = ink; c.lineWidth = 2.8; c.beginPath(); c.moveTo(ix, iy); c.quadraticCurveTo(ex, ey + 7, ox, oy); c.stroke();
-      if (hum) { c.lineWidth = 1.6; for (const d of [0.2, 0.55, 0.9]) { const lx = ix + (ox - ix) * d, ly = iy + (oy - iy) * d + 5.5 * Math.sin(Math.PI * d); c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx + s * 1.5, ly + 4.5); c.stroke(); } }
+      if (hum && !CH.nolash) { c.lineWidth = 1.6; for (const d of [0.2, 0.55, 0.9]) { const lx = ix + (ox - ix) * d, ly = iy + (oy - iy) * d + 5.5 * Math.sin(Math.PI * d); c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx + s * 1.5, ly + 4.5); c.stroke(); } }
     } else {
       c.save(); almond(); c.clip();
       c.fillStyle = '#f7f4ef'; c.fillRect(ex - 26, ey - 22, 52, 44);
@@ -292,9 +292,9 @@ function fmPaint(c, g, o) {
       c.fillStyle = 'rgba(0,0,0,.15)'; c.fillRect(ex - 26, ey - 22, 52, 10 + 6 * (1 - op)); // lockets skugga
       c.restore();
       c.strokeStyle = ink; c.lineWidth = hum ? 3.4 : 3; c.beginPath(); c.moveTo(ix, iy); c.quadraticCurveTo(ex, ey - big * op - 1, ox, oy); c.stroke(); // övre lock
-      if (hum) { c.lineWidth = 1.8; for (const d of [0.55, 0.78, 0.96]) { const t = d, lx = (1 - t) * (1 - t) * ix + 2 * (1 - t) * t * ex + t * t * ox, ly = (1 - t) * (1 - t) * iy + 2 * (1 - t) * t * (ey - big * op - 1) + t * t * oy; c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx + s * 3.5, ly - 4.5); c.stroke(); } } // fransar
+      if (hum && !CH.nolash) { c.lineWidth = 1.8; for (const d of [0.55, 0.78, 0.96]) { const t = d, lx = (1 - t) * (1 - t) * ix + 2 * (1 - t) * t * ex + t * t * ox, ly = (1 - t) * (1 - t) * iy + 2 * (1 - t) * t * (ey - big * op - 1) + t * t * oy; c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx + s * 3.5, ly - 4.5); c.stroke(); } } // fransar
     }
-    c.strokeStyle = ink; c.lineWidth = 2.4; c.beginPath(); c.moveTo(ox, oy); c.lineTo(ox + s * (cat ? 8 : 6), oy - (cat ? 1.5 : 3.5)); c.stroke(); // ögonlinjens vinge
+    if (!CH.nolash) { c.strokeStyle = ink; c.lineWidth = 2.4; c.beginPath(); c.moveTo(ox, oy); c.lineTo(ox + s * (cat ? 8 : 6), oy - (cat ? 1.5 : 3.5)); c.stroke(); } // ögonlinjens vinge
   };
   if (sloth) { // mörka ögonfläckar: droppformade, snett utåt och ned (lutar med brynen)
     for (const s of [-1, 1]) {
