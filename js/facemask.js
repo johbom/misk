@@ -267,7 +267,8 @@ function fmPaint(c, g, o) {
     if (CH.plaster) { // gips: släta, tomma ögon (ett upphöjt ögonlock utan iris)
       const al = () => { c.beginPath(); c.moveTo(ix, iy); c.quadraticCurveTo(ex, ey - 14 * Math.max(op, 0.05) - 1, ox, oy); c.quadraticCurveTo(ex, ey + 10 * Math.max(op, 0.05) + 1, ix, iy); c.closePath(); };
       al(); c.fillStyle = fmShade(skin, 0.25); c.fill(); c.strokeStyle = 'rgba(70,60,50,.6)'; c.lineWidth = 1.8; c.stroke();
-      c.save(); al(); c.clip(); c.fillStyle = 'rgba(80,70,60,.16)'; c.fillRect(ex - 26, ey - 22, 52, 14 + 8 * (1 - op)); c.restore();
+      c.save(); al(); c.clip(); { const px = ex + gx, py = ey + gy - 1; c.fillStyle = fmShade(skin, -0.22); c.beginPath(); c.arc(px, py, 10.5, 0, 7); c.fill(); c.strokeStyle = 'rgba(70,60,50,.7)'; c.lineWidth = 1.4; c.stroke(); c.fillStyle = 'rgba(45,38,32,.92)'; c.beginPath(); c.arc(px, py, 4.8, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(px - 2.4, py - 2.6, 1.5, 0, 7); c.fill(); }
+      c.fillStyle = 'rgba(80,70,60,.16)'; c.fillRect(ex - 26, ey - 22, 52, 14 + 8 * (1 - op)); c.restore();
       c.strokeStyle = 'rgba(70,60,50,.4)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(ix + s * 3, iy - 6); c.quadraticCurveTo(ex, ey - 24 * Math.max(op, 0.2), ox, oy - 4); c.stroke();
       return;
     }
@@ -430,13 +431,7 @@ function fmPaint(c, g, o) {
     }
     c.closePath(); c.fill();
     if (CH.sideHair) { c.beginPath(); for (const s of [-1, 1]) { c.moveTo(s * 60, -30); c.bezierCurveTo(s * 68, -10, s * 68, 6, s * 62, 18); c.bezierCurveTo(s * 58, 4, s * 56, -14, s * 54, -30); } c.fill(); } // hår över öronen
-    c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 2;
-    if (fr2 === 'locks') { for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 20, -94); c.bezierCurveTo(s * 56, -92, s * 80, -56, s * 76, -6); c.stroke(); c.beginPath(); c.moveTo(s * 70, 0); c.quadraticCurveTo(s * 72, 28, s * 68, 48); c.stroke(); } }
-    else if (fr2 === 'back') { for (const d of [0, 12, 24]) { c.beginPath(); c.moveTo(-34 + d, -88 + d * 0.3); c.bezierCurveTo(-20 + d, -108 + d * 0.2, 10 + d, -108, 34 + d * 0.6, -96 + d * 0.5); c.stroke(); } }
-    else if (fr2 === 'curls') { c.strokeStyle = 'rgba(90,80,66,.4)'; c.lineWidth = 1.3; for (let i = 0; i < 9; i++) { const a = Math.PI * (1.08 + i * 0.105), x = Math.cos(a) * 66, y = -6 + Math.sin(a) * 100; c.beginPath(); c.arc(x, y, 9, 0.5 + i, 3.6 + i); c.stroke(); } }
-    else if (fr2 === 'mohawk') { c.beginPath(); c.moveTo(-4, -140); c.lineTo(-2, -104); c.moveTo(10, -144); c.lineTo(8, -104); c.stroke(); }
-    else { c.beginPath(); c.moveTo(-44, -100); c.bezierCurveTo(-10, -118, 34, -108, 56, -80); c.stroke(); c.beginPath(); c.moveTo(-18, -92); c.bezierCurveTo(10, -92, 38, -80, 52, -52); c.stroke(); }
-    if (fr2 !== 'mohawk' && fr2 !== 'curls') { c.strokeStyle = fmShade(hair, -0.35); c.globalAlpha = 0.5; c.lineWidth = 1.1; for (let i = 0; i < 9; i++) { const x0 = -50 + i * 12; c.beginPath(); c.moveTo(x0, -98 + Math.abs(x0) * 0.1); c.quadraticCurveTo(x0 + 6 + i, -86, x0 + 2 + (i - 4) * 3, -62 + lift); c.stroke(); } c.globalAlpha = 1; }
+    if (fr2 === 'curls') { c.strokeStyle = 'rgba(90,80,66,.4)'; c.lineWidth = 1.3; for (let i = 0; i < 9; i++) { const a = Math.PI * (1.08 + i * 0.105), x = Math.cos(a) * 66, y = -6 + Math.sin(a) * 100; c.beginPath(); c.arc(x, y, 9, 0.5 + i, 3.6 + i); c.stroke(); } }
     if (CH.plaster) { c.strokeStyle = 'rgba(70,60,50,.5)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(34, -52); c.lineTo(38, -40); c.lineTo(33, -30); c.lineTo(37, -18); c.stroke(); c.beginPath(); c.moveTo(-8, 84); c.lineTo(-4, 92); c.lineTo(-9, 98); c.stroke(); } // sprickor
     if (CH.hoop) { c.strokeStyle = gold; c.lineWidth = 2; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * 65, 26, 7, 0, 7); c.stroke(); } }
   }
