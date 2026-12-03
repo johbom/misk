@@ -123,7 +123,7 @@ function openWizard(fromStart = false) {
       (Math.abs(b[0] - Number(ui.xyReverb.value)) < Math.abs(a[0] - Number(ui.xyReverb.value)) ? b : a))[0],
     outAudio: ui.outAudio.checked,
     outMidi: ui.outMidi.checked,
-    control: 'keep', // styrning: keep, p<profil>, face eller gamepad
+    control: 'keep', // styrning: keep, p<profil>, keys, face eller gamepad
   };
   wiz.orig = { params: { ...synthParams }, preset: synthPreset, lib: { ...synthLib }, xySound: xySoundKey() };
   wiz.step = 0;
@@ -253,6 +253,9 @@ const WIZ_KIT_ICONS = {
   disco: '<path d="M12 1.5v3.5"/><circle cx="12" cy="13" r="7.5"/><path d="M4.5 13h15M12 5.5v15M6 9h12M6 17h12"/>',
   dub: '<rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="12" cy="8" r="2.2"/><circle cx="12" cy="15.5" r="3.6"/>',
   cartoon: '<circle cx="12" cy="4.5" r="2.5"/><path d="M12 7v1.5l-4.5 1.6 9 2.2-9 2.2 9 2.2-4.5 1.6v2.2M7 21.5h10"/>',
+  scifi: '<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-20 12 12)"/>', // planet med ring
+  game: '<path d="M8 4h2v2H8zM14 4h2v2h-2zM6 6h12v2H6zM4 8h16v6H4zM4 14h2v4H4zM18 14h2v4h-2zM8 16h3v2H8zM13 16h3v2h-3z" fill="currentColor" stroke="none"/>', // pixelmonster
+  daily: '<path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14z"/><path d="M5 19l9-9"/>', // blad
 };
 const WIZ_ENGINE_ICONS = {
   Oscillatorer: WAVE_ICONS.sine,
@@ -292,10 +295,13 @@ function renderWizard() {
   } else if (step === 'control') {
     // Hur man styr: en färdig profil (samma som Inställningar → Styrning → Snabbval), eller ansikte/joystick (öppnas efteråt)
     title = 'Hur vill du styra?';
+    const prof = ACCESS_PROFILES.map((p, i) => [`p${i}`, p.icon, p.name, p.desc, p.icon === 'eye']);
     const opts = [['keep', 'pointer', 'Behåll som det är', 'Ändra ingenting av styrningen nu.']]
-      .concat(ACCESS_PROFILES.map((p, i) => [`p${i}`, p.icon, p.name, p.desc]))
-      .concat([['face', 'face', 'Ansikte', 'Kameran läser huvud och mun. Ställs in efter guiden.'],
-        ['gamepad', 'gamepad', 'Joystick', 'Spelkontroll eller huvudspårning som joystick. Ställs in efter guiden.']]);
+      .concat(prof.filter((o) => !o[4]))
+      .concat([['keys', 'keyboard', 'Tangentbord', 'Spela med tangenterna på datorn. Ställs in efter guiden.'],
+        ['face', 'face', 'Ansikte', 'Kameran läser huvud och mun. Ställs in efter guiden.'],
+        ['gamepad', 'gamepad', 'Joystick', 'Spelkontroll eller huvudspårning som joystick. Ställs in efter guiden.']])
+      .concat(prof.filter((o) => o[4])); // ögonstyrningarna sist
     html = `<p class="wiz-hint">Du kan ändra allt senare under Inställningar → Styrning.</p>
       <div class="wiz-sounds wiz-controls" role="radiogroup" aria-label="Styrning">${
   opts.map(([v, icon, name, desc]) => wizOption('control', v, `${settingsIcon(icon)}<b>${name}</b><small>${desc}</small>`, d.control === v, 'wiz-ctl')).join('')}</div>`;
@@ -501,6 +507,7 @@ function finishWizard() {
   applySnapshot(data);
   // Styrning: en färdig profil tillämpas, ansikte och joystick öppnas under Inställningar när guiden stängts
   if (/^p\d+$/.test(d.control) && ACCESS_PROFILES[Number(d.control.slice(1))]) applyProfile(ACCESS_PROFILES[Number(d.control.slice(1))]);
+  if (d.control === 'keys') { ui.showKeys.checked = true; saveSettings(); refreshAccess(); } // tangenternas bokstäver syns på rutorna
   // XY:s stödlinjer följer med direkt (reverben sköter applySnapshot)
   ui.xyOctaves.dispatchEvent(new Event('change'));
   // Det är inte längre det sparade presetet
@@ -509,7 +516,7 @@ function finishWizard() {
   closeWizard(true);
   if (wiz.fromStart) startApp(d.tab);
   else showTab(d.tab);
-  if (d.control === 'face' || d.control === 'gamepad') { showTab('settings'); showSettingsPanel('control'); showControlSub(d.control); }
+  if (d.control === 'face' || d.control === 'gamepad' || d.control === 'keys') { showTab('settings'); showSettingsPanel('control'); showControlSub(d.control); }
   log(d.tab === 'xy' ? 'Guiden klar: XY'
     : `Guiden klar: ${CHORD_ROOTS[d.root]} ${WIZ_SCALES[d.scale].toLowerCase()}, ${WIZ_TABS[d.tab]}`);
 }

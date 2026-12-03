@@ -625,6 +625,7 @@ const EN = {
   'Funktioner': 'Functions',
   'Tangent': 'Key',
   'Joystick': 'Joystick',
+  'Spela med tangenterna på datorn. Ställs in efter guiden.': 'Play with the computer keys. Set up after the guide.',
   'Återställ alla': 'Reset all',
   'Rutornas tangenter': 'Keys for the pads',
   'Joystick och spelkontroll': 'Joystick and game controller',
