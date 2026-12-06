@@ -428,7 +428,7 @@ function applyAppLevel() {
 }
 
 // Vilka knappar som syns i spelraden (Inställningar → Visning → Knappar på spelytan)
-const PLAY_BUTTONS = { fxpad: 'btnShowFxpad', song: 'btnShowSong', seq: 'btnShowSeq', fx: 'btnShowFx', arp: 'btnShowArp', ball: 'btnShowBall' };
+const PLAY_BUTTONS = { fxpad: 'btnShowFxpad', song: 'btnShowSong', seq: 'btnShowSeq', fx: 'btnShowFx', arp: 'btnShowArp', ball: 'btnShowBall', pos: 'btnShowPos' };
 function syncPlayButtons() {
   for (const [name, key] of Object.entries(PLAY_BUTTONS)) {
     document.body.classList.toggle(`hide-b-${name}`, !ui[key].checked);
