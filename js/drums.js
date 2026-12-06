@@ -571,6 +571,71 @@ const DRUM_ICONS = {
   bongoHigh: bongos(false),
 };
 
+// Ljudeffekterna: en symbol per ljud (efter namnet i ljudeffektsseten). Ljud utan symbol visar sitt namn.
+const FX_ICONS = {
+  laser: '<path d="M3 20 16 7"/><path d="M17 3v5M14.5 5.5h5"/><path d="M6 17l-2.5 2.5" stroke-width="2.6"/>',
+  up: '<path d="M3 19c7 0 9.5-5 10.5-14"/><path d="M9.5 8.5 13.5 5l3.2 4"/>',
+  down: '<path d="M3 5c7 0 9.5 5 10.5 14"/><path d="M9.5 15.5 13.5 19l3.2-4"/>',
+  siren: '<path d="M6 18v-5a6 6 0 0 1 12 0v5"/><path d="M4 18h16M12 3v2M3.5 6.5 5 8M20.5 6.5 19 8"/>',
+  horn: '<path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+  whistle: '<circle cx="8" cy="14" r="5"/><path d="M12.5 10.5 21 8v4.5l-5 .5"/><circle cx="8" cy="14" r="1" fill="currentColor"/>',
+  hit: '<path d="M12 3l2.2 5.8 6.2.4-4.8 4 1.6 6L12 16l-5.2 3.2 1.6-6-4.8-4 6.2-.4z"/>',
+  burst: '<path d="M12 2l2 5 5-2-2 5 5 2-5 2 2 5-5-2-2 5-2-5-5 2 2-5-5-2 5-2-2-5 5 2z"/>',
+  bolt: '<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>',
+  bomb: '<circle cx="10.5" cy="14.5" r="6.5"/><path d="M15 9.5 18 6.5M18 3v2.5M20 5.5h2.5"/>',
+  bullet: '<path d="M3 12h9"/><path d="M12 8.5 20 12l-8 3.5z"/>',
+  spring: '<path d="M8 3h8M16 3 8 7.5l8 4.5-8 4.5 8 4.5M8 21h8"/>',
+  rewind: '<path d="M11 6 3 12l8 6zM21 6l-8 6 8 6z"/>',
+  record: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/><path d="M12 3a9 9 0 0 1 9 9" stroke-width="2.6"/>',
+  bounce: '<path d="M3 19c1.5-9 4-13 6-13s3 6 4.5 9c1 2 2 2.5 3 0l3-5"/><path d="M3 20h18" opacity=".5"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+  coin: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5" opacity=".6"/><path d="M12 9.5v5"/>',
+  powerUp: '<path d="M12 20V5M6 11l6-6 6 6"/>',
+  powerDown: '<path d="M12 4v15M6 13l6 6 6-6"/>',
+  bell: '<path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21.5h4"/>',
+  phone: '<path d="M5.5 4.5 9 4l2 4.5-2.2 1.6a11 11 0 0 0 5.1 5.1l1.6-2.2L20 15l-.5 3.5a2 2 0 0 1-2 1.7A14.5 14.5 0 0 1 3.8 6.5a2 2 0 0 1 1.7-2z"/>',
+  alarm: '<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M4 6l3-2.5M20 6l-3-2.5"/>',
+  xylo: '<rect x="3" y="4" width="3.4" height="16" rx="1"/><rect x="8.2" y="6" width="3.4" height="12" rx="1"/><rect x="13.4" y="8" width="3.4" height="8" rx="1"/><rect x="18.6" y="10" width="2.6" height="4" rx="1"/>',
+  radar: '<circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.5 4.5a10.6 10.6 0 0 0 0 15M19.5 4.5a10.6 10.6 0 0 1 0 15"/>',
+  beeps: '<circle cx="7" cy="12" r="2.2" fill="currentColor"/><circle cx="17" cy="12" r="2.2" fill="currentColor"/><path d="M2.5 7.5a7 7 0 0 0 0 9M21.5 7.5a7 7 0 0 1 0 9"/>',
+  noise: '<path d="M3 12l2-5 2 9 2-12 2 14 2-10 2 7 2-6 2 3"/>',
+  robot: '<rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4.5M10 4.5h4M9 13h.01M15 13h.01M9.5 16.5h5" stroke-width="2"/>',
+  glitch: '<path d="M3 7h8M13 7h8M3 12h4M9 12h12M3 17h10M15 17h6"/>',
+  heart: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.6A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',
+  star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+  cross: '<path d="M6 6l12 12M18 6 6 18"/>',
+  check: '<path d="M4.5 12.5l5 5 10-11"/>',
+  portal: '<ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(90 12 12)"/><ellipse cx="12" cy="12" rx="6" ry="2.6" transform="rotate(90 12 12)"/><ellipse cx="12" cy="12" rx="3" ry="1.2" transform="rotate(90 12 12)"/>',
+  steps: '<path d="M8 3.5c2 0 3 2 3 4.5s-1 4-3 4-3-1.5-3-4 1-4.5 3-4.5zM16 11.5c2 0 3 2 3 4.5s-1 4.5-3 4.5-3-2-3-4.5 1-4.5 3-4.5z"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v2a3 3 0 0 0 4 3M16 6h4v2a3 3 0 0 1-4 3M12 13v4M8 20h8M10 17h4"/>',
+  bird: '<path d="M2.5 11c3-4.5 7-3.5 9.5 1.5 2.5-5 6.5-6 9.5-1.5"/><path d="M12 12.5V17"/>',
+  drop: '<path d="M12 3s6 6 6 11a6 6 0 0 1-12 0c0-5 6-11 6-11z"/>',
+  bubbles: '<circle cx="8" cy="15" r="4.5"/><circle cx="16.5" cy="8.5" r="3.2"/><circle cx="17.5" cy="17" r="2"/>',
+  wind: '<path d="M3 9h10.5a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h6"/>',
+  glass: '<path d="M7 3h10l-1 8a4 4 0 0 1-8 0zM12 15v6M8 21h8"/>',
+  knock: '<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8.5 7 7.5 3.5M12 6V2.5M15.5 7l1-3.5"/>',
+  applause: '<rect x="4.5" y="8" width="5.5" height="12" rx="2.7" transform="rotate(-18 7.3 14)"/><rect x="14" y="8" width="5.5" height="12" rx="2.7" transform="rotate(18 16.8 14)"/><path d="M12 3v3M6 3.5 7.5 6M18 3.5 16.5 6"/>',
+  pop: '<circle cx="12" cy="13" r="6"/><path d="M12 3v3M5 6l2 2M19 6l-2 2M3 13h2.5M18.5 13H21"/>',
+  hat: DRUM_ICONS.hatOpen, snare: DRUM_ICONS.snare, rim: DRUM_ICONS.rim, clap: DRUM_ICONS.clap,
+  tambourine: DRUM_ICONS.tambourine, cowbell: DRUM_ICONS.cowbell, tom: DRUM_ICONS.tomMid,
+};
+const FX_ICON_FOR = {
+  'Syntrumma': 'tom', 'Hög syntrumma': 'tom', 'Syntrumvirvel': 'snare', 'Laser': 'laser', 'Dubbellaser': 'laser', 'Pew pew': 'laser',
+  'Disco-visselpipa': 'whistle', 'Visselpipa': 'whistle', 'Busvissling': 'whistle', 'Sirén': 'siren', 'Dubsirén': 'siren',
+  'Snabb dubsirén': 'siren', 'Stigande sirén': 'siren', 'Sirénpip': 'siren', 'Larm': 'siren', 'Orkesterslag': 'hit',
+  'Stor handklapp': 'clap', 'Handklapp': 'clap', 'Applåd': 'applause', 'Öppen hihat': 'hat', 'Tamburin': 'tambourine',
+  'Koskälla': 'cowbell', 'Uppsvep': 'up', 'Nedsvep': 'down', 'Rymdbubbla': 'bubbles', 'Glitterregn': 'sparkle',
+  'Lufthorn': 'horn', 'Långt lufthorn': 'horn', 'Cykeltuta': 'horn', 'Tåghorn': 'horn', 'Skott': 'bullet', 'Bomb': 'bomb',
+  'Fallande bomb': 'bomb', 'Dubvirvel': 'snare', 'Kantslag': 'rim', 'Fjäderkrasch': 'spring', 'Tillbakaspolning': 'rewind',
+  'Skivskrap': 'record', 'Åska': 'bolt', 'Boing': 'spring', 'Glidflöjt upp': 'up', 'Glidflöjt ner': 'down', 'Plopp': 'pop',
+  'Bubblor': 'bubbles', 'Mynt': 'coin', 'Hopp': 'bounce', 'Kraft': 'powerUp', 'Dörrklocka': 'bell', 'Ta-da': 'sparkle',
+  'Xylofonrusch': 'xylo', 'Ba-dum-tss': 'snare', 'Smäll': 'burst', 'Power-up': 'powerUp', 'Power-down': 'powerDown',
+  'Warp': 'portal', 'Portal': 'portal', 'Explosion': 'burst', 'Radarping': 'radar', 'Dubbelpip': 'beeps', 'Statisk': 'noise',
+  'Robot': 'robot', 'Glitch': 'glitch', 'Extraliv': 'heart', 'Bonus': 'star', 'Game over': 'cross', 'Studs': 'bounce',
+  'Fel': 'cross', 'Val': 'check', 'Plocka upp': 'sparkle', 'Steg': 'steps', 'Seger': 'trophy', 'Fågelsång': 'bird',
+  'Vattendroppe': 'drop', 'Vind': 'wind', 'Telefon': 'phone', 'Väckarklocka': 'alarm', 'Knack': 'knock', 'Glasklang': 'glass',
+};
+
 // GM-nummer -> symbol (de vanligaste; övriga visar namnet)
 const DRUM_ICON_FOR = {
   35: 'kick', 36: 'kick', 37: 'rim', 38: 'snare', 40: 'snare', 39: 'clap',
@@ -583,7 +648,7 @@ const DRUM_ICON_FOR = {
 };
 
 function drumIcon(piece) {
-  if (DRUM_KITS[piece.kit].fx) return ''; // ljudeffekterna visar sina namn
+  if (DRUM_KITS[piece.kit].fx) { const f = FX_ICONS[FX_ICON_FOR[piece.name]]; return f ? drumSvg(f) : ''; } // ljudeffekter utan symbol visar sitt namn
   // 808:s tre congas: låg, mellan, hög
   let id = DRUM_ICON_FOR[piece.gm];
   if (piece.name === 'Mellanconga') id = 'congaMid';
