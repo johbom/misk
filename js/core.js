@@ -127,6 +127,7 @@ const ui = {
   btnShowFx: $('btn-show-fx'),
   btnShowArp: $('btn-show-arp'),
   btnShowBall: $('btn-show-ball'),
+  btnShowPos: $('btn-show-pos'),
   markHide: $('mark-hide'),
   faceRange: $('face-range-store'),
   faceDead: $('face-dead'),

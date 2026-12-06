@@ -173,4 +173,30 @@ function setupPosition() {
   });
   $('pos-hint').hidden = !posOn();
   syncPosOptions();
+  setupPosToggle();
+}
+
+// Snabbknappen Läge: av ↔ senast valda parameter (första gången Filter)
+const POS_LAST_KEY = 'hoverPadsPosLast';
+function posToggleSync() {
+  const b = $('pos-toggle');
+  if (!b) return;
+  b.setAttribute('aria-pressed', String(posOn()));
+  if (posOn()) try { localStorage.setItem(POS_LAST_KEY, posParam()); } catch { /* ingen lagring */ }
+}
+function setupPosToggle() {
+  const b = $('pos-toggle');
+  if (!b) return;
+  b.addEventListener('click', () => {
+    let v = 'off';
+    if (!posOn()) {
+      v = localStorage.getItem(POS_LAST_KEY) || 'filter';
+      if (![...ui.posParam.options].some((o) => o.value === v && !o.disabled)) v = 'filter';
+    }
+    ui.posParam.value = v;
+    ui.posParam.dispatchEvent(new Event('change'));
+    log(t(v === 'off' ? 'Läge på rutan: av' : 'Läge på rutan: på'));
+  });
+  ui.posParam.addEventListener('change', posToggleSync);
+  posToggleSync();
 }
