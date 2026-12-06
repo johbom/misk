@@ -341,14 +341,14 @@ function songRender() {
       return `<div class="song-row${has ? '' : ' off'}"><button type="button" class="song-rl song-aud" data-bit="${bit}" title="${t(dr.name)} – ${t('Lyssna')}" aria-label="${t(dr.name)}" ${has ? '' : 'disabled'}>${ico || t(dr.name)}</button>
         <span class="song-mix"><button type="button" class="song-ms${mix.mute[bit] ? ' on' : ''}" data-mute="${bit}" aria-pressed="${mix.mute[bit]}" title="${t('Tysta')}" aria-label="${t('Tysta')} ${t(dr.name)}">${SONG_ICO.mute}</button><button type="button" class="song-ms solo${mix.solo[bit] ? ' on' : ''}" data-solo="${bit}" aria-pressed="${mix.solo[bit]}" title="${t('Solo')}" aria-label="${t('Solo')} ${t(dr.name)}">${SONG_ICO.solo}</button>
         <input type="range" class="song-lvl" data-bit="${bit}" min="0" max="1" step="0.05" value="${mix.level[bit]}" aria-label="${t('Nivå')} ${t(dr.name)}"></span>${cur.steps.map((m, i) =>
-        `<button type="button" class="song-cell ${grp(i)}${m & (1 << bit) ? ' on' : ''}${i % 4 === 0 ? ' beat' : ''}" data-i="${i}" data-bit="${bit}" aria-pressed="${!!(m & (1 << bit))}" ${has ? '' : 'disabled'}></button>`).join('')}</div>`;
+        `<button type="button" class="song-cell ${grp(i)}${m & (1 << bit) ? ' on' : ''}${i % 4 === 0 ? ' beat' : ''}" data-i="${i}" data-bit="${bit}" aria-pressed="${!!(m & (1 << bit))}" aria-label="${t(dr.name)} ${t('Steg nr')} ${i + 1}" ${has ? '' : 'disabled'}></button>`).join('')}</div>`;
     }).join('');
   } else if (cur) {
     const brush = song.edit.brush;
     const chordBtns = chordPads.map((p, i) => `<button type="button" class="song-brush${brush === i ? ' on' : ''}" data-brush="${i}" style="--cr:${p.chord.color || 'var(--border)'}">${songEsc(p.label())}</button>`).join('');
     grid = `<div class="song-brushes" role="radiogroup" aria-label="${t('Välj ackord att rita med')}">${chordBtns}<button type="button" class="song-brush${brush === -1 ? ' on' : ''}" data-brush="-1">${t('Sudda')}</button></div>
       <div class="song-row"><span class="song-rl">${t('Ackord')}</span>${cur.steps.map((c, i) =>
-    `<button type="button" class="song-cell chord${c >= 0 ? ' on' : ''}${i % 4 === 0 ? ' beat' : ''}" data-i="${i}" style="${c >= 0 && chordPads[c]?.chord.color ? `--cr:${chordPads[c].chord.color}` : ''}">${c >= 0 ? songEsc(songChordLabel(c)) : ''}</button>`).join('')}</div>
+    `<button type="button" class="song-cell chord${c >= 0 ? ' on' : ''}${i % 4 === 0 ? ' beat' : ''}" data-i="${i}" aria-label="${t('Steg nr')} ${i + 1}" style="${c >= 0 && chordPads[c]?.chord.color ? `--cr:${chordPads[c].chord.color}` : ''}">${c >= 0 ? songEsc(songChordLabel(c)) : ''}</button>`).join('')}</div>
       <p class="hint">${t('Välj ett ackord och klicka på stegen där det ska spela. Det klingar tills nästa ackord. Klicka på ett ifyllt steg med samma ackord för att ta bort det.')}</p>`;
   }
   const drumsEd = cur?.kind === 'drums';

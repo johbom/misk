@@ -93,13 +93,22 @@ const fromSlider = (d, s) => {
   return v < 1 ? Number(v.toFixed(3)) : v < 100 ? Number(v.toFixed(2)) : Math.round(v);
 };
 
+// Ljudgrupperna under Ljud: [id, symbol]
+const SYNTH_GROUP_META = {
+  Motor: ['engine', 'engine'], 'Oscillator 1': ['osc1', 'wave'], 'Oscillator 2': ['osc2', 'wave'], Filter: ['filter', 'filter'],
+  Volymkurva: ['env', 'env'], LFO: ['lfo', 'wobble'], Effekter: ['fx', 'sparkle'], FM: ['fm', 'wave'], Wavetable: ['wt', 'wave'],
+  Röst: ['voice', 'voice'], Blås: ['wind', 'wind'], Granulär: ['grain', 'grain'], Vocoder: ['vocoder', 'chart'],
+};
+
 function buildSynthPanel() {
   const root = $('synth-groups');
   let box;
   for (const d of SYNTH_PARAMS) {
     if (d.group) {
       box = document.createElement('fieldset');
-      box.innerHTML = `<legend>${d.group}</legend>`;
+      const g = SYNTH_GROUP_META[d.group];
+      box.innerHTML = `<legend${g ? ` data-icon="${g[1]}"` : ''}>${d.group}</legend>`;
+      if (g) box.id = `synth-g-${g[0]}`; // (id och symbol: hjälptexten hittas även i engelska läget)
       if (d.op) box.dataset.op = d.op;
       if (d.group === 'Effekter') box.id = 'synth-fx'; // flyttas till snabbrutan av Effekter-knappen (js/quick.js)
       root.append(box);
