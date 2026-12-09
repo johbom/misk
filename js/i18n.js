@@ -64,6 +64,14 @@ function setLang(l) {
 const TFH_URL = EN_MODE ? 'https://specialneedstoys.com' : 'https://tfhsensory.se';
 
 const EN = {
+  // ---------- Snabbknapparna Styrning och Verktyg ----------
+  'Styrning: välj hur du spelar': 'Control: choose how you play',
+  'Verktyg: sequencer, Song, effektplatta, boll, läge på rutan och inspelning': 'Tools: sequencer, Song, effects pad, ball, position on the pad and recording',
+  'Verktyg': 'Tools',
+  'Gäller': 'Applies to',
+  'Varje styrsätt har sina egna inställningar i profilen.': 'Each control type has its own settings in the profile.',
+  'Färdiga styrningar. Finjustera under Inställningar → Styrning.': 'Ready-made controls. Fine-tune under Settings → Control.',
+  'Fler inställningar …': 'More settings …',
   // ---------- Sparavyn för presets ----------
   'Spara preset': 'Save preset',
   'Spara som preset: ljud, ackord, inställningar och sidan du står på': 'Save as preset: sound, chords, settings and the page you are on',

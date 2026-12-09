@@ -46,6 +46,7 @@ function refreshAccess() {
   root.classList.toggle('reduce-motion', ui.reduceMotion.checked);
   root.classList.toggle('steppers', ui.steppers.checked);
   root.classList.toggle('show-keys', ui.showKeys.checked);
+  if (typeof syncControlBtn === 'function') syncControlBtn(); // snabbknappen Styrning följer inställningarna
   // Låst spelyta: ljudlistan och Mina presets kan få synas (avancerat)
   document.body.classList.toggle('lock-sound', ui.lockSound.checked);
   document.body.classList.toggle('lock-presets', ui.lockPresets.checked);

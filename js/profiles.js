@@ -367,6 +367,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const pupilWhen = (iso) => (iso ? new Date(iso).toLocaleDateString(document.documentElement.lang === 'en' ? 'en-GB' : 'sv-SE') : '');
 
 function pupilRender() {
+  if (typeof syncControlBtn === 'function') syncControlBtn();
   const list = pupilStore();
   const cur = pupilId();
   // Raden i Mina presets
