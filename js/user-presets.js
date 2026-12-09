@@ -22,6 +22,15 @@ const snapSound = (slot) => {
   return { preset: snd.preset, params: { ...snd.params }, lib: { ...snd.lib } };
 };
 
+const PRESET_TABS = ['notes', 'chords', 'xy'];
+// Sidan som presetet sparas på: den som visas, eller (i Inställningar och liknande) den man senast spelade på
+function presetTab() {
+  const cur = document.body.dataset.tab;
+  if (PRESET_TABS.includes(cur)) return cur;
+  const last = localStorage.getItem('hoverPadsPlayTab');
+  return PRESET_TABS.includes(last) ? last : 'notes';
+}
+
 // Ögonblicksbild av allt som går att ställa in
 function snapshot() {
   const settings = {};
@@ -35,6 +44,7 @@ function snapshot() {
     seq: seqData(), // stegsequencerns mönster
     song: typeof song !== 'undefined' && song.data ? JSON.parse(JSON.stringify(song.data)) : undefined, // Song: mönster, takter, kit, mix
     level: ui.appLevel.value, // Enkel eller Avancerad
+    tab: presetTab(), // sidan man spelade på: Toner, Ackord eller XY
     padSamples: padSetIndices(), // rutorna som har ett eget ljud (själva ljuden sparas med presetet, js/padrec.js)
     // Styrsättet (mus, ögon, kontakt, tangentbord, ansikte, joystick) när en elevprofil är vald; inställningarna för
     // varje styrsätt ligger i profilen (js/profiles.js)
@@ -136,6 +146,15 @@ function loadUserPreset(name) {
   applySnapshot(p.data);
   if (Array.isArray(p.data.padSamples)) padSetLoad(p.name); // rutornas egna ljud (äldre presets saknar det: då behålls de som finns)
   if (p.data.control) pupilSetControl(p.data.control); // elevens inställningar för det styrsättet läggs på (och kameran följer)
+  // Sidan presetet sparades på (äldre presets saknar den: då stannar man där man är). Står man i Inställningar
+  // stannar man där, men Toner/Ackord/XY-knappen går till den sidan nästa gång
+  if (PRESET_TABS.includes(p.data.tab)) {
+    if (PRESET_TABS.includes(document.body.dataset.tab) && document.body.dataset.tab !== p.data.tab) showTab(p.data.tab);
+    else if (!PRESET_TABS.includes(document.body.dataset.tab)) {
+      localStorage.setItem('hoverPadsPlayTab', p.data.tab);
+      if (p.data.tab !== 'xy') localStorage.setItem('hoverPadsPadsTab', p.data.tab);
+    }
+  }
   localStorage.setItem(pupilKey(USER_PRESET_ACTIVE_KEY), p.name);
   renderUserPresets();
   log(`Laddade presetet "${p.name}"`);
