@@ -109,6 +109,93 @@ async function startApp(page) {
       await ctx.close();
     }
 
+    console.log('Preset: sparas allt (ljud, ackord, sequencer, effekter)');
+    {
+      const { ctx, page, errors } = await open(browser, base, { init: { fn: () => localStorage.setItem('hoverPadsLevel', 'advanced') } });
+      try {
+        await startApp(page);
+        // 1) Varje reglage med id ska antingen sparas med presets (SAVED) eller stå här med en anledning.
+        //    Nytt reglage utan någon av delarna misslyckas, så att inget glöms bort.
+        const loose = await page.evaluate(() => {
+          const saved = new Set(SAVED.map((k) => ui[k].id));
+          const exempt = new Set([
+            'up-select', 'preset', 'key-page', 'gp-device-pick', 'lib-search', 'up-name', 'up-show', // val i gränssnittet
+            'app-level', // sparas som level i presetet (testas nedan)
+            'midi-out', 'line-in', // enhet och mikrofon: hör till enheten, inte till ett preset
+            'pad-space-slider', 'seq-bpm', // speglar pad-space och arpBpm
+            'face-savecal', 'pupil-name', 'pupil-template', 'pupil-auto', 'pupil-edit-name', 'pupil-edit-note',
+          ]);
+          const out = [];
+          document.querySelectorAll('input, select, textarea').forEach((e) => {
+            if (!e.id || e.type === 'file' || saved.has(e.id) || exempt.has(e.id)) return;
+            if (e.closest('#synth-groups, #chord-picker') || /^(xy-fx-|face-range-)/.test(e.id)) return; // ljudet, ackorden, XY-effekterna och ansiktsgränserna har egna fält
+            out.push(e.id);
+          });
+          return out;
+        });
+        loose.length ? fail('preset', `reglage som varken sparas med presets eller är undantagna: ${loose.join(', ')}`) : ok('inga reglage utanför presets (utom de undantagna)');
+
+        // 2) Hela ögonblicksbilden (inställningar, ackord, ljud för Toner och Ackord, sequencer) ska komma tillbaka oförändrad
+        const diff = await page.evaluate(() => {
+          const snap = JSON.parse(JSON.stringify(snapshot()));
+          const noise = (o) => JSON.stringify(o);
+          // ändra ljud, ackord, sequencer och XY-effekter
+          const other = Object.keys(SYNTH_PRESETS).find((n) => n !== synthPreset);
+          applySynth(presetParams(other), other);
+          setSlotSound('chords', { preset: other, params: presetParams(other), lib: { name: '', edited: false } });
+          chords = chords.map((c, i) => ({ ...c, root: (c.root + 1 + i) % 12 }));
+          saveChords();
+          if (typeof xyFxSet === 'function') xyFxSet('drive', 0.9);
+          const sq = seqData(); (sq.patterns || sq.pattern || []).length; // (formen får vara vad som helst)
+          if (typeof ui.seqSteps !== 'undefined') ui.seqSteps.value = ui.seqSteps.value === '16' ? '8' : '16';
+          ui.appLevel.value = ui.appLevel.value === 'advanced' ? 'simple' : 'advanced'; ui.appLevel.dispatchEvent(new Event('change'));
+          applySnapshot(snap);
+          const after = JSON.parse(JSON.stringify(snapshot()));
+          const bad = [];
+          for (const k of Object.keys(snap)) if (noise(snap[k]) !== noise(after[k])) bad.push(k);
+          return bad;
+        });
+        diff.length ? fail('preset', `följer inte med tillbaka: ${diff.join(', ')}`) : ok('ljud, ackord, sequencer och inställningar kommer tillbaka oförändrade');
+
+        // 3) Sparat under ett namn och inläst igen (som användaren gör det)
+        const viaStore = await page.evaluate(() => {
+          const before = JSON.stringify(snapshot());
+          storeUserPreset('Testpreset');
+          const other = Object.keys(SYNTH_PRESETS).find((n) => n !== synthPreset);
+          applySynth(presetParams(other), other);
+          loadUserPreset('Testpreset');
+          return before === JSON.stringify(snapshot());
+        });
+        viaStore ? ok('Spara och Ladda ger samma uppsättning') : fail('preset', 'ett sparat preset ger inte samma uppsättning när det läses in');
+        // 4) Rutornas egna (inspelade) ljud följer presetet
+        const samples = await page.evaluate(async () => {
+          const mk = (n) => Float32Array.from({ length: n }, (_, i) => Math.sin(i / 20) * 0.5);
+          padSetSample(notePads[0], [mk(4410)], 22050, 'Prov A');
+          padSetSample(notePads[2], [mk(2205), mk(2205)], 22050, 'Prov B');
+          storeUserPreset('Ljudpreset');
+          await new Promise((r) => setTimeout(r, 300));
+          // ta bort allt, lägg ett annat ljud på en annan ruta och ladda presetet
+          notePads.forEach((p) => { p.sample = null; p.sampleName = ''; });
+          padSetSample(notePads[3], [mk(1000)], 22050, 'Fel');
+          loadUserPreset('Ljudpreset');
+          await new Promise((r) => setTimeout(r, 500));
+          const has = (i) => !!notePads[i].sample;
+          const res = { a: has(0), b: has(2), c: has(3), name: notePads[0].sampleName, ch: notePads[2].sample?.numberOfChannels };
+          // genom en fil: paketera, ta bort, läs in
+          const packed = await padSetPack('Ljudpreset', '');
+          const idx = await padSetUnpack('Fil', '', packed);
+          res.file = idx.join(',');
+          res.junk = (await padSetUnpack('Skräp', '', { 0: { sr: 1, ch: ['x'] }, 99: { sr: 22050, ch: ['AAAA'] } })).length;
+          return res;
+        });
+        samples.a && samples.b && !samples.c && samples.name === 'Prov A' && samples.ch === 2 && samples.file === '0,2' && samples.junk === 0
+          ? ok('rutornas inspelade ljud följer presetet (och filen, med kontroll av skräp)')
+          : fail('preset', `rutornas ljud: ${JSON.stringify(samples)}`);
+        errors.length && fail('preset', errors[0]);
+      } catch (e) { fail('preset', String(e.message).split('\n')[0]); }
+      await ctx.close();
+    }
+
     console.log('Engelska');
     {
       const { ctx, page, errors } = await open(browser, base, { lang: 'en', init: { fn: () => localStorage.setItem('hoverPadsLevel', 'advanced') } });

@@ -33,6 +33,12 @@ function snapshot() {
     synth: snapSound('notes'), // Toner
     synthChords: snapSound('chords'), // Ackord (eget ljud)
     seq: seqData(), // stegsequencerns mönster
+    song: typeof song !== 'undefined' && song.data ? JSON.parse(JSON.stringify(song.data)) : undefined, // Song: mönster, takter, kit, mix
+    level: ui.appLevel.value, // Enkel eller Avancerad
+    padSamples: padSetIndices(), // rutorna som har ett eget ljud (själva ljuden sparas med presetet, js/padrec.js)
+    // Styrsättet (mus, ögon, kontakt, tangentbord, ansikte, joystick) när en elevprofil är vald; inställningarna för
+    // varje styrsätt ligger i profilen (js/profiles.js)
+    ...(pupilCur() ? { control: pupilCur().control } : {}),
   };
 }
 
@@ -60,6 +66,16 @@ function applySnapshot(data) {
   // Stegsequencerns mönster (äldre presets saknar det: då behålls det som finns)
   if (data.seq) { seqStopAll(); applySeqData(data.seq); saveSeq(); }
   else { seqCfgFromControls(); saveSeq(); } // äldre: samma steg, notvärde och tonlängd på båda sidorna
+
+  // Song (äldre presets saknar den: då behålls den som finns)
+  const sg = data.song && typeof songClean === 'function' ? songClean(JSON.parse(JSON.stringify(data.song))) : null;
+  if (sg) {
+    songStop();
+    song.data = sg;
+    songSave();
+    songSync();
+    if (songOpen()) songRender();
+  }
 
   // Ackord
   if (isChordList(data.chords)) {
@@ -95,6 +111,12 @@ function applySnapshot(data) {
   ballSync(); // bollen (js/ball.js)
   syncQuick(); // snabbknapparna formation och tonart
   syncKeyState(); // presetets ackord hör redan till dess tonart
+  // Enkel eller Avancerad (äldre presets saknar det: då behålls det som gäller). Sist, så att den enkla versionens
+  // begränsningar (sequencern av m.m.) läggs på det som just lästs in.
+  if ((data.level === 'simple' || data.level === 'advanced') && ui.appLevel.value !== data.level) {
+    ui.appLevel.value = data.level;
+    ui.appLevel.dispatchEvent(new Event('change'));
+  }
 }
 
 function describe(data) {
@@ -103,7 +125,8 @@ function describe(data) {
   const chordList = (data.chords || []).slice(0, n).map(chordName).join(' ');
   const sound = data.synth?.preset in SYNTH_PRESETS ? data.synth.preset
     : data.synth?.lib?.name || 'eget ljud';
-  return `${chordList} · ${FORMATIONS[s.formation] || ''} · ${sound}`;
+  const ctl = data.control && PUPIL_TYPE_INFO[data.control] ? ` · ${t(PUPIL_TYPE_INFO[data.control][1])}` : '';
+  return `${chordList} · ${FORMATIONS[s.formation] || ''} · ${sound}${ctl}`;
 }
 
 // Laddar ett sparat preset med namn
@@ -111,6 +134,8 @@ function loadUserPreset(name) {
   const p = loadUserPresets().find((q) => q.name === name);
   if (!p) return;
   applySnapshot(p.data);
+  if (Array.isArray(p.data.padSamples)) padSetLoad(p.name); // rutornas egna ljud (äldre presets saknar det: då behålls de som finns)
+  if (p.data.control) pupilSetControl(p.data.control); // elevens inställningar för det styrsättet läggs på (och kameran följer)
   localStorage.setItem(pupilKey(USER_PRESET_ACTIVE_KEY), p.name);
   renderUserPresets();
   log(`Laddade presetet "${p.name}"`);
@@ -184,6 +209,7 @@ function renderUserPresets() {
     row.querySelector('.up-del').addEventListener('click', async () => {
       if (!await askConfirm(`Ta bort presetet "${p.name}"?`, 'Ta bort')) return;
       saveUserPresets(loadUserPresets().filter((q) => q.name !== p.name));
+      padSetDelete(p.name, pupilId());
       renderUserPresets();
       log(`Tog bort presetet "${p.name}"`);
     });
@@ -198,15 +224,18 @@ function storeUserPreset(name) {
   if (i >= 0) list[i] = entry;
   else list.push(entry);
   saveUserPresets(list);
+  padSetSave(name); // rutornas ljud hör till presetet
   localStorage.setItem(pupilKey(USER_PRESET_ACTIVE_KEY), name);
   renderUserPresets();
   log(`Sparade presetet "${name}"`);
 }
 
-function exportUserPresets() {
+async function exportUserPresets() {
   const list = loadUserPresets();
   if (!list.length) { log('Det finns inga presets att exportera.'); return; }
-  const blob = new Blob([JSON.stringify({ app: 'hover-pads', v: 1, presets: list }, null, 2)],
+  const withSamples = [];
+  for (const p of list) { const samples = await padSetPack(p.name, pupilId()); withSamples.push(samples ? { ...p, samples } : p); } // med rutornas ljud
+  const blob = new Blob([JSON.stringify({ app: 'hover-pads', v: 1, presets: withSamples }, null, 2)],
     { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -221,7 +250,13 @@ async function importUserPresets(file) {
     const incoming = (Array.isArray(json) ? json : json.presets || []).filter((p) => p && p.name && p.data);
     if (!incoming.length) throw new Error('inga presets');
     const list = loadUserPresets();
-    for (const p of incoming) {
+    for (const raw of incoming) {
+      const { samples, ...p } = raw;
+      if (samples && p.data && typeof p.data === 'object') { // rutornas ljud ur filen
+        const idx = await padSetUnpack(p.name, pupilId(), samples);
+        if (idx.length) p.data.padSamples = idx;
+        else delete p.data.padSamples;
+      } else if (p.data && typeof p.data === 'object') delete p.data.padSamples; // utan ljud i filen: rutornas nuvarande behålls
       const i = list.findIndex((q) => q.name === p.name);
       if (i >= 0) list[i] = p;
       else list.push(p);

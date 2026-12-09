@@ -164,3 +164,87 @@ function setupPadRec() {
   padRecSync();
   padLoadSamples();
 }
+
+// ---------- Rutornas ljud följer presets ----------
+// Ett preset sparar vilka rutor som har ett ljud (padSamples i presetet) och själva ljuden i IndexedDB under
+// padset:<profil>:<presetnamn>. Laddar man presetet blir rutornas ljud de som sparades med det.
+const padSetKey = (name, id = pupilId()) => `padset:${id}:${name}`;
+const padSetIndices = () => notePads.map((p, i) => (p.sample ? i : -1)).filter((i) => i >= 0);
+
+function padSetCollect() {
+  const set = {};
+  notePads.forEach((pad, i) => {
+    if (!pad.sample) return;
+    const chans = Array.from({ length: Math.min(2, pad.sample.numberOfChannels) }, (_, k) => pad.sample.getChannelData(k).slice());
+    set[i] = { sr: pad.sample.sampleRate, chans, name: pad.sampleName };
+  });
+  return set;
+}
+async function padSetSave(name) {
+  const set = padSetCollect();
+  if (Object.keys(set).length) await micSave(padSetKey(name), set);
+  else await micDelete(padSetKey(name));
+}
+// Rutornas ljud blir de som hör till presetet (rutor utan ljud i presetet tappar sitt)
+async function padSetLoad(name) {
+  const set = (await micLoad(padSetKey(name))) || {};
+  for (let i = 0; i < 24; i++) {
+    if (set[i]) continue;
+    padRec.pending.delete(i);
+    const pad = notePads[i];
+    if (pad?.sample) { pad.sample = null; pad.sampleName = ''; renderNotePad(pad); }
+    micDelete(`pad${i}`);
+  }
+  for (const [k, v] of Object.entries(set)) {
+    const i = Number(k);
+    if (!(i >= 0 && i < 24) || !v?.chans?.length) continue;
+    if (audioCtx && notePads[i]) padSetSample(notePads[i], v.chans, v.sr, v.name || t('Inspelning'));
+    else padRec.pending.set(i, v);
+    micSave(`pad${i}`, v);
+  }
+}
+const padSetDelete = (name, id) => micDelete(padSetKey(name, id));
+
+// Till och från filer: 16 bitar, base64
+function padB64(f32) {
+  const i16 = new Int16Array(f32.length);
+  for (let i = 0; i < f32.length; i++) i16[i] = Math.max(-1, Math.min(1, f32[i])) * 32767;
+  const u8 = new Uint8Array(i16.buffer);
+  let s = '';
+  for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function padFromB64(b64) {
+  const s = atob(b64);
+  const u8 = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i);
+  const i16 = new Int16Array(u8.buffer, 0, u8.length >> 1);
+  const f = new Float32Array(i16.length);
+  for (let i = 0; i < i16.length; i++) f[i] = i16[i] / 32767;
+  return f;
+}
+async function padSetPack(name, id) {
+  const set = await micLoad(padSetKey(name, id));
+  if (!set) return null;
+  const out = {};
+  for (const [i, v] of Object.entries(set)) if (v?.chans?.length) out[i] = { sr: v.sr, name: String(v.name || ''), ch: v.chans.map(padB64) };
+  return Object.keys(out).length ? out : null;
+}
+// Läser in ljud ur en fil (kontrollerar form och storlek) och returnerar rutnumren
+async function padSetUnpack(name, id, packed) {
+  if (!packed || typeof packed !== 'object') return [];
+  const set = {};
+  for (const [k, v] of Object.entries(packed).slice(0, 24)) {
+    const i = Number(k);
+    if (!(i >= 0 && i < 24) || !v || !Array.isArray(v.ch) || !v.ch.length || v.ch.length > 2) continue;
+    const sr = Number(v.sr);
+    if (!(sr >= 8000 && sr <= 96000)) continue;
+    try {
+      const chans = v.ch.map((b) => (typeof b === 'string' && b.length < 2.5e6 ? padFromB64(b) : null));
+      if (chans.some((c) => !c || !c.length || c.length > sr * 12)) continue;
+      set[i] = { sr, chans, name: String(v.name || '').slice(0, 60) };
+    } catch { /* trasig ljuddata */ }
+  }
+  if (Object.keys(set).length) await micSave(padSetKey(name, id), set);
+  return Object.keys(set).map(Number);
+}

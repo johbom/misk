@@ -954,11 +954,11 @@ function faceRangeRender() {
   if ($('face-range-reset')) $('face-range-reset').disabled = !ui.faceRange.value;
 }
 
-function faceCalSaved() { try { return JSON.parse(localStorage.getItem(FACE_CAL_KEY) || 'null'); } catch { return null; } }
+function faceCalSaved() { try { return JSON.parse(localStorage.getItem(pupilKey(FACE_CAL_KEY)) || 'null'); } catch { return null; } }
 function faceCalStore() {
   if (!$('face-savecal').checked) return;
   const neutral = face.fc?.calibrated ? face.fc.getNeutral() : (faceCalSaved()?.neutral ?? null);
-  try { localStorage.setItem(FACE_CAL_KEY, JSON.stringify({ neutral, t: Date.now() })); } catch { /* ingen lagring */ }
+  try { localStorage.setItem(pupilKey(FACE_CAL_KEY), JSON.stringify({ neutral, t: Date.now() })); } catch { /* ingen lagring */ }
 }
 function faceCalLoad() {
   const c = faceCalSaved();
@@ -1116,7 +1116,7 @@ function setupFace() {
   $('face-savecal').checked = !!faceCalSaved();
   $('face-savecal').addEventListener('change', () => {
     if ($('face-savecal').checked) faceCalStore();
-    else { try { localStorage.removeItem(FACE_CAL_KEY); } catch { /* ingen lagring */ } }
+    else { try { localStorage.removeItem(pupilKey(FACE_CAL_KEY)); } catch { /* ingen lagring */ } }
   });
   $('face-suggest-gp').addEventListener('click', () => {
     faceReleaseAll();

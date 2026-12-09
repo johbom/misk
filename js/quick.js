@@ -18,6 +18,16 @@ function setupQuick() {
     if (quick.open && !e.target.closest('#quick-pop, .quick-btn, #arp-toggle, #seq-toggle, #fxpad-toggle, #ball-toggle, #ball-layer, #seq-settings')) closeQuick();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeQuick(); });
+  // Vrids enheten medan rutan är öppen flyttas knapparna: rutan följer med (iPhone anger rätt storlek först en stund efter vridningen)
+  let placeTimer = 0;
+  const replace = () => {
+    if (!quick.open) return;
+    placeQuick();
+    clearTimeout(placeTimer);
+    placeTimer = setTimeout(() => quick.open && placeQuick(), 350);
+  };
+  addEventListener('resize', replace);
+  addEventListener('orientationchange', replace);
   [ui.formation, ui.root, ui.scale].forEach((el) => el.addEventListener('change', syncQuick));
   syncQuick();
 }

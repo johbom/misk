@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Hover Pads" />
   <meta name="theme-color" content="#12131a" />
   <title>Hover Pads – ljud &amp; MIDI</title>
-  <link rel="stylesheet" href="css/style.css?v=286" />
+  <link rel="stylesheet" href="css/style.css?v=291" />
   <script>
     // Visa fel direkt på skärmen (t.ex. på iPhone där konsolen inte syns)
     // Gick en av appens filer inte att hämta (nätet svek, eller uppdatering mitt i)? Då saknas delar av appen
@@ -50,7 +50,7 @@
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
   <!-- Språk: svenska eller engelska (översätter sidan när den körs) -->
-  <script src="js/i18n.js?v=286"></script>
+  <script src="js/i18n.js?v=291"></script>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -461,14 +461,13 @@
         <p class="hint" data-i18n="pos-short">Rutans läge, där pekaren är medan rutan låter, styr ljudet.</p>
         <details class="more"><summary>Hur räknas läget?</summary>
         <p class="hint" data-i18n="pos-hint">Rör pekaren över rutan medan den låter.
-          <strong>Rutnät och Bikupa:</strong> från nederkanten och uppåt.
-          <strong>Cirkel, Ring och Båge:</strong> från innerkanten (mot mitten) och utåt.
-          <strong>Strängar:</strong> längs strängen på Toner, tvärs över på Ackord.
-          <strong>Voicing</strong> (bara Ackord): rutan delas i band – nederst grundläge, sedan 1:a, 2:a (och 3:e) omvändning,
-          öppen och drop 2 överst. Glider du till ett annat band medan ackordet låter byts voicingen; toner som finns i båda ligger kvar.
-          <strong>Ljudmotorns egna</strong> val följer vald motor, t.ex. wavetable-position (Wavetable),
-          modulationsdjup (FM), vokal (Röst) eller blåstryck (Blås).
-          Med MIDI skickas samma sak: CC74 (filter), CC11 (volym), CC1 (vibrato), CC2 och CC71 (motorns egna) eller pitch bend.</p>
+          <strong>Rutnät och Bikupa:</strong> nerifrån och upp.
+          <strong>Cirkel, Ring och Båge:</strong> inifrån och ut.
+          <strong>Strängar:</strong> längs strängen (Toner), tvärs över (Ackord).
+          <strong>Voicing</strong> (Ackord): rutan delas i band, grundläge nederst och sedan 1:a, 2:a (3:e) omvändning, öppen och drop 2.
+          Byter du band medan ackordet låter byts voicingen.
+          <strong>Ljudmotorns egna</strong> val följer motorn: wavetable-position, modulationsdjup (FM), vokal (Röst), blåstryck (Blås).
+          MIDI: CC74 (filter), CC11 (volym), CC1 (vibrato), CC2 och CC71 (motorns egna) eller pitch bend.</p>
         </details>
         </div>
       </fieldset>
@@ -953,6 +952,12 @@
           <button type="submit" class="primary">Spara profil</button>
         </form>
         <label class="check"><input type="checkbox" id="pupil-auto" /> <span>Spara ändringar automatiskt<small>Ändrar du styrning eller visning medan en profil är vald sparas det i profilen. Av: eleven börjar alltid som profilen sparades.</small></span></label>
+        <!-- Styrsätt för den valda profilen: sparas med varje preset; inställningarna för varje styrsätt ligger i profilen -->
+        <div id="pupil-control" hidden>
+          <h4 id="pupil-control-title">Styrsätt just nu</h4>
+          <p class="hint">Sparas med varje preset du skapar. Inställningarna för varje styrsätt (ögon, kontakt, ansikte, kalibrering …) ligger i profilen och gäller alla preset.</p>
+          <div id="pupil-control-btns" class="pupil-opts" role="radiogroup" aria-labelledby="pupil-control-title"></div>
+        </div>
         <div id="pupil-list"></div>
         <div class="row up-file">
           <button type="button" id="pupil-export">Exportera alla profiler till fil</button>
@@ -1135,7 +1140,7 @@
         lovet i webbläsarens inställningar – resten av appen fungerar ändå. Mikrofonen är på bara medan inspelningen pågår
         (högst 10 sekunder) och stängs direkt efteråt; appen lyssnar aldrig i bakgrunden. Telefonen eller webbläsaren visar
         när mikrofonen är på. Inspelningen stannar på enheten: den laddas inte upp och skickas inte till TFH eller någon
-        annan, och den följer inte med i presets eller exporterade presetfiler. Den finns kvar tills du tar bort den
+        annan. Sparar du ett preset följer inspelningarna på rutorna med det, även i exporterade presetfiler. Den finns kvar tills du tar bort den
         (<em>✕ Ta bort</em> på Toner, en ny inspelning, eller <em>Radera sparade uppgifter</em> nedan).</li>
       <li><strong>Kameran – bara för ansiktsstyrning, och bara när du slår på den:</strong> under Inställningar → Styrning → Ansikte kan du styra appen med ansiktet. Först då frågar webbläsaren om lov att använda kameran. Bilden bearbetas helt på enheten, av en modell som följer med appen; den sparas inte, spelas inte in och skickas inte till TFH eller någon annan. Kameran stängs när du slår av funktionen eller när appen döljs. Om du själv slår på Spara kalibreringen sparas några tal om ditt neutrala ansikte (ingen bild) på enheten tills du slår av det. Ögonstyrning sköts av enhetens eget ögonstyrningssystem, som en vanlig muspekare – appen ser bara var pekaren är och sparar det inte.</li>
       <li><strong>MIDI:</strong> ansluter du ett MIDI-instrument frågar webbläsaren först om lov. Tonerna går bara till dina
@@ -1219,52 +1224,52 @@
     <p id="log" aria-live="off" data-kind="file-hint">Dra en ljudfil (wav/mp3) till en ruta på sidan Toner för att byta dess ljud.</p>
   </footer>
 
-  <script src="js/synth.js?v=286"></script>
-  <script src="js/fm-library.js?v=286"></script>
-  <script src="js/pm-library.js?v=286"></script>
-  <script src="js/wt-library.js?v=286"></script>
-  <script src="js/vwg-library.js?v=286"></script>
-  <script src="js/lib-levels.js?v=286"></script>
-  <script src="js/sound-library.js?v=286"></script>
-  <script src="js/layout.js?v=286"></script>
-  <script src="js/core.js?v=286"></script>
-  <script src="js/audio.js?v=286"></script>
-  <script src="js/drums.js?v=286"></script>
-  <script src="js/fx.js?v=286"></script>
-  <script src="js/pads.js?v=286"></script>
-  <script src="js/osc.js?v=286"></script>
-  <script src="js/arp.js?v=286"></script>
-  <script src="js/seq.js?v=286"></script>
-  <script src="js/song.js?v=286"></script>
-  <script src="js/help.js?v=286"></script>
-  <script src="js/xy.js?v=286"></script>
-  <script src="js/vibrato.js?v=286"></script>
-  <script src="js/position.js?v=286"></script>
-  <script src="js/notes.js?v=286"></script>
-  <script src="js/chords.js?v=286"></script>
-  <script src="js/sound.js?v=286"></script>
-  <script src="js/view.js?v=286"></script>
-  <script src="js/controls.js?v=286"></script>
-  <script src="js/access.js?v=286"></script>
-  <script src="js/settings.js?v=286"></script>
-  <script src="js/profiles.js?v=286"></script>
-  <script src="js/user-presets.js?v=286"></script>
-  <script src="js/wizard.js?v=286"></script>
-  <script src="js/quick.js?v=286"></script>
-  <script src="js/pwa.js?v=286"></script>
-  <script src="js/micrec.js?v=286"></script>
-  <script src="js/livein.js?v=286"></script>
-  <script src="js/fxpad.js?v=286"></script>
-  <script src="js/xyfx.js?v=286"></script>
-  <script src="js/xyrec.js?v=286"></script>
-  <script src="js/padrec.js?v=286"></script>
-  <script src="js/ball.js?v=286"></script>
-  <script src="js/gamepad.js?v=286"></script>
-  <script src="js/facemask.js?v=286"></script>
-  <script src="js/face.js?v=286"></script>
-  <script src="js/eyetest.js?v=286"></script>
-  <script src="js/wakelock.js?v=286"></script>
-  <script src="js/shortcuts.js?v=286"></script>
-  <script src="js/main.js?v=286"></script>
+  <script src="js/synth.js?v=291"></script>
+  <script src="js/fm-library.js?v=291"></script>
+  <script src="js/pm-library.js?v=291"></script>
+  <script src="js/wt-library.js?v=291"></script>
+  <script src="js/vwg-library.js?v=291"></script>
+  <script src="js/lib-levels.js?v=291"></script>
+  <script src="js/sound-library.js?v=291"></script>
+  <script src="js/layout.js?v=291"></script>
+  <script src="js/core.js?v=291"></script>
+  <script src="js/audio.js?v=291"></script>
+  <script src="js/drums.js?v=291"></script>
+  <script src="js/fx.js?v=291"></script>
+  <script src="js/pads.js?v=291"></script>
+  <script src="js/osc.js?v=291"></script>
+  <script src="js/arp.js?v=291"></script>
+  <script src="js/seq.js?v=291"></script>
+  <script src="js/song.js?v=291"></script>
+  <script src="js/help.js?v=291"></script>
+  <script src="js/xy.js?v=291"></script>
+  <script src="js/vibrato.js?v=291"></script>
+  <script src="js/position.js?v=291"></script>
+  <script src="js/notes.js?v=291"></script>
+  <script src="js/chords.js?v=291"></script>
+  <script src="js/sound.js?v=291"></script>
+  <script src="js/view.js?v=291"></script>
+  <script src="js/controls.js?v=291"></script>
+  <script src="js/access.js?v=291"></script>
+  <script src="js/settings.js?v=291"></script>
+  <script src="js/profiles.js?v=291"></script>
+  <script src="js/user-presets.js?v=291"></script>
+  <script src="js/wizard.js?v=291"></script>
+  <script src="js/quick.js?v=291"></script>
+  <script src="js/pwa.js?v=291"></script>
+  <script src="js/micrec.js?v=291"></script>
+  <script src="js/livein.js?v=291"></script>
+  <script src="js/fxpad.js?v=291"></script>
+  <script src="js/xyfx.js?v=291"></script>
+  <script src="js/xyrec.js?v=291"></script>
+  <script src="js/padrec.js?v=291"></script>
+  <script src="js/ball.js?v=291"></script>
+  <script src="js/gamepad.js?v=291"></script>
+  <script src="js/facemask.js?v=291"></script>
+  <script src="js/face.js?v=291"></script>
+  <script src="js/eyetest.js?v=291"></script>
+  <script src="js/wakelock.js?v=291"></script>
+  <script src="js/shortcuts.js?v=291"></script>
+  <script src="js/main.js?v=291"></script>
 </body>
 </html>

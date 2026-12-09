@@ -19,14 +19,72 @@ const PUPIL_KEYS = ['playOn', 'dwell', 'releaseDelay', 'lockout', 'hitSlop', 'sh
   'gpDead', 'keepAwake', 'gpDevice', 'playMode', 'padSpace', 'vibrato', 'noteLength'];
 const pupilKeys = () => PUPIL_KEYS.filter((k) => SAVED.includes(k) && ui[k]);
 
+// Styrsätt: ett preset bär vilket styrsätt som gäller, och inställningarna för varje styrsätt ligger i profilen
+// (så de gäller likadant i alla preset). Varje styrsätt har några inställningsgrupper.
+const PUPIL_GROUPS = {
+  pointer: ['playOn', 'dwell', 'releaseDelay', 'lockout', 'hitSlop', 'showPointer', 'dwellClick'],
+  switch: ['scanMode', 'scanSpeed', 'switch1Key', 'switch2Key'],
+  keys: ['noteKeys', 'chordKeys', 'showKeys', 'shortcutKeys'],
+  face: ['faceMap', 'faceShow', 'faceMask', 'faceFigure', 'faceChar', 'faceSkin', 'faceHair', 'faceShirt', 'faceOpacity', 'faceHud', 'faceHidePads', 'faceRange', 'faceDead'],
+  pad: ['faceMap', 'gpDead', 'gpDevice'],
+};
+const PUPIL_TYPES = { mouse: ['pointer'], eyes: ['pointer'], switch: ['switch'], keys: ['keys'], face: ['face'], gamepad: ['pad'] };
+const PUPIL_TYPE_INFO = { mouse: ['pointer', 'Mus eller touch'], eyes: ['eye', 'Ögon'], switch: ['switch', 'Kontakt'], keys: ['keyboard', 'Tangentbord'], face: ['face', 'Ansikte'], gamepad: ['gamepad', 'Joystick'] };
+const PUPIL_GROUP_KEYS = new Set(Object.values(PUPIL_GROUPS).flat());
+const pupilTypeKeys = (type) => [...new Set((PUPIL_TYPES[type] || []).flatMap((g) => PUPIL_GROUPS[g]))].filter((k) => SAVED.includes(k) && ui[k]);
+const pupilCommonKeys = () => pupilKeys().filter((k) => !PUPIL_GROUP_KEYS.has(k));
+
+// Grundvärdena som sidan har när inget är ändrat (för det som hör till ett annat styrsätt än det som gäller)
+const PUPIL_DEFAULTS = (() => {
+  const d = {};
+  for (const k of PUPIL_KEYS) {
+    const el = ui[k];
+    if (!el || !SAVED.includes(k)) continue;
+    if (el.type === 'checkbox') d[k] = el.defaultChecked;
+    else if (el.tagName === 'SELECT') d[k] = ([...el.options].find((o) => o.defaultSelected) || el.options[0])?.value ?? '';
+    else d[k] = el.defaultValue !== '' ? el.defaultValue : el.value;
+  }
+  return d;
+})();
+
+// Vilket styrsätt som verkar gälla av inställningarna (för profiler som sparades innan styrsätten fanns)
+function pupilInfer(s) {
+  const g = (k) => (s && k in s ? s[k] : PUPIL_DEFAULTS[k]);
+  if (g('scanMode') && g('scanMode') !== 'off') return 'switch';
+  let rows = [];
+  try { rows = JSON.parse(g('faceMap') || '[]'); } catch { /* skadat */ }
+  if (Array.isArray(rows) && rows.some((r) => r && typeof FACE_SRC !== 'undefined' && faceFamily(r.src) === 'face')) return 'face';
+  if (Array.isArray(rows) && rows.some((r) => r && typeof FACE_SRC !== 'undefined' && faceFamily(r.src) === 'gamepad')) return 'gamepad';
+  if (g('playOn') === 'click' || [g('dwell'), g('releaseDelay'), g('lockout'), g('hitSlop'), g('dwellClick')].some((v) => Number(v) > 0)) return 'eyes';
+  return 'mouse';
+}
+// Grundinställningar för ett styrsätt som eleven inte ställt in än: de färdiga profilerna under Styrning → Snabbval
+function pupilTypeDefaults(type) {
+  const q = { mouse: 'Standard', eyes: 'Ögon – spela', switch: 'Kontakt' }[type];
+  const a = typeof ACCESS_PROFILES !== 'undefined' && ACCESS_PROFILES.find((x) => x.name === q);
+  const out = {};
+  for (const k of pupilTypeKeys(type)) out[k] = a && k in a.set ? a.set[k] : PUPIL_DEFAULTS[k];
+  if (type === 'keys' && 'showKeys' in out) out.showKeys = true;
+  return out;
+}
+
 let pupilApplying = false; // true medan en profils inställningar läggs på (då släpps de igenom)
 let pupilTimer = 0;
 
 function pupilStore() {
   try {
     const d = JSON.parse(localStorage.getItem(PUPIL_STORE));
-    return d && Array.isArray(d.list) ? d.list.filter((p) => p && p.id && typeof p.name === 'string') : [];
+    return d && Array.isArray(d.list) ? d.list.filter((p) => p && p.id && typeof p.name === 'string').map(pupilMigrate) : [];
   } catch { return []; }
+}
+// Profiler från innan styrsätten fanns har alla inställningar i en lista: dela upp dem
+function pupilMigrate(p) {
+  if (p.controls && typeof p.controls === 'object' && PUPIL_TYPES[p.control]) return p;
+  const s = p.settings || {};
+  const type = PUPIL_TYPES[p.control] ? p.control : pupilInfer(s);
+  const common = {}; const grp = {};
+  for (const [k, v] of Object.entries(s)) (PUPIL_GROUP_KEYS.has(k) ? grp : common)[k] = v;
+  return { ...p, settings: common, controls: { ...(p.controls || {}), [type]: grp }, control: type };
 }
 const pupilSave = (list) => localStorage.setItem(PUPIL_STORE, JSON.stringify({ v: 1, list }));
 const pupilId = () => {
@@ -47,10 +105,14 @@ const pupilPresetCount = (id) => {
 };
 
 // Aktuella styrinställningar (och version) som profilens innehåll
-function pupilCapture() {
+const pupilVal = (k) => (ui[k].type === 'checkbox' ? ui[k].checked : ui[k].value);
+function pupilCapture(prev = null) {
   const settings = {};
-  for (const k of pupilKeys()) settings[k] = ui[k].type === 'checkbox' ? ui[k].checked : ui[k].value;
-  return { settings, level: ui.appLevel.value };
+  for (const k of pupilCommonKeys()) settings[k] = pupilVal(k);
+  const cur = prev && PUPIL_TYPES[prev.control] ? prev.control : pupilInfer(Object.fromEntries(pupilKeys().map((k) => [k, pupilVal(k)])));
+  const controls = { ...(prev?.controls || {}) };
+  controls[cur] = Object.fromEntries(pupilTypeKeys(cur).map((k) => [k, pupilVal(k)])); // bara det som gäller nu
+  return { settings, controls, control: cur, level: ui.appLevel.value };
 }
 
 // Sparar det som är inställt nu i den valda profilen (om den ska följa med ändringar)
@@ -60,7 +122,7 @@ function pupilFlush(force = false) {
   const list = pupilStore();
   const p = list.find((q) => q.id === pupilId());
   if (!p || !(force || pupilAuto())) return;
-  Object.assign(p, pupilCapture());
+  Object.assign(p, pupilCapture(p));
   pupilSave(list);
 }
 function pupilAutosave() {
@@ -69,10 +131,19 @@ function pupilAutosave() {
   pupilTimer = setTimeout(pupilFlush, 400);
 }
 
+// Inställningarna som gäller för profilen med dess styrsätt: det gemensamma, det som hör till styrsättet, och grundvärden för resten
+function pupilSettingsFor(p) {
+  const type = PUPIL_TYPES[p.control] ? p.control : 'mouse';
+  const out = {};
+  for (const k of PUPIL_GROUP_KEYS) if (k in PUPIL_DEFAULTS) out[k] = PUPIL_DEFAULTS[k]; // grundvärden för alla grupper (t.ex. kontakten av)
+  Object.assign(out, pupilTypeDefaults(type), (p.controls || {})[type] || {}, p.settings || {});
+  return out;
+}
+
 // Lägger profilens inställningar på appen
 function pupilApply(p) {
   const d = snapshot(); // allt som är inställt nu (med styrningen, eftersom pupilApplying släpper igenom den)
-  Object.assign(d.settings, p.settings || {});
+  Object.assign(d.settings, pupilSettingsFor(p));
   pupilApplying = true;
   try {
     applySnapshot(d);
@@ -81,6 +152,40 @@ function pupilApply(p) {
       ui.appLevel.dispatchEvent(new Event('change'));
     }
   } finally { pupilApplying = false; }
+}
+
+// Kameran följer styrsättet: av om det saknas ansiktskopplingar, på om det finns (ett klick har just gjorts)
+function pupilCamera() {
+  const wantFace = faceRows().some((r) => faceFamily(r.src) === 'face');
+  if (!wantFace && face.on) faceStop();
+  else if (wantFace && !face.on && !face.busy && !$('face-toggle').disabled) faceStart();
+}
+
+// Byter styrsätt för den valda profilen (ett preset kan ha ett annat än det som gäller nu)
+function pupilSetControl(type) {
+  const cur = pupilCur();
+  if (!cur || !PUPIL_TYPES[type] || cur.control === type) return false;
+  pupilFlush(); // det gamla styrsättets inställningar sparas först
+  const list = pupilStore();
+  const p = list.find((q) => q.id === cur.id);
+  p.control = type;
+  pupilSave(list);
+  pupilApply(p);
+  pupilCamera();
+  pupilRender();
+  log(`Styrsätt: ${PUPIL_TYPE_INFO[type][1]}`);
+  return true;
+}
+// En färdig styrning (Snabbval) har lagts på: styrsättet blir det som den hör till
+function pupilQuickProfile(a) {
+  const p = pupilCur();
+  if (!p) return;
+  const type = a.set && a.set.scanMode && a.set.scanMode !== 'off' ? 'switch' : a.icon === 'eye' ? 'eyes' : 'mouse';
+  const list = pupilStore();
+  const q = list.find((x) => x.id === p.id);
+  if (q.control !== type) { pupilFlush(); q.control = type; pupilSave(list); }
+  pupilAutosave();
+  pupilRender();
 }
 
 // Byter elev (id = '' är ingen profil): spara den förra, lägg på den nya, hämta dess presets och kameran
@@ -98,7 +203,7 @@ function pupilSwitch(id) {
   }
   // Kameran följer styrningen: av om profilen saknar ansiktskopplingar, på om den har
   const wantFace = faceRows().some((r) => faceFamily(r.src) === 'face');
-  if (!wantFace && face.on) faceStop();
+  if (face.on) faceStop(); // (och startas om nedan om eleven har ansiktskopplingar: varje elev har egen kalibrering)
   const presets = loadUserPresets();
   const act = localStorage.getItem(pupilKey(USER_PRESET_ACTIVE_KEY));
   if (presets.some((x) => x.name === act)) loadUserPreset(act);
@@ -156,26 +261,39 @@ function pupilCopy(id) {
   if (pre) localStorage.setItem(`${USER_PRESETS_KEY}:${p.id}`, pre);
   const sg = localStorage.getItem(`${SONG_KEY}:${id}`);
   if (sg) localStorage.setItem(`${SONG_KEY}:${p.id}`, sg);
+  try { // rutornas ljud i elevens presets
+    for (const x of JSON.parse(pre || '[]')) micLoad(padSetKey(x.name, id)).then((v) => v && micSave(padSetKey(x.name, p.id), v));
+  } catch { /* inga presets */ }
+  const cal = localStorage.getItem(`${FACE_CAL_KEY}:${id}`);
+  if (cal) localStorage.setItem(`${FACE_CAL_KEY}:${p.id}`, cal);
   return p;
 }
 function pupilRemove(id) {
   if (id === pupilId()) pupilSwitch('');
   pupilSave(pupilStore().filter((p) => p.id !== id));
+  try { for (const x of JSON.parse(localStorage.getItem(`${USER_PRESETS_KEY}:${id}`) || '[]')) padSetDelete(x.name, id); } catch { /* inga presets */ }
   localStorage.removeItem(`${USER_PRESETS_KEY}:${id}`);
   localStorage.removeItem(`${USER_PRESET_ACTIVE_KEY}:${id}`);
   localStorage.removeItem(`${SONG_KEY}:${id}`);
+  localStorage.removeItem(`${FACE_CAL_KEY}:${id}`);
 }
 
 // ---------- Fil: exportera och importera (med elevernas presets) ----------
-function pupilExportData(ids) {
+async function pupilExportData(ids) {
   if (pupilId()) pupilFlush();
-  const profiles = pupilStore().filter((p) => !ids || ids.includes(p.id)).map((p) => {
+  const profiles = [];
+  for (const p of pupilStore().filter((q) => !ids || ids.includes(q.id))) {
     let presets = [];
     try { presets = JSON.parse(localStorage.getItem(`${USER_PRESETS_KEY}:${p.id}`)) || []; } catch {}
+    if (Array.isArray(presets)) { // med rutornas ljud
+      const out = [];
+      for (const x of presets) { const samples = await padSetPack(x.name, p.id); out.push(samples ? { ...x, samples } : x); }
+      presets = out;
+    }
     let song = null;
     try { song = JSON.parse(localStorage.getItem(`${SONG_KEY}:${p.id}`)); } catch {}
-    return { ...p, presets: Array.isArray(presets) ? presets : [], song };
-  });
+    profiles.push({ ...p, presets: Array.isArray(presets) ? presets : [], song });
+  }
   return { app: 'hover-pads-profiles', v: 1, profiles };
 }
 const pupilIsObj = (o) => o && typeof o === 'object' && !Array.isArray(o);
@@ -190,20 +308,32 @@ function pupilClean(raw) {
       if (typeof v === 'boolean' || (typeof v === 'string' && v.length < 4000)) settings[k] = v;
     }
   }
+  const control = PUPIL_TYPES[raw.control] ? raw.control : null;
+  const controls = {};
+  if (pupilIsObj(raw.controls)) {
+    for (const t of Object.keys(PUPIL_TYPES)) {
+      if (!pupilIsObj(raw.controls[t])) continue;
+      controls[t] = {};
+      for (const k of pupilTypeKeys(t)) {
+        const v = raw.controls[t][k];
+        if (typeof v === 'boolean' || (typeof v === 'string' && v.length < 20000)) controls[t][k] = v;
+      }
+    }
+  }
   const presets = (Array.isArray(raw.presets) ? raw.presets : [])
     .filter((x) => pupilIsObj(x) && typeof x.name === 'string' && x.name && pupilIsObj(x.data))
-    .slice(0, 200).map((x) => ({ name: x.name.slice(0, 40), saved: typeof x.saved === 'string' ? x.saved : '', data: x.data }));
+    .slice(0, 200).map((x) => ({ name: x.name.slice(0, 40), saved: typeof x.saved === 'string' ? x.saved : '', data: x.data, samples: x.samples }));
   return {
     name: raw.name.trim().slice(0, 40) || 'Elev',
     color: PUPIL_COLORS.includes(raw.color) ? raw.color : PUPIL_COLORS[0],
     icon: PUPIL_ICONS.includes(raw.icon) ? raw.icon : 'pointer',
     note: typeof raw.note === 'string' ? raw.note.slice(0, 300) : '',
     level: raw.level === 'advanced' ? 'advanced' : 'simple',
-    settings, presets,
+    settings, controls, control, presets,
     song: pupilIsObj(raw.song) && Array.isArray(raw.song.patterns) ? raw.song : null, // (songLoad rensar innehållet vid inläsning)
   };
 }
-function pupilImport(text) {
+async function pupilImport(text) {
   let d;
   try { d = JSON.parse(text); } catch { return -1; }
   if (!pupilIsObj(d) || d.app !== 'hover-pads-profiles' || !Array.isArray(d.profiles)) return -1;
@@ -216,6 +346,13 @@ function pupilImport(text) {
     const p = { id: pupilNewId(), created: new Date().toISOString(), used: '', ...prof };
     p.name = pupilUniqueName(p.name, list);
     list.push(p);
+    for (const x of presets) { // rutornas ljud ur filen
+      const { samples } = x;
+      delete x.samples;
+      const idx = samples ? await padSetUnpack(x.name, p.id, samples) : [];
+      if (idx.length) x.data.padSamples = idx;
+      else delete x.data.padSamples; // utan ljud i filen behåller presetet rutornas nuvarande
+    }
     if (presets.length) localStorage.setItem(`${USER_PRESETS_KEY}:${p.id}`, JSON.stringify(presets));
     if (sg) localStorage.setItem(`${SONG_KEY}:${p.id}`, JSON.stringify(sg));
     n++;
@@ -286,6 +423,27 @@ function pupilRender() {
   const sb = document.querySelector('#up-save .primary');
   if (sb) { const c = pupilCur(); sb.textContent = c ? `${t('Spara för')} ${c.name}` : t('Spara'); sb.setAttribute('translate', c ? 'no' : 'yes'); }
   if ($('pupil-auto')) $('pupil-auto').checked = pupilAuto();
+  // Styrsätt för den valda profilen
+  const ct = $('pupil-control');
+  if (ct) {
+    const c = pupilCur();
+    ct.hidden = !c;
+    const bx = $('pupil-control-btns');
+    bx.innerHTML = '';
+    if (c) {
+      for (const [type, [icon, name]] of Object.entries(PUPIL_TYPE_INFO)) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pupil-type';
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(c.control === type));
+        b.classList.toggle('on', c.control === type);
+        b.innerHTML = `${settingsIcon(icon)}<span>${esc(t(name))}</span>`;
+        b.addEventListener('click', () => pupilSetControl(type));
+        bx.append(b);
+      }
+    }
+  }
   // Chippen i sidhuvudet
   const chip = $('pupil-btn');
   if (chip) {
@@ -313,8 +471,8 @@ function pupilRender() {
   }
 }
 
-function pupilDownload(ids, name) {
-  const blob = new Blob([JSON.stringify(pupilExportData(ids), null, 1)], { type: 'application/json' });
+async function pupilDownload(ids, name) {
+  const blob = new Blob([JSON.stringify(await pupilExportData(ids), null, 1)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `hover-pads-${(name || 'elevprofiler').replace(/[^\p{L}\p{N}]+/gu, '-')}.json`;
@@ -409,7 +567,7 @@ function setupPupils() {
     const f = e.target.files[0];
     e.target.value = '';
     if (!f) return;
-    const n = pupilImport(await f.text());
+    const n = await pupilImport(await f.text());
     log(n < 0 ? 'Filen är inte en fil med elevprofiler' : `Importerade ${n} elevprofiler`);
     pupilRender();
   });
@@ -419,10 +577,15 @@ function setupPupils() {
   pupilRender();
 }
 
-// Profil från en färdig styrning: dess inställningar ovanpå grundvärdena
+// Profil från en färdig styrning: dess inställningar ovanpå grundvärdena, och styrsättet den hör till
 function pupilTemplate(i) {
   const a = ACCESS_PROFILES[Number(i)];
   if (!a) return {};
-  const base = pupilCapture().settings;
-  return { settings: { ...base, ...a.set }, icon: PUPIL_ICONS.includes(a.icon) ? a.icon : 'pointer' };
+  const cur = pupilCapture();
+  const type = a.set && a.set.scanMode && a.set.scanMode !== 'off' ? 'switch' : a.icon === 'eye' ? 'eyes' : 'mouse';
+  const settings = { ...cur.settings };
+  for (const k of pupilCommonKeys()) if (k in a.set) settings[k] = a.set[k];
+  const grp = pupilTypeDefaults(type);
+  for (const k of pupilTypeKeys(type)) if (k in a.set) grp[k] = a.set[k];
+  return { settings, controls: { [type]: grp }, control: type, icon: PUPIL_ICONS.includes(a.icon) ? a.icon : 'pointer' };
 }
