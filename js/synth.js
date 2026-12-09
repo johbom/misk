@@ -1316,8 +1316,12 @@ class SynthEngine {
 
     // Läge på rutan (js/position.js): filter, volym, tonhöjd och vibrato som pekarens läge styr
     const expr = posMode === 'volume' ? ctx.createGain() : null;
+    // Filter: för lågpassfilter (nästan alla ljud) sveper gränsfrekvensen från nära tonens grundton (mörkt, nästan
+    // bara grundtonen) upp till ljudets egen gräns (ljust), med en liten resonans på vägen – så hörs det på alla
+    // ljud, även de som saknar ton över någon kHz. Andra filtertyper: filtret flyttas upp till fyra oktaver (cent).
+    const posSweep = posMode === 'filter' && p.filterType === 'lowpass';
     let posFilt = null; // cent på filtret (0 = som ljudet är)
-    if (posMode === 'filter') {
+    if (posMode === 'filter' && !posSweep) {
       posFilt = ctx.createConstantSource();
       posFilt.offset.value = 0;
       posFilt.connect(filter.detune);
@@ -1459,6 +1463,12 @@ class SynthEngine {
         else prm.setTargetAtTime(v, now, 0.03);
       };
       if (posFilt) set(posFilt.offset, param === 'filter' ? (x - 1) * 4800 : 0); // upp till fyra oktaver mörkare
+      if (posSweep) {
+        const on = param === 'filter';
+        // x = 0: strax över grundtonen. Gränsen dubblas ungefär var 0,14:e steg och når ljudets eget filter före x = 1
+        set(filter.frequency, on ? Math.min(p.cutoff, Math.max(120, freq * Math.pow(2, 0.6 + 6.4 * x))) : p.cutoff);
+        set(filter.Q, on ? p.q + (1 - x) * 0.8 : p.q); // lite resonans som klingar av ju ljusare det blir
+      }
       // Motorns egna kontroller (klang 1 och 2): −1 = som ljudet är. Till/från sätts direkt.
       const ctl = (c, on) => {
         if (!on) { if (c.value >= 0 || first) c.setValueAtTime(-1, now); }
@@ -1471,8 +1481,10 @@ class SynthEngine {
         // resonansfilter som sveper 300 Hz → 9,6 kHz (aldrig ljusare än ljudets eget filter)
         if (osc2Ctl) set(osc2Ctl.param, osc2Ctl(param === 'timbre' ? x : -1));
         const wah = param === 'timbre2';
-        set(filter.frequency, wah ? Math.min(p.cutoff, 300 * Math.pow(2, 5 * x)) : p.cutoff);
-        set(filter.Q, wah ? Math.max(p.q, 5) : p.q);
+        if (!(posSweep && param === 'filter')) { // (Filter-läget styr frekvensen och resonansen här ovanför)
+          set(filter.frequency, wah ? Math.min(p.cutoff, 300 * Math.pow(2, 5 * x)) : p.cutoff);
+          set(filter.Q, wah ? Math.max(p.q, 5) : p.q);
+        }
       }
       // (noderna finns bara för den parameter som var vald när tonen började)
       if (expr) set(expr.gain, param === 'volume' ? 0.08 + 0.92 * x * x : 1);
