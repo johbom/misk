@@ -7,7 +7,7 @@
 //    Gäller när källan passerat tröskeln (och hållits så länge man ställt in – så att en vanlig blinkning
 //    inte räknas). Samma funktioner som joysticken (js/gamepad.js) och tangenterna använder.
 //  - Reglage (kontinuerligt): volym, vibrato, tempo m.m. Källans värde sätter reglaget mellan Från och Till.
-// Kopplingarna sparas med inställningarna (dolda fältet #face-map, JSON) och följer med i Mina presets.
+// Kopplingarna sparas med inställningarna (dolda fältet #face-map, JSON) och följer med i Profil/preset.
 // Kameran startas bara när man slår på funktionen, och stängs när appen döljs eller man slår av den.
 // Motorn (js/face/engine.js + js/face/vendor, cirka 19 MB) laddas först då – inte med appen.
 
@@ -485,6 +485,7 @@ function faceStatus(msg) {
 async function faceStart() {
   if (face.on || face.busy) return;
   face.busy = true;
+  face.cancel = false;
   $('face-toggle').disabled = true;
   try {
     faceStatus('Laddar ansiktsmodellen …');
@@ -492,8 +493,14 @@ async function faceStart() {
       const mod = await import('./face/engine.js');
       face.fc = new mod.FaceControl();
       face.fc.onUpdate((p) => faceHandle(p, 'face'));
+      face.fc.onEnded = () => { // kameran försvann eller spårningen havererade
+        faceStop();
+        faceStatus('Kameran slutade fungera (urkopplad, avstängd eller nekad). Slå på den igen.');
+        log(t('Kameran slutade fungera.'));
+      };
       await face.fc.init();
     }
+    if (face.cancel) throw new Error('avbruten');
     faceApplyRange();
     faceStatus('Startar kameran …');
     await face.fc.start($('face-video'));
@@ -511,7 +518,7 @@ async function faceStart() {
     faceStatus(reused ? 'Kameran är på. Sparad kalibrering används – tryck på Kalibrera om den inte stämmer.' : 'Kameran är på. Titta rakt fram och tryck på Kalibrera.');
     log(t('Ansiktsstyrning på.'));
   } catch (err) {
-    faceStatus(`Det gick inte: ${err.message || err}`);
+    faceStatus(face.cancel ? 'Kameran stängdes.' : `Det gick inte: ${err.message || err}`);
     face.fc?.stop();
   } finally {
     face.busy = false;
@@ -520,6 +527,7 @@ async function faceStart() {
 }
 
 function faceStop() {
+  if (face.busy) face.cancel = true; // en start som pågår (modellen laddas, behörighetsfrågan) avbryts
   if (!face.on && !face.fc) return;
   faceReleaseAll();
   face.fc?.stop();
@@ -842,7 +850,7 @@ function faceGamepadFrame() {
 // ---------- Rörelseomfång, dödzon och sparad kalibrering ----------
 // Utslaget som räknas som "fullt" är som standard ±30° vridning, ±20° nick och ±25° lutning. Den som inte når så långt kan
 // mäta sitt eget omfång: Kalibrera rörelseomfång ber om största rörelsen åt varje håll och ställer in skalan efter den.
-// Omfånget sparas med inställningarna (följer med i Mina presets). Själva kalibreringen (neutralläget) sparas bara på
+// Omfånget sparas med inställningarna (följer med i Profil/preset). Själva kalibreringen (neutralläget) sparas bara på
 // enheten och bara om man själv slår på det (Spara kalibreringen), och kan aldrig innehålla någon bild.
 const FACE_RANGE_DEF = { yaw: 30, pitch: 20, roll: 25 };
 const FACE_EXP_DEF = { mouthOpen: 0.5, smile: 0.5, blinkL: 0.6, blinkR: 0.6, tongueOut: 1, mouthWidth: 0.1,
@@ -1187,7 +1195,7 @@ function setupFace() {
   });
   $('face-clear').addEventListener('click', () => { faceReleaseAll(); faceSaveRows([]); faceRender(); });
   // Kameran av när appen döljs (skärmlås, annan flik) – ingen bakgrundsövervakning
-  document.addEventListener('visibilitychange', () => { if (document.hidden && face.on) faceStop(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && (face.on || face.busy)) faceStop(); });
   window.addEventListener('pagehide', faceStop);
   faceRender();
 }

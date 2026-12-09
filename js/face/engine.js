@@ -61,6 +61,7 @@ export class FaceControl {
     this.state = {};
     this.calib = null;
     this.running = false;
+    this._gen = 0; // räknas upp av stop(): avbryter en start som väntar
     this.last = null;
     this.bc = null;
     this.active = true; // spårar kameran just nu? (js/face.js slår av det när ingen koppling eller vy behöver det)
@@ -83,19 +84,29 @@ export class FaceControl {
 
   async start(video) {
     this.video = video;
-    this.stream = await navigator.mediaDevices.getUserMedia({
+    const gen = ++this._gen; // stop() under väntan (t.ex. behörighetsfrågan) gör att den här starten avbryts
+    const stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
       audio: false,
     });
-    video.srcObject = this.stream;
-    await video.play();
+    if (gen !== this._gen) { stream.getTracks().forEach((t) => t.stop()); throw new Error("Kameran stängdes innan den hann starta."); }
+    this.stream = stream;
+    // Försvinner kameran (urdragen, åtkomsten återkallad) ska appen få veta det
+    stream.getVideoTracks().forEach((tr) => tr.addEventListener("ended", () => {
+      if (this.stream === stream && this.running) { this.stop(); this.onEnded?.(); }
+    }));
+    video.srcObject = stream;
+    try { await video.play(); } catch (e) { if (gen === this._gen) this.stop(); throw e; }
+    if (gen !== this._gen) throw new Error("Kameran stängdes innan den hann starta.");
     this.running = true;
     this._loop();
   }
 
   stop() {
+    this._gen++;
     this.running = false;
     this.stream?.getTracks().forEach((t) => t.stop());
+    this.stream = null;
   }
 
   onUpdate(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
@@ -107,6 +118,15 @@ export class FaceControl {
 
   _loop() {
     if (!this.running) return;
+    // En väntande bildåterkallelse från en tidigare körning får inte starta en andra loop
+    const gen = this._gen;
+    if (this._loopGen === gen && this._loopLive) return;
+    this._loopGen = gen; this._loopLive = true;
+    this._tick(gen);
+  }
+
+  _tick(gen) {
+    if (!this.running || gen !== this._gen) { if (gen === this._loopGen) this._loopLive = false; return; }
     const v = this.video;
     const now = performance.now();
     // Spårningen är det som kostar processorkraft. Den hoppas över när ingen behöver den (active = false, se js/face.js
@@ -120,16 +140,24 @@ export class FaceControl {
     if (this.active && v.readyState >= 2 && v.currentTime !== this._lastTime && now - (this._lastDetect || 0) >= gap) {
       this._lastTime = v.currentTime;
       this._lastDetect = now;
-      const res = this.landmarker.detectForVideo(v, now);
-      this._handle(res, now);
+      try {
+        const res = this.landmarker.detectForVideo(v, now);
+        this._handle(res, now);
+      } catch (e) {
+        // Ett enstaka fel ska inte döda loopen; många i rad stänger kameran och meddelar appen
+        this._errs = (this._errs || 0) + 1;
+        if (this._errs >= 30) { this.stop(); this.onEnded?.(e); return; }
+        this.last = { t: now, tracking: false };
+      }
+      if (this.last && this.last.tracking !== undefined && this._errs && this.last.tracking) this._errs = 0;
       // Hur länge bilden tog (jämnas ut). Begränsad uppåt, så att den första bilden (modellen värms upp) eller ett enstaka hack
       // inte får spårningen att stanna i flera sekunder.
       const cost = Math.min(performance.now() - now, 120);
       this._cost = this._cost ? this._cost * 0.7 + cost * 0.3 : cost;
       this.frames = (this.frames || 0) + 1;
     }
-    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => this._loop());
-    else requestAnimationFrame(() => this._loop());
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => this._tick(gen));
+    else requestAnimationFrame(() => this._tick(gen));
   }
 
   _extractRaw(res) {
