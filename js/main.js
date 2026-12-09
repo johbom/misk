@@ -79,6 +79,15 @@ window.addEventListener('resize', () => {
   cancelAnimationFrame(resizeFrame);
   resizeFrame = requestAnimationFrame(layoutPads);
 });
+// Vänder man iPhone/iPad hinner webbläsaren ibland skicka resize innan skärmens mått stämmer (särskilt Safari):
+// lägg om igen en kort stund efteråt, och när spelytan faktiskt ändrar storlek.
+const relayoutSoon = () => { cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(layoutPads); };
+window.addEventListener('orientationchange', () => [120, 400, 900].forEach((ms) => setTimeout(relayoutSoon, ms)));
+window.visualViewport?.addEventListener('resize', relayoutSoon);
+if (typeof ResizeObserver === 'function') {
+  const ro = new ResizeObserver(relayoutSoon);
+  [ui.pads, ui.chordPads].forEach((el) => el && ro.observe(el));
+}
 ui.volume.addEventListener('input', () => Object.values(engines).forEach((e) => e && e.setVolume(Number(ui.volume.value))));
 ui.midiOut.addEventListener('change', () => { panic(); updateMidiStatus(); saveSettings(); });
 ui.outMidi.addEventListener('change', () => { if (!ui.outMidi.checked) panic(); });
