@@ -1,4 +1,4 @@
-// Elevprofiler: en lärare sparar hur en viss elev spelar – styrsätt (ögon, kontakt, ansikte, joystick …),
+// Profiler: en lärare sparar hur en viss elev spelar – styrsätt (ögon, kontakt, ansikte, joystick …),
 // hur stora rutorna är, vilka knappar som syns – och elevens egna presets hör till profilen.
 //  - Profilens inställningar (PUPIL_KEYS) sparas i profilen, inte i presetsen: ett preset är bara musik.
 //  - Mina presets och Song (mönster och låtar) är en egen lista per profil (localStorage-nyckel med profilens id som ändelse).
@@ -221,7 +221,7 @@ function pupilSwitch(id) {
   }
   pupilRender();
   if (typeof buildStartPresets === 'function') buildStartPresets();
-  log(p ? `Elev: ${p.name}` : 'Ingen elevprofil vald');
+  log(p ? `Elev: ${p.name}` : 'Ingen profil vald');
 }
 
 // ---------- Skapa, ändra, kopiera, ta bort ----------
@@ -373,7 +373,7 @@ function pupilRender() {
   const box = $('pupil-list');
   if (box) {
     box.innerHTML = '';
-    if (!list.length) box.innerHTML = '<p class="up-empty">Inga elevprofiler än. Ställ in hur eleven spelar (Styrning och Visning) och tryck Spara profil.</p>';
+    if (!list.length) box.innerHTML = '<p class="up-empty">Inga profiler än. Ställ in hur eleven spelar (Styrning och Visning) och tryck Spara profil.</p>';
     list.forEach((p) => {
       const n = pupilPresetCount(p.id);
       const row = document.createElement('div');
@@ -412,7 +412,7 @@ function pupilRender() {
     h.classList.toggle('none', !c);
     h.innerHTML = c
       ? `${pupilIcon(c)}<span>${esc(t('Presets för'))} <b translate="no">${esc(c.name)}</b>. ${esc(t('Presets och Song-låtar hör bara till den här profilen och syns inte hos andra elever.'))}</span>`
-      : `<span>${esc(t('Ingen elevprofil vald: presetsen här hör inte till någon elev.'))}</span>`;
+      : `<span>${esc(t('Ingen profil vald: presetsen här hör inte till någon elev.'))}</span>`;
   }
   const sp = $('start-presets-title');
   if (sp) {
@@ -450,7 +450,7 @@ function pupilRender() {
     const c = pupilCur();
     chip.hidden = !list.length;
     chip.innerHTML = c ? `${pupilIcon(c)}<span translate="no">${esc(c.name)}</span>` : `<span>${esc(t('Ingen elev'))}</span>`;
-    chip.title = t('Byt elevprofil');
+    chip.title = t('Byt profil');
   }
   // "Vem spelar?" på startskärmen
   const st = $('start-pupils');
@@ -475,7 +475,7 @@ async function pupilDownload(ids, name) {
   const blob = new Blob([JSON.stringify(await pupilExportData(ids), null, 1)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `hover-pads-${(name || 'elevprofiler').replace(/[^\p{L}\p{N}]+/gu, '-')}.json`;
+  a.download = `hover-pads-${(name || 'profiler').replace(/[^\p{L}\p{N}]+/gu, '-')}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
@@ -568,7 +568,7 @@ function setupPupils() {
     e.target.value = '';
     if (!f) return;
     const n = await pupilImport(await f.text());
-    log(n < 0 ? 'Filen är inte en fil med elevprofiler' : `Importerade ${n} elevprofiler`);
+    log(n < 0 ? 'Filen är inte en fil med profiler' : `Importerade ${n} profiler`);
     pupilRender();
   });
   $('pupil-btn').addEventListener('click', pupilPick);

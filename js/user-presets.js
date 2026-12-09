@@ -46,7 +46,7 @@ function snapshot() {
     level: ui.appLevel.value, // Enkel eller Avancerad
     tab: presetTab(), // sidan man spelade på: Toner, Ackord eller XY
     padSamples: padSetIndices(), // rutorna som har ett eget ljud (själva ljuden sparas med presetet, js/padrec.js)
-    // Styrsättet (mus, ögon, kontakt, tangentbord, ansikte, joystick) när en elevprofil är vald; inställningarna för
+    // Styrsättet (mus, ögon, kontakt, tangentbord, ansikte, joystick) när en profil är vald; inställningarna för
     // varje styrsätt ligger i profilen (js/profiles.js)
     ...(pupilCur() ? { control: pupilCur().control } : {}),
   };

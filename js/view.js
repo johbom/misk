@@ -60,7 +60,7 @@ function setupAbout() {
 //  all = true: allt appen sparat raderas (inställningar, presets, ackord, flikar, språk, inspelningar).
 // Cachen med appens filer får ligga kvar, så att appen fortfarande fungerar utan internet.
 const RESET_KEEP = ['hoverPadsUserPresets', 'hoverPadsLang', 'hoverPadsProfiles'];
-// (elevprofilernas presets finns kvar, men ingen profil är vald efter Återställ)
+// (profilernas presets finns kvar, men ingen profil är vald efter Återställ)
 const keepOnReset = (k) => RESET_KEEP.includes(k) || k.startsWith('hoverPadsUserPresets:') || k.startsWith('hoverPadsSong:') || k.startsWith('hoverPadsFaceCal:');
 async function resetApp(all) {
   const ok = await askConfirm(t(all
