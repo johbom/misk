@@ -108,10 +108,10 @@
 
   <!-- Det enda som syns i spelläge: preset och volym (döljs under Inställningar) -->
   <section id="play-bar" class="only-play">
-    <!-- Mina presets på spelsidan (slås på under Inställningar → Mina presets) -->
-    <div id="up-bar" role="group" aria-label="Mina presets" hidden>
+    <!-- Profil/preset på spelsidan (slås på under Inställningar → Profil/preset) -->
+    <div id="up-bar" role="group" aria-label="Profil/preset" hidden>
       <button type="button" id="up-prev" class="up-step" aria-label="Föregående preset" title="Föregående preset">◀</button>
-      <label>Mina presets
+      <label>Profil/preset
         <select id="up-select" data-no-stepper translate="no"></select>
       </label>
       <button type="button" id="up-next" class="up-step" aria-label="Nästa preset" title="Nästa preset">▶</button>
@@ -179,7 +179,7 @@
       <button type="button" data-panel="control" data-icon="access">Styrning</button>
       <button type="button" data-panel="display" data-icon="view">Visning</button>
       <button type="button" data-panel="io" data-icon="midi">Ut, MIDI &amp; OSC</button>
-      <button type="button" data-panel="mine" data-icon="mine">Mina presets</button>
+      <button type="button" data-panel="mine" data-icon="mine">Profil/preset</button>
     </nav>
 
     <!-- Instrument: formation, spelsätt och sidorna Toner, Ackord och XY -->
@@ -544,7 +544,7 @@
       <section class="control-sub" data-sub="quick">
       <fieldset id="access-quick">
         <legend data-icon="quick">Snabbval</legend>
-        <p class="hint" data-i18n="access-hint">Börja här: välj en färdig profil som passar hur du spelar. Finjustera sedan under Blick &amp; mus, Kontakt och Visning. Allt följer med i <em>Mina presets</em>.</p>
+        <p class="hint" data-i18n="access-hint">Börja här: välj en färdig profil som passar hur du spelar. Finjustera sedan under Blick &amp; mus, Kontakt och Visning. Allt följer med i <em>Profil/preset</em>.</p>
         <div id="access-profiles"></div>
       </fieldset>
       </section>
@@ -859,7 +859,7 @@
         <!-- Avancerat: det som får synas på en låst spelyta (js/access.js: refreshAccess, css: body.locked.lock-…) -->
         <div class="lock-keep" id="lock-keep">
           <label class="check"><input type="checkbox" id="lock-sound" /> <span data-icon="list">Visa ljudlistan när spelytan är låst<small>Ljud (på XY: Klang) går att byta, men inget annat.</small></span></label>
-          <label class="check"><input type="checkbox" id="lock-presets" /> <span data-icon="mine">Visa Mina presets när spelytan är låst<small>Byt preset med ◀ ▶ – också om raden inte visas annars.</small></span></label>
+          <label class="check"><input type="checkbox" id="lock-presets" /> <span data-icon="mine">Visa Profil/preset när spelytan är låst<small>Byt preset med ◀ ▶ – också om raden inte visas annars.</small></span></label>
         </div>
       </fieldset>
     </div>
@@ -947,13 +947,13 @@
     <div class="panel" data-panel="mine">
       <fieldset id="pupils-set">
         <legend data-icon="access">Profiler</legend>
-        <p class="hint">För läraren: spara hur en elev spelar – styrsätt, rutstorlek, vilka knappar som syns – och elevens egna presets. Varje profil har sina egna presets och sina egna Song-låtar.</p>
+        <p class="hint">För läraren: spara hur man spelar – styrsätt, rutstorlek, vilka knappar som syns – och profilens egna presets. Varje profil har sina egna presets och sina egna Song-låtar.</p>
         <form id="pupil-new" class="row">
-          <input type="text" id="pupil-name" placeholder="Namn, t.ex. Alma" maxlength="40" autocomplete="off" aria-label="Namn på eleven" />
+          <input type="text" id="pupil-name" placeholder="Namn, t.ex. Alma" maxlength="40" autocomplete="off" aria-label="Namn på profilen" />
           <select id="pupil-template" aria-label="Utgå från"><option value="now">Utgå från inställningarna nu</option></select>
           <button type="submit" class="primary">Spara profil</button>
         </form>
-        <label class="check"><input type="checkbox" id="pupil-auto" /> <span>Spara ändringar automatiskt<small>Ändrar du styrning eller visning medan en profil är vald sparas det i profilen. Av: eleven börjar alltid som profilen sparades.</small></span></label>
+        <label class="check"><input type="checkbox" id="pupil-auto" /> <span>Spara ändringar automatiskt<small>Ändrar du styrning eller visning medan en profil är vald sparas det i profilen. Av: man börjar alltid som profilen sparades.</small></span></label>
         <!-- Styrsätt för den valda profilen: sparas med varje preset; inställningarna för varje styrsätt ligger i profilen -->
         <div id="pupil-control" hidden>
           <h4 id="pupil-control-title">Styrsätt just nu</h4>
@@ -969,7 +969,7 @@
         </div>
       </fieldset>
       <fieldset id="user-presets">
-        <legend data-icon="mine">Mina presets</legend>
+        <legend data-icon="mine">Profil/preset</legend>
         <p id="up-owner" class="up-owner" hidden></p>
         <p class="hint">Sparar allt – ljud, ackord, färger, formation och inställningar – under ett namn.</p>
         <div class="row" id="up-save">
@@ -990,7 +990,7 @@
     <fieldset id="reset-set">
       <legend data-icon="reset">Återställ appen</legend>
       <p class="hint">Allt tillbaka som när appen öppnades första gången: Enkel version, standardljud, standardackord,
-        tangenter, tillgänglighet och sequencer. Mina presets, inspelningarna och språket finns kvar.</p>
+        tangenter, tillgänglighet och sequencer. Profil/preset, inspelningarna och språket finns kvar.</p>
       <div class="row">
         <button type="button" id="app-reset">Återställ inställningarna</button>
         <button type="button" id="app-erase" class="about-erase">Radera allt, även presets och inspelningar</button>
@@ -1179,7 +1179,7 @@
       Knappen raderar allt som Hover Pads sparat på den här enheten: inställningar, presets, egna ackord, valda flikar,
       inspelningar och ljudfiler på rutorna.
       Appen startar sedan om som vid första besöket. Vill du behålla dina presets, exportera dem först under
-      Inställningar → Mina presets. Appens egna filer ligger kvar, så att den fortfarande fungerar utan internet.
+      Inställningar → Profil/preset. Appens egna filer ligger kvar, så att den fortfarande fungerar utan internet.
     </p>
     <button type="button" id="about-erase" class="about-erase">Radera sparade uppgifter</button>
     <p class="about-disclaimer" data-i18n="about-erase-browser">

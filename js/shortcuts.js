@@ -10,8 +10,8 @@ const SHORTCUTS = [
   // id, namn, förval tangent, förval joystick, upprepas när den hålls in
   { id: 'soundPrev', name: 'Föregående ljud', key: 'ArrowLeft', pad: 'Gamepad4', rep: true },
   { id: 'soundNext', name: 'Nästa ljud', key: 'ArrowRight', pad: 'Gamepad5', rep: true },
-  { id: 'presetPrev', name: 'Föregående preset (Mina presets)', key: 'ArrowUp', pad: 'Gamepad6', rep: true },
-  { id: 'presetNext', name: 'Nästa preset (Mina presets)', key: 'ArrowDown', pad: 'Gamepad7', rep: true },
+  { id: 'presetPrev', name: 'Föregående preset (Profil/preset)', key: 'ArrowUp', pad: 'Gamepad6', rep: true },
+  { id: 'presetNext', name: 'Nästa preset (Profil/preset)', key: 'ArrowDown', pad: 'Gamepad7', rep: true },
   { id: 'tabNotes', name: 'Sidan Toner', key: 'KeyT', pad: '' },
   { id: 'tabChords', name: 'Sidan Ackord', key: 'KeyK', pad: '' },
   { id: 'tabXY', name: 'Sidan XY', key: 'KeyX', pad: '' },
@@ -77,7 +77,7 @@ function runShortcut(id) {
     case 'soundNext': if (document.body.dataset.tab === 'xy') stepXySound(1); else stepSound(1); break;
     case 'presetPrev':
     case 'presetNext':
-      if (!loadUserPresets().length) { log(t('Det finns inga sparade presets (Inställningar → Mina presets).')); break; }
+      if (!loadUserPresets().length) { log(t('Det finns inga sparade presets (Inställningar → Profil/preset).')); break; }
       stepUserPreset(id === 'presetNext' ? 1 : -1); break;
     case 'tabNotes': tab('notes'); break;
     case 'tabChords': tab('chords'); break;

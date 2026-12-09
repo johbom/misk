@@ -7,7 +7,7 @@
 //    Gäller när källan passerat tröskeln (och hållits så länge man ställt in – så att en vanlig blinkning
 //    inte räknas). Samma funktioner som joysticken (js/gamepad.js) och tangenterna använder.
 //  - Reglage (kontinuerligt): volym, vibrato, tempo m.m. Källans värde sätter reglaget mellan Från och Till.
-// Kopplingarna sparas med inställningarna (dolda fältet #face-map, JSON) och följer med i Mina presets.
+// Kopplingarna sparas med inställningarna (dolda fältet #face-map, JSON) och följer med i Profil/preset.
 // Kameran startas bara när man slår på funktionen, och stängs när appen döljs eller man slår av den.
 // Motorn (js/face/engine.js + js/face/vendor, cirka 19 MB) laddas först då – inte med appen.
 
@@ -850,7 +850,7 @@ function faceGamepadFrame() {
 // ---------- Rörelseomfång, dödzon och sparad kalibrering ----------
 // Utslaget som räknas som "fullt" är som standard ±30° vridning, ±20° nick och ±25° lutning. Den som inte når så långt kan
 // mäta sitt eget omfång: Kalibrera rörelseomfång ber om största rörelsen åt varje håll och ställer in skalan efter den.
-// Omfånget sparas med inställningarna (följer med i Mina presets). Själva kalibreringen (neutralläget) sparas bara på
+// Omfånget sparas med inställningarna (följer med i Profil/preset). Själva kalibreringen (neutralläget) sparas bara på
 // enheten och bara om man själv slår på det (Spara kalibreringen), och kan aldrig innehålla någon bild.
 const FACE_RANGE_DEF = { yaw: 30, pitch: 20, roll: 25 };
 const FACE_EXP_DEF = { mouthOpen: 0.5, smile: 0.5, blinkL: 0.6, blinkR: 0.6, tongueOut: 1, mouthWidth: 0.1,

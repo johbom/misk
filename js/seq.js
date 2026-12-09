@@ -63,7 +63,7 @@ const seqGateDur = (page) => seqStepDur(page) * Math.min(1, Math.max(0.05, Numbe
 const seqPadsOf = (page) => (page === 'chords' ? chordPads : notePads);
 const seqEmpty = () => Array.from({ length: SEQ_MAX }, () => []);
 
-// ---------- Spara (egen nyckel i localStorage, och i Mina presets) ----------
+// ---------- Spara (egen nyckel i localStorage, och i Profil/preset) ----------
 // Ett steg = lista med { p: rutans index, x: läge på rutan 0..1 eller null }
 function seqData() {
   const copy = (steps) => steps.map((st) => st.map((e) => ({ p: e.p, x: e.x })));

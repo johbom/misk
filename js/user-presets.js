@@ -1,4 +1,4 @@
-// Mina presets: användaren sparar hela uppsättningen (ljud, ackord, färger, voicing, toner,
+// Profil/preset: användaren sparar hela uppsättningen (ljud, ackord, färger, voicing, toner,
 // formation, mellanrum, utgångar) under ett namn och kan ladda den igen. Sparas i webbläsaren
 // och kan exporteras/importeras som JSON-fil.
 
@@ -152,7 +152,7 @@ function loadUserPreset(name) {
   if (!p) return;
   applySnapshot(p.data);
   if (Array.isArray(p.data.padSamples)) padSetLoad(p.name); // rutornas egna ljud (äldre presets saknar det: då behålls de som finns)
-  if (p.data.control) pupilSetControl(p.data.control); // elevens inställningar för det styrsättet läggs på (och kameran följer)
+  if (p.data.control) pupilSetControl(p.data.control); // profilens inställningar för det styrsättet läggs på (och kameran följer)
   // Sidan presetet sparades på (äldre presets saknar den: då stannar man där man är). Står man i Inställningar
   // stannar man där, men Toner/Ackord/XY-knappen går till den sidan nästa gång
   if (PRESET_TABS.includes(p.data.tab)) {
@@ -296,7 +296,7 @@ async function importUserPresets(file) {
 }
 
 // ---------- Sparavyn ----------
-// Knappen Spara på spelsidorna (och i Inställningar → Mina presets) öppnar den här vyn: namn, vad som sparas,
+// Knappen Spara på spelsidorna (och i Inställningar → Profil/preset) öppnar den här vyn: namn, vad som sparas,
 // och de presets som redan finns (skriv över, byt namn, ta bort).
 const PAGE_NAMES = { notes: 'Toner', chords: 'Ackord', xy: 'XY' };
 

@@ -1,7 +1,7 @@
-// Profiler: en lärare sparar hur en viss elev spelar – styrsätt (ögon, kontakt, ansikte, joystick …),
-// hur stora rutorna är, vilka knappar som syns – och elevens egna presets hör till profilen.
+// Profiler: en lärare sparar hur man spelar – styrsätt (ögon, kontakt, ansikte, joystick …),
+// hur stora rutorna är, vilka knappar som syns – och profilens egna presets hör till profilen.
 //  - Profilens inställningar (PUPIL_KEYS) sparas i profilen, inte i presetsen: ett preset är bara musik.
-//  - Mina presets och Song (mönster och låtar) är en egen lista per profil (localStorage-nyckel med profilens id som ändelse).
+//  - Profil/preset och Song (mönster och låtar) är en egen lista per profil (localStorage-nyckel med profilens id som ändelse).
 //  - Utan vald profil fungerar allt som förut (de gamla nycklarna).
 // Lagring: hoverPadsProfiles = { v: 1, list: [...] }, vald profil: hoverPadsActiveProfile.
 
@@ -11,7 +11,7 @@ const PUPIL_AUTO = 'hoverPadsProfileAuto'; // '0' = ändringar sparas inte av si
 const PUPIL_COLORS = ['#e4572e', '#f2a541', '#e9d758', '#59c36a', '#2cb1bc', '#4a8fe7', '#8b6fe0', '#d96bb8'];
 const PUPIL_ICONS = ['pointer', 'eye', 'switch', 'face', 'gamepad', 'keyboard', 'sound', 'notes', 'sun', 'target'];
 
-// Det som hör till eleven (hur man spelar och ser appen), inte till ett preset
+// Det som hör till profilen (hur man spelar och ser appen), inte till ett preset
 const PUPIL_KEYS = ['playOn', 'dwell', 'releaseDelay', 'lockout', 'hitSlop', 'showPointer', 'dwellClick', 'uiSize', 'steppers',
   'highContrast', 'reduceMotion', 'scanMode', 'scanSpeed', 'switch1Key', 'switch2Key', 'noteKeys', 'chordKeys', 'showKeys',
   'lockSound', 'lockPresets', 'shortcutKeys', 'faceMap', 'faceShow', 'faceMask', 'faceFigure', 'faceChar', 'faceSkin', 'faceHair', 'faceShirt', 'faceOpacity', 'faceHud', 'faceHidePads',
@@ -58,7 +58,7 @@ function pupilInfer(s) {
   if (g('playOn') === 'click' || [g('dwell'), g('releaseDelay'), g('lockout'), g('hitSlop'), g('dwellClick')].some((v) => Number(v) > 0)) return 'eyes';
   return 'mouse';
 }
-// Grundinställningar för ett styrsätt som eleven inte ställt in än: de färdiga profilerna under Styrning → Snabbval
+// Grundinställningar för ett styrsätt som inte ställts in än: de färdiga profilerna under Styrning → Snabbval
 function pupilTypeDefaults(type) {
   const q = { mouse: 'Standard', eyes: 'Ögon – spela', switch: 'Kontakt' }[type];
   const a = typeof ACCESS_PROFILES !== 'undefined' && ACCESS_PROFILES.find((x) => x.name === q);
@@ -188,7 +188,7 @@ function pupilQuickProfile(a) {
   pupilRender();
 }
 
-// Byter elev (id = '' är ingen profil): spara den förra, lägg på den nya, hämta dess presets och kameran
+// Byter profil (id = '' är ingen profil): spara den förra, lägg på den nya, hämta dess presets och kameran
 function pupilSwitch(id) {
   if (id === pupilId()) return;
   pupilFlush();
@@ -203,7 +203,7 @@ function pupilSwitch(id) {
   }
   // Kameran följer styrningen: av om profilen saknar ansiktskopplingar, på om den har
   const wantFace = faceRows().some((r) => faceFamily(r.src) === 'face');
-  if (face.on) faceStop(); // (och startas om nedan om eleven har ansiktskopplingar: varje elev har egen kalibrering)
+  if (face.on) faceStop(); // (och startas om nedan om profilen har ansiktskopplingar: varje profil har egen kalibrering)
   const presets = loadUserPresets();
   const act = localStorage.getItem(pupilKey(USER_PRESET_ACTIVE_KEY));
   if (presets.some((x) => x.name === act)) loadUserPreset(act);
@@ -211,7 +211,7 @@ function pupilSwitch(id) {
     renderUserPresets();
     if (wantFace && !face.on && !face.busy && !$('face-toggle').disabled) faceStart();
   }
-  if (typeof songStop === 'function' && song.data) { // elevens egna låtar (Song)
+  if (typeof songStop === 'function' && song.data) { // profilens egna låtar (Song)
     songStop();
     song.data = songLoad();
     song.pen = { drums: null, chords: null };
@@ -221,13 +221,13 @@ function pupilSwitch(id) {
   }
   pupilRender();
   if (typeof buildStartPresets === 'function') buildStartPresets();
-  log(p ? `Elev: ${p.name}` : 'Ingen profil vald');
+  log(p ? `Profil: ${p.name}` : 'Ingen profil vald');
 }
 
 // ---------- Skapa, ändra, kopiera, ta bort ----------
 function pupilCreate(name, opts = {}) {
   const list = pupilStore();
-  const base = { name: name.trim().slice(0, 40) || 'Elev', color: PUPIL_COLORS[list.length % PUPIL_COLORS.length],
+  const base = { name: name.trim().slice(0, 40) || 'Profil', color: PUPIL_COLORS[list.length % PUPIL_COLORS.length],
     icon: 'pointer', note: '', created: new Date().toISOString(), used: '', ...pupilCapture(), ...opts };
   base.name = pupilUniqueName(base.name, list);
   const p = { id: pupilNewId(), ...base };
@@ -261,7 +261,7 @@ function pupilCopy(id) {
   if (pre) localStorage.setItem(`${USER_PRESETS_KEY}:${p.id}`, pre);
   const sg = localStorage.getItem(`${SONG_KEY}:${id}`);
   if (sg) localStorage.setItem(`${SONG_KEY}:${p.id}`, sg);
-  try { // rutornas ljud i elevens presets
+  try { // rutornas ljud i profilens presets
     for (const x of JSON.parse(pre || '[]')) micLoad(padSetKey(x.name, id)).then((v) => v && micSave(padSetKey(x.name, p.id), v));
   } catch { /* inga presets */ }
   const cal = localStorage.getItem(`${FACE_CAL_KEY}:${id}`);
@@ -278,7 +278,7 @@ function pupilRemove(id) {
   localStorage.removeItem(`${FACE_CAL_KEY}:${id}`);
 }
 
-// ---------- Fil: exportera och importera (med elevernas presets) ----------
+// ---------- Fil: exportera och importera (med profilernas presets) ----------
 async function pupilExportData(ids) {
   if (pupilId()) pupilFlush();
   const profiles = [];
@@ -324,7 +324,7 @@ function pupilClean(raw) {
     .filter((x) => pupilIsObj(x) && typeof x.name === 'string' && x.name && pupilIsObj(x.data))
     .slice(0, 200).map((x) => ({ name: x.name.slice(0, 40), saved: typeof x.saved === 'string' ? x.saved : '', data: x.data, samples: x.samples }));
   return {
-    name: raw.name.trim().slice(0, 40) || 'Elev',
+    name: raw.name.trim().slice(0, 40) || 'Profil',
     color: PUPIL_COLORS.includes(raw.color) ? raw.color : PUPIL_COLORS[0],
     icon: PUPIL_ICONS.includes(raw.icon) ? raw.icon : 'pointer',
     note: typeof raw.note === 'string' ? raw.note.slice(0, 300) : '',
@@ -370,11 +370,11 @@ function pupilRender() {
   if (typeof syncControlBtn === 'function') syncControlBtn();
   const list = pupilStore();
   const cur = pupilId();
-  // Raden i Mina presets
+  // Raden i Profil/preset
   const box = $('pupil-list');
   if (box) {
     box.innerHTML = '';
-    if (!list.length) box.innerHTML = '<p class="up-empty">Inga profiler än. Ställ in hur eleven spelar (Styrning och Visning) och tryck Spara profil.</p>';
+    if (!list.length) box.innerHTML = '<p class="up-empty">Inga profiler än. Ställ in hur man spelar (Styrning och Visning) och tryck Spara profil.</p>';
     list.forEach((p) => {
       const n = pupilPresetCount(p.id);
       const row = document.createElement('div');
@@ -405,15 +405,15 @@ function pupilRender() {
       box.append(row);
     });
   }
-  // Rubriken på Mina presets visar vems de är
+  // Rubriken på Profil/preset visar vems de är
   const h = $('up-owner');
   if (h) {
     const c = pupilCur();
     h.hidden = !list.length && !c;
     h.classList.toggle('none', !c);
     h.innerHTML = c
-      ? `${pupilIcon(c)}<span>${esc(t('Presets för'))} <b translate="no">${esc(c.name)}</b>. ${esc(t('Presets och Song-låtar hör bara till den här profilen och syns inte hos andra elever.'))}</span>`
-      : `<span>${esc(t('Ingen profil vald: presetsen här hör inte till någon elev.'))}</span>`;
+      ? `${pupilIcon(c)}<span>${esc(t('Presets för'))} <b translate="no">${esc(c.name)}</b>. ${esc(t('Presets och Song-låtar hör bara till den här profilen och syns inte hos andra profiler.'))}</span>`
+      : `<span>${esc(t('Ingen profil vald: presetsen här hör inte till någon profil.'))}</span>`;
   }
   const sp = $('start-presets-title');
   if (sp) {
@@ -450,7 +450,7 @@ function pupilRender() {
   if (chip) {
     const c = pupilCur();
     chip.hidden = !list.length;
-    chip.innerHTML = c ? `${pupilIcon(c)}<span translate="no">${esc(c.name)}</span>` : `<span>${esc(t('Ingen elev'))}</span>`;
+    chip.innerHTML = c ? `${pupilIcon(c)}<span translate="no">${esc(c.name)}</span>` : `<span>${esc(t('Ingen profil'))}</span>`;
     chip.title = t('Byt profil');
   }
   // "Vem spelar?" på startskärmen
@@ -515,7 +515,7 @@ function pupilEdit(id) {
   $('pupil-edit-name').focus();
 }
 
-// Byte av elev från sidhuvudet
+// Byte av profil från sidhuvudet
 function pupilPick() {
   const dlg = $('pupil-pick');
   const box = $('pupil-pick-list');
@@ -526,7 +526,7 @@ function pupilPick() {
     b.className = 'start-pupil';
     const on = p ? p.id === pupilId() : !pupilId();
     b.classList.toggle('active', on);
-    b.innerHTML = p ? `${pupilIcon(p)}<span translate="no">${esc(p.name)}</span>` : `<span>${esc(t('Ingen elev'))}</span>`;
+    b.innerHTML = p ? `${pupilIcon(p)}<span translate="no">${esc(p.name)}</span>` : `<span>${esc(t('Ingen profil'))}</span>`;
     b.addEventListener('click', () => { dlg.close(); pupilSwitch(p ? p.id : ''); });
     box.append(b);
   };

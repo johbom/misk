@@ -55,7 +55,7 @@ function setupAbout() {
 }
 
 // Återställ appen (Inställningar, längst ned) och Radera sparade uppgifter (Om, och Inställningar).
-//  all = false: inställningarna tillbaka som vid första besöket (Enkel version), men Mina presets,
+//  all = false: inställningarna tillbaka som vid första besöket (Enkel version), men Profil/preset,
 //    inspelningarna och rutornas ljudfiler, och språket, finns kvar.
 //  all = true: allt appen sparat raderas (inställningar, presets, ackord, flikar, språk, inspelningar).
 // Cachen med appens filer får ligga kvar, så att appen fortfarande fungerar utan internet.
@@ -65,7 +65,7 @@ const keepOnReset = (k) => RESET_KEEP.includes(k) || k.startsWith('hoverPadsUser
 async function resetApp(all) {
   const ok = await askConfirm(t(all
     ? 'Radera alla inställningar, presets, egna ackord och inspelningar på den här enheten? Det går inte att ångra.'
-    : 'Återställa alla inställningar till som när appen öppnades första gången? Mina presets och inspelningarna finns kvar.'),
+    : 'Återställa alla inställningar till som när appen öppnades första gången? Profil/preset och inspelningarna finns kvar.'),
   t(all ? 'Radera allt' : 'Återställ'));
   if (!ok) return;
   if (micActive()) micStop();
@@ -355,7 +355,7 @@ function applyGap() {
 
 // ---------- Enkel eller avancerad version ----------
 // Enkel: ingen stegsequencer (knappen, raden och inställningarna) och ingen MIDI-status uppe till höger.
-// Allt annat är som vanligt. Valet sparas för sig (inte i Mina presets): det gäller appen, inte ljudet.
+// Allt annat är som vanligt. Valet sparas för sig (inte i Profil/preset): det gäller appen, inte ljudet.
 const APP_LEVEL_DESC = {
   simple: 'Utan stegsequencer, MIDI och OSC, Skruva själv, Läge på rutan och de finaste reglagen. Passar när man bara vill spela.',
   advanced: 'Allt: stegsequencer, MIDI och OSC, Skruva själv och alla inställningar.',
