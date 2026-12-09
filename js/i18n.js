@@ -64,6 +64,22 @@ function setLang(l) {
 const TFH_URL = EN_MODE ? 'https://specialneedstoys.com' : 'https://tfhsensory.se';
 
 const EN = {
+  // ---------- Sparavyn för presets ----------
+  'Spara preset': 'Save preset',
+  'Spara som preset: ljud, ackord, inställningar och sidan du står på': 'Save as preset: sound, chords, settings and the page you are on',
+  'Spara nuvarande inställningar …': 'Save current settings …',
+  't.ex. Kvällsjam': 'e.g. Evening jam',
+  'Tryck på ett preset för att skriva över det. ✎ byter namn, ✕ tar bort.': 'Tap a preset to overwrite it. ✎ renames, ✕ deletes.',
+  'Preset': 'Preset',
+  'Sparas i profilen': 'Saved in the profile',
+  'Sparas': 'Saved',
+  'sidan': 'page',
+  'Skriv ett namn.': 'Type a name.',
+  'Ersätter det sparade presetet med samma namn': 'Replaces the saved preset with the same name',
+  'Sparas som ett nytt preset.': 'Saved as a new preset.',
+  'Byt namn': 'Rename',
+  'Nytt namn': 'New name',
+  'XY': 'XY',
   // ---------- Startrutan, flikar och spelraden ----------
   'Hover Pads – ljud & MIDI': 'Hover Pads – sound & MIDI',
   'Var vill du börja?': 'Where do you want to start?',
@@ -413,7 +429,7 @@ const EN = {
   'Ögontest': 'Eye test',
   '⏸ Vila': '⏸ Rest',
   '▶ Fortsätt': '▶ Continue',
-  'Vila: pausar rutorna så att ögonen kan vila utan att något spelas. Klicka, eller vila pekaren på knappen i två sekunder. Samma igen för att fortsätta': 'Rest: pauses the pads so your eyes can rest without anything playing. Click, or rest the pointer on the button for two seconds. Do the same again to continue',
+  'Vila: pausar rutorna så att du kan vila utan att något spelas, oavsett om du styr med ögon, mus, ansikte eller kontakt. Klicka, eller vila pekaren på knappen i två sekunder. Samma igen för att fortsätta': 'Rest: pauses the pads so you can rest without anything playing, whether you control with eyes, mouse, face or switch. Click, or rest the pointer on the button for two seconds. Do the same again to continue',
   'Vilar – inget spelas. Tryck på Fortsätt, eller vila pekaren på knappen, för att fortsätta.': 'Resting – nothing plays. Press Continue, or rest the pointer on the button, to continue.',
   'Fortsätter.': 'Continuing.',
   'Ögon – ögonprogrammet klickar': 'Eye – the eye software clicks',
@@ -1482,7 +1498,7 @@ Object.assign(EN, {
 // Längre stycken med länkar och fetstil: hela innehållet byts (data-i18n i index.html)
 const EN_HTML = {
   'eyetest-hint': 'Look at three dots, a few seconds each. The app measures how steady and accurate the pointer is, whether the eye software clicks by itself and whether it is a touch screen, and suggests settings and how many pads fit. It works with anything that moves the pointer or clicks – eye control, head mouse, touch screen and an ordinary mouse.',
-  'eye-compat': '<li>The app only sees <strong>pointer movements, clicks and taps</strong> – not which device or program creates them. So anything that controls the pointer works: eye-control devices, head or face mouse, joystick as a mouse, touch screen and an ordinary mouse.</li><li><strong>The pointer follows your gaze but does not click:</strong> choose <em>The pointer hovers over them</em> and set the <em>Dwell time</em>. Turn on <em>Click by looking</em> for the buttons.</li><li><strong>The eye software clicks by itself (dwell click):</strong> choose <em>You click or tap</em>, the play mode <em>One note</em>, and turn off <em>Click by looking</em> (otherwise both click).</li><li><strong>Touch screen or eye control that taps:</strong> the pads play when pressed. Set the <em>Size</em> under Display.</li><li>Run the <em>Eye test</em> above – it detects which of these cases you have and suggests the settings. <strong>Rest</strong> at the top right pauses the pads when your eyes need to rest.</li><li>Joystick, head tracking, face control and switch have their own tabs here. <em>Note:</em> this has not been tried with any particular eye-control device.</li>',
+  'eye-compat': '<li>The app only sees <strong>pointer movements, clicks and taps</strong> – not which device or program creates them. So anything that controls the pointer works: eye-control devices, head or face mouse, joystick as a mouse, touch screen and an ordinary mouse.</li><li><strong>The pointer follows your gaze but does not click:</strong> choose <em>The pointer hovers over them</em> and set the <em>Dwell time</em>. Turn on <em>Click by looking</em> for the buttons.</li><li><strong>The eye software clicks by itself (dwell click):</strong> choose <em>You click or tap</em>, the play mode <em>One note</em>, and turn off <em>Click by looking</em> (otherwise both click).</li><li><strong>Touch screen or eye control that taps:</strong> the pads play when pressed. Set the <em>Size</em> under Display.</li><li>Run the <em>Eye test</em> above – it detects which of these cases you have and suggests the settings. <strong>Rest</strong> at the top right pauses the pads when you need to rest (this also works with mouse, face and switch).</li><li>Joystick, head tracking, face control and switch have their own tabs here. <em>Note:</em> this has not been tried with any particular eye-control device.</li>',
   'tobii-guide': "<li><strong>Head tracking:</strong> the app reads ordinary joysticks. A program that turns head tracking into a virtual joystick (for example Opentrack together with vJoy) makes it show up here as a joystick. How it is set up depends on your system and your programs – follow their current descriptions.</li><li>Check in the program that creates the device that the axes move when you turn your head.</li><li>Open Hover Pads in a browser that supports joysticks (for example Chrome or Edge) and move your head or press a button on the device. It then shows here under <em>Sticks and triggers</em>. If you have several devices, choose under <em>Device</em>.</li><li>Under <em>Mappings</em>: choose <em>Axis 1–6</em> as the source. Which axis is turning, nodding and tilting depends on how the device is set up – move your head and see which bar moves. <em>Suggestion: head tracking</em> gives a start.</li><li><strong>Gaze:</strong> if your system moves the pointer to where you look, Hover Pads plays a pad when the pointer hovers over it – see <em>Gaze &amp; mouse</em> for activation time and tremor tolerance. How to make the pointer follow your gaze depends on the eye-control device and its software.</li><li><em>Note:</em> this has not been tried with any real head or eye tracker. The programs and settings of the manufacturers (for example Tobii) change over time, so follow their current descriptions for your device.</li>",
   'links-hint': 'Map a movement – with your face or the joystick sticks and triggers – to a function: play a pad, choose a pad across the whole range, control the sound or a slider. You can mix sources, for example choose the pad with the stick and play with your mouth.',
   'face-fit-hint': 'The range is how far a movement has to go to count as full. If you cannot reach that far, lower the numbers, or press Calibrate range of movement and make your biggest movement: turn, nod, tilt, open your mouth, smile and blink.',

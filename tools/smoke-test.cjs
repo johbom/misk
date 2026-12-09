@@ -119,7 +119,7 @@ async function startApp(page) {
         const loose = await page.evaluate(() => {
           const saved = new Set(SAVED.map((k) => ui[k].id));
           const exempt = new Set([
-            'up-select', 'preset', 'key-page', 'gp-device-pick', 'lib-search', 'up-name', 'up-show', // val i gränssnittet
+            'up-select', 'preset', 'key-page', 'gp-device-pick', 'lib-search', 'up-name', 'ps-name', 'up-show', // val i gränssnittet
             'app-level', // sparas som level i presetet (testas nedan)
             'midi-out', 'line-in', // enhet och mikrofon: hör till enheten, inte till ett preset
             'pad-space-slider', 'seq-bpm', // speglar pad-space och arpBpm

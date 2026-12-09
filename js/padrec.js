@@ -204,6 +204,12 @@ async function padSetLoad(name) {
   }
 }
 const padSetDelete = (name, id) => micDelete(padSetKey(name, id));
+// Byter namn på presetets rutljud
+async function padSetRename(from, to) {
+  const set = await micLoad(padSetKey(from));
+  if (set) await micSave(padSetKey(to), set);
+  await micDelete(padSetKey(from));
+}
 
 // Till och från filer: 16 bitar, base64
 function padB64(f32) {

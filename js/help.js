@@ -183,8 +183,8 @@ const HELP = {
     en: 'The vocoder makes one sound "talk" with the shape of another. More <strong>bands</strong> give a clearer, more intelligible voice, fewer give a more robotic sound.',
   },
   'user-presets': {
-    sv: 'Mina presets sparar allt på ett ställe under ett namn: ljud, ackord, färger, formation och alla inställningar. Ladda ett preset för att komma tillbaka till exakt det läget. De sparas på den här enheten. Även Song, arpeggiator och sequencer följer med.',
-    en: 'My presets saves everything in one place under a name: sound, chords, colours, formation and all settings. Load a preset to get back to exactly that state. They are saved on this device. Song, arpeggiator and sequencer are included too.',
+    sv: 'Mina presets sparar allt på ett ställe under ett namn: ljud, ackord, färger, formation och alla inställningar. Ladda ett preset för att komma tillbaka till exakt det läget. Tryck på <strong>Spara</strong> på spelsidorna för att spara: du namnger presetet, ser vad som sparas och kan skriva över, byta namn på eller ta bort sparade presets. De sparas på den här enheten. Även Song, arpeggiator och sequencer följer med.',
+    en: 'My presets saves everything in one place under a name: sound, chords, colours, formation and all settings. Load a preset to get back to exactly that state. Press <strong>Save</strong> on the play pages to save: you name the preset, see what is saved and can overwrite, rename or delete saved presets. They are saved on this device. Song, arpeggiator and sequencer are included too.',
   },
   'reset-set': {
     sv: 'Återställ appen: tillbaka som när den öppnades första gången (Enkel version, standardljud, standardackord), eller radera allt som appen sparat. Mina presets och inspelningar finns kvar vid vanlig återställning. Att radera allt går inte att ångra.',

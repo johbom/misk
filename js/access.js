@@ -422,8 +422,8 @@ function setupLock() {
   if (localStorage.getItem('hoverPadsLocked')) setLocked(true);
 }
 
-// ---------- Vila: ögonen får vila utan att något spelas ----------
-// Med blick och svävande pekare spelar allt man råkar titta på (Midas-problemet). Vila pausar rutorna: ingen svävning, klick eller
+// ---------- Vila: man får vila utan att något spelas ----------
+// Med blick, huvud- eller musmarkör och ansikte spelar allt man råkar peka på eller göra (Midas-problemet). Vila pausar rutorna: ingen svävning, klick eller
 // tangent spelar något förrän man fortsätter. Knappen går att klicka, och att vila pekaren på i två sekunder (som Lås), så den
 // fungerar även utan att ögonprogrammet klickar. Tillståndet sparas inte: appen börjar alltid med Vila av.
 const REST_HOVER_MS = 2000;

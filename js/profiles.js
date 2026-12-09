@@ -420,8 +420,8 @@ function pupilRender() {
     sp.textContent = c ? `${t('Presets för')} ${c.name}` : t('Sparade presets');
     sp.setAttribute('translate', c ? 'no' : 'yes');
   }
-  const sb = document.querySelector('#up-save .primary');
-  if (sb) { const c = pupilCur(); sb.textContent = c ? `${t('Spara för')} ${c.name}` : t('Spara'); sb.setAttribute('translate', c ? 'no' : 'yes'); }
+  const sb = $('up-save-open');
+  if (sb) { const c = pupilCur(); sb.textContent = c ? `${t('Spara för')} ${c.name} …` : t('Spara nuvarande inställningar …'); sb.setAttribute('translate', c ? 'no' : 'yes'); }
   if ($('pupil-auto')) $('pupil-auto').checked = pupilAuto();
   // Styrsätt för den valda profilen
   const ct = $('pupil-control');

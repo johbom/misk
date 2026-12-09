@@ -176,7 +176,7 @@ function stepUserPreset(dir) {
 function renderPresetBar() {
   const list = loadUserPresets();
   const active = localStorage.getItem(pupilKey(USER_PRESET_ACTIVE_KEY));
-  const show = !!localStorage.getItem(USER_PRESET_ON_PLAY_KEY);
+  const show = localStorage.getItem(USER_PRESET_ON_PLAY_KEY) !== ''; // på som standard, tills man stänger av den
   $('up-show').checked = show;
   // (raden finns också när den bara ska synas på en låst spelyta – css döljer den då annars)
   $('up-bar').hidden = !list.length || !(show || ui.lockPresets.checked);
@@ -288,16 +288,154 @@ async function importUserPresets(file) {
   }
 }
 
-function setupUserPresets() {
-  $('up-save').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const name = $('up-name').value.trim();
-    if (!name) { $('up-name').focus(); return; }
-    if (loadUserPresets().some((p) => p.name === name)
-      && !await askConfirm(`Det finns redan ett preset som heter "${name}". Skriva över det?`, 'Skriv över')) return;
-    storeUserPreset(name);
-    $('up-name').value = '';
+// ---------- Sparavyn ----------
+// Knappen Spara på spelsidorna (och i Inställningar → Mina presets) öppnar den här vyn: namn, vad som sparas,
+// och de presets som redan finns (skriv över, byt namn, ta bort).
+const PAGE_NAMES = { notes: 'Toner', chords: 'Ackord', xy: 'XY' };
+
+function freePresetName() {
+  const names = new Set(loadUserPresets().map((p) => p.name));
+  for (let n = names.size + 1; ; n++) if (!names.has(`${t('Preset')} ${n}`)) return `${t('Preset')} ${n}`;
+}
+
+function openPresetSave() {
+  const dlg = $('preset-save');
+  allPads().forEach(release);
+  if (typeof closeQuick === 'function') closeQuick();
+  const c = pupilCur();
+  $('ps-owner').hidden = !c;
+  $('ps-owner').textContent = c ? `${t('Sparas i profilen')} ${c.name}` : '';
+  $('ps-owner').setAttribute('translate', 'no');
+  const active = localStorage.getItem(pupilKey(USER_PRESET_ACTIVE_KEY));
+  const inp = $('ps-name');
+  inp.value = loadUserPresets().some((p) => p.name === active) ? active : freePresetName();
+  $('ps-includes').textContent = `${t('Sparas')}: ${t('sidan')} ${t(PAGE_NAMES[presetTab()])} · ${describe(snapshot())}`;
+  psRender();
+  dlg.showModal();
+  inp.focus();
+  inp.select();
+}
+
+// Texten under namnfältet och knappen följer namnet: nytt eller skriv över
+function psRender() {
+  const name = $('ps-name').value.trim();
+  const list = loadUserPresets();
+  const old = list.find((p) => p.name === name);
+  const st = $('ps-state');
+  if (!name) st.textContent = t('Skriv ett namn.');
+  else if (old) {
+    const d = old.saved ? new Date(old.saved).toLocaleDateString(LANG === 'en' ? 'en-GB' : 'sv-SE', { day: 'numeric', month: 'short' }) : '';
+    st.textContent = `${t('Ersätter det sparade presetet med samma namn')}${d ? ` (${d})` : ''}.`;
+  } else st.textContent = t('Sparas som ett nytt preset.');
+  st.classList.toggle('warn', !!old);
+  $('ps-ok').textContent = old ? t('Skriv över') : t('Spara');
+  $('ps-ok').disabled = !name;
+  const box = $('ps-list');
+  box.innerHTML = '';
+  $('ps-list-title').hidden = $('ps-list').previousElementSibling.hidden = !list.length;
+  const active = localStorage.getItem(pupilKey(USER_PRESET_ACTIVE_KEY));
+  list.forEach((p) => {
+    const row = document.createElement('div');
+    row.className = 'ps-item';
+    row.setAttribute('role', 'listitem');
+    row.classList.toggle('on', p.name === name);
+    const pick = document.createElement('button');
+    pick.type = 'button';
+    pick.className = 'ps-pick';
+    const tabName = PAGE_NAMES[p.data.tab];
+    pick.innerHTML = '<strong translate="no"></strong><small></small>';
+    pick.firstChild.textContent = p.name + (p.name === active ? ' ●' : '');
+    pick.lastChild.textContent = [tabName && t(tabName), describe(p.data)].filter(Boolean).join(' · ');
+    pick.addEventListener('click', () => { $('ps-name').value = p.name; psRender(); $('ps-ok').focus(); });
+    const ren = document.createElement('button');
+    ren.type = 'button';
+    ren.className = 'ps-ren';
+    ren.textContent = '✎';
+    ren.title = `${t('Byt namn')}: ${p.name}`;
+    ren.setAttribute('aria-label', ren.title);
+    ren.addEventListener('click', () => psRename(row, p, pick, ren));
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'ps-del';
+    del.textContent = '✕';
+    del.title = `${t('Ta bort')}: ${p.name}`;
+    del.setAttribute('aria-label', del.title);
+    del.addEventListener('click', async () => {
+      if (!await askConfirm(`Ta bort presetet "${p.name}"?`, 'Ta bort')) return;
+      saveUserPresets(loadUserPresets().filter((q) => q.name !== p.name));
+      padSetDelete(p.name, pupilId());
+      renderUserPresets();
+      log(`Tog bort presetet "${p.name}"`);
+      psRender();
+    });
+    row.append(pick, ren, del);
+    box.append(row);
   });
+}
+
+// Byt namn på plats: raden blir ett textfält (Enter sparar, Esc avbryter)
+function psRename(row, p, pick, ren) {
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.maxLength = 40;
+  inp.value = p.name;
+  inp.className = 'ps-rename';
+  inp.setAttribute('aria-label', `${t('Nytt namn')}: ${p.name}`);
+  pick.replaceWith(inp);
+  ren.hidden = true;
+  inp.focus();
+  inp.select();
+  let done = false;
+  const finish = async (ok) => {
+    if (done) return;
+    done = true;
+    const to = inp.value.trim();
+    if (ok && to && to !== p.name) {
+      const list = loadUserPresets();
+      if (list.some((q) => q.name === to)) { log(`Det finns redan ett preset som heter "${to}".`); psRender(); return; }
+      const me = list.find((q) => q.name === p.name);
+      if (me) {
+        me.name = to;
+        saveUserPresets(list);
+        await padSetRename(p.name, to);
+        if (localStorage.getItem(pupilKey(USER_PRESET_ACTIVE_KEY)) === p.name) localStorage.setItem(pupilKey(USER_PRESET_ACTIVE_KEY), to);
+        renderUserPresets();
+        log(`Bytte namn på presetet "${p.name}" till "${to}"`);
+      }
+    }
+    psRender();
+  };
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
+  });
+  inp.addEventListener('blur', () => finish(true));
+}
+
+async function psSave() {
+  const name = $('ps-name').value.trim();
+  if (!name) { $('ps-name').focus(); return; }
+  const exists = loadUserPresets().some((p) => p.name === name);
+  if (exists && !await askConfirm(`Skriva över "${name}" med nuvarande inställningar?`, 'Skriv över')) return;
+  storeUserPreset(name);
+  $('preset-save').close();
+  const b = $('ps-open');
+  b.classList.add('saved'); // en kort bekräftelse på knappen
+  setTimeout(() => b.classList.remove('saved'), 1600);
+  log(`${exists ? 'Skrev över' : 'Sparade'} presetet "${name}"`);
+}
+
+function setupPresetSave() {
+  $('ps-open').addEventListener('click', openPresetSave);
+  $('up-save-open').addEventListener('click', openPresetSave);
+  $('ps-name').addEventListener('input', psRender);
+  $('ps-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); psSave(); } });
+  $('ps-ok').addEventListener('click', psSave);
+  $('ps-cancel').addEventListener('click', () => $('preset-save').close());
+}
+
+function setupUserPresets() {
+  setupPresetSave();
   $('up-export').addEventListener('click', exportUserPresets);
   $('up-show').addEventListener('change', () => {
     localStorage.setItem(USER_PRESET_ON_PLAY_KEY, $('up-show').checked ? '1' : '');
