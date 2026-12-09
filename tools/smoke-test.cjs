@@ -120,7 +120,8 @@ async function startApp(page) {
           const saved = new Set(SAVED.map((k) => ui[k].id));
           const exempt = new Set([
             'up-select', 'preset', 'key-page', 'gp-device-pick', 'lib-search', 'up-name', 'up-show', // val i gränssnittet
-            'app-level', 'midi-out', 'line-in', // version, enhet och mikrofon: hör till enheten, inte till ett preset
+            'app-level', // sparas som level i presetet (testas nedan)
+            'midi-out', 'line-in', // enhet och mikrofon: hör till enheten, inte till ett preset
             'pad-space-slider', 'seq-bpm', // speglar pad-space och arpBpm
             'face-savecal', 'pupil-name', 'pupil-template', 'pupil-auto', 'pupil-edit-name', 'pupil-edit-note',
           ]);
@@ -147,6 +148,7 @@ async function startApp(page) {
           if (typeof xyFxSet === 'function') xyFxSet('drive', 0.9);
           const sq = seqData(); (sq.patterns || sq.pattern || []).length; // (formen får vara vad som helst)
           if (typeof ui.seqSteps !== 'undefined') ui.seqSteps.value = ui.seqSteps.value === '16' ? '8' : '16';
+          ui.appLevel.value = ui.appLevel.value === 'advanced' ? 'simple' : 'advanced'; ui.appLevel.dispatchEvent(new Event('change'));
           applySnapshot(snap);
           const after = JSON.parse(JSON.stringify(snapshot()));
           const bad = [];
@@ -165,6 +167,30 @@ async function startApp(page) {
           return before === JSON.stringify(snapshot());
         });
         viaStore ? ok('Spara och Ladda ger samma uppsättning') : fail('preset', 'ett sparat preset ger inte samma uppsättning när det läses in');
+        // 4) Rutornas egna (inspelade) ljud följer presetet
+        const samples = await page.evaluate(async () => {
+          const mk = (n) => Float32Array.from({ length: n }, (_, i) => Math.sin(i / 20) * 0.5);
+          padSetSample(notePads[0], [mk(4410)], 22050, 'Prov A');
+          padSetSample(notePads[2], [mk(2205), mk(2205)], 22050, 'Prov B');
+          storeUserPreset('Ljudpreset');
+          await new Promise((r) => setTimeout(r, 300));
+          // ta bort allt, lägg ett annat ljud på en annan ruta och ladda presetet
+          notePads.forEach((p) => { p.sample = null; p.sampleName = ''; });
+          padSetSample(notePads[3], [mk(1000)], 22050, 'Fel');
+          loadUserPreset('Ljudpreset');
+          await new Promise((r) => setTimeout(r, 500));
+          const has = (i) => !!notePads[i].sample;
+          const res = { a: has(0), b: has(2), c: has(3), name: notePads[0].sampleName, ch: notePads[2].sample?.numberOfChannels };
+          // genom en fil: paketera, ta bort, läs in
+          const packed = await padSetPack('Ljudpreset', '');
+          const idx = await padSetUnpack('Fil', '', packed);
+          res.file = idx.join(',');
+          res.junk = (await padSetUnpack('Skräp', '', { 0: { sr: 1, ch: ['x'] }, 99: { sr: 22050, ch: ['AAAA'] } })).length;
+          return res;
+        });
+        samples.a && samples.b && !samples.c && samples.name === 'Prov A' && samples.ch === 2 && samples.file === '0,2' && samples.junk === 0
+          ? ok('rutornas inspelade ljud följer presetet (och filen, med kontroll av skräp)')
+          : fail('preset', `rutornas ljud: ${JSON.stringify(samples)}`);
         errors.length && fail('preset', errors[0]);
       } catch (e) { fail('preset', String(e.message).split('\n')[0]); }
       await ctx.close();

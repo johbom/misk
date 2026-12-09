@@ -2500,3 +2500,10 @@ body.locked #pupil-btn { display: none; }
 #midi-set #midi-status { display: inline-block; max-width: 100%; white-space: normal; font-size: 0.85rem; padding: 3px 10px; }
 .face-more { margin: 4px 0 10px; }
 .face-more summary { cursor: pointer; font-size: .9rem; padding: 4px 0; }
+
+/* Styrsätt per elevprofil */
+#pupil-control { margin: 10px 0; }
+#pupil-control h4 { margin: 0 0 4px; font-size: 0.95rem; }
+.pupil-type { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 4px 12px; border-radius: 999px; }
+.pupil-type .set-icon { width: 20px; height: 20px; margin: 0; }
+.pupil-type.on { background: var(--accent); border-color: var(--accent); color: #fff; }

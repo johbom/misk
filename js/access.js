@@ -122,6 +122,7 @@ function applyProfile(p) {
   saveSettings();
   if ('padSpace' in p.set) applyGap();
   refreshAccess();
+  if (typeof pupilQuickProfile === 'function') pupilQuickProfile(p); // under en elevprofil: styrsättet följer med
   log(`Tillgänglighet: ${p.name}`);
 }
 

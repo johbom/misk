@@ -61,7 +61,7 @@ function setupAbout() {
 // Cachen med appens filer får ligga kvar, så att appen fortfarande fungerar utan internet.
 const RESET_KEEP = ['hoverPadsUserPresets', 'hoverPadsLang', 'hoverPadsProfiles'];
 // (elevprofilernas presets finns kvar, men ingen profil är vald efter Återställ)
-const keepOnReset = (k) => RESET_KEEP.includes(k) || k.startsWith('hoverPadsUserPresets:') || k.startsWith('hoverPadsSong:');
+const keepOnReset = (k) => RESET_KEEP.includes(k) || k.startsWith('hoverPadsUserPresets:') || k.startsWith('hoverPadsSong:') || k.startsWith('hoverPadsFaceCal:');
 async function resetApp(all) {
   const ok = await askConfirm(t(all
     ? 'Radera alla inställningar, presets, egna ackord och inspelningar på den här enheten? Det går inte att ångra.'
