@@ -1493,14 +1493,13 @@ const EN_HTML = {
   'gamepad-ways': '<li><strong>Fixed buttons</strong> Every button or stick direction can be learned for a function (see Keyboard), for a pad (Keys for the pads) or as Switch 1 and 2 (Control → Switch). Keys work the same way.</li><li><strong>Step and confirm</strong> Buttons that are not learned move a marker – the stick or d-pad – between the pads and the buttons on the play page, and <strong>A</strong> (or B, X, Y) confirms: plays the pad or presses the button. <strong>B</strong> closes an open box. With scanning on (Control → Switch) the stick steps instead and the buttons select.</li>',
   'pos-short': 'Where the pointer is on the pad while it sounds controls the sound.',
   'pos-hint': `Move the pointer over the pad while it is sounding.
-    <strong>Grid and Honeycomb:</strong> from the bottom edge upwards.
-    <strong>Circle, Ring and Arc:</strong> from the inner edge (towards the middle) outwards.
-    <strong>Strings:</strong> along the string on Notes, across it on Chords.
-    <strong>Voicing</strong> (Chords only): the pad is split into bands – root position at the bottom, then 1st, 2nd (and 3rd) inversion,
-    open and drop 2 at the top. Slide to another band while the chord sounds and the voicing changes; notes that are in both keep sounding.
-    The <strong>sound engine’s own</strong> options follow the chosen engine, e.g. wavetable position (Wavetable),
-    modulation depth (FM), vowel (Voice) or breath pressure (Winds).
-    MIDI sends the same: CC74 (filter), CC11 (volume), CC1 (vibrato), CC2 and CC71 (the engine’s own) or pitch bend.`,
+    <strong>Grid and Honeycomb:</strong> bottom to top.
+    <strong>Circle, Ring and Arc:</strong> inside to outside.
+    <strong>Strings:</strong> along the string (Notes), across it (Chords).
+    <strong>Voicing</strong> (Chords): the pad is split into bands, root position at the bottom, then 1st, 2nd (3rd) inversion, open and drop 2.
+    Changing band while the chord sounds changes the voicing.
+    The <strong>sound engine’s own</strong> options follow the engine: wavetable position, modulation depth (FM), vowel (Voice), breath pressure (Winds).
+    MIDI: CC74 (filter), CC11 (volume), CC1 (vibrato), CC2 and CC71 (the engine’s own) or pitch bend.`,
   'xy-fx-hint': 'The same effects as the pads’ sound, but separate for the XY pad. The effects under <em>Sound</em> only apply to the pads.',
   'xy-hint': 'The right edge is C7. Moving up opens the filter. Sine, Triangle and Warm also get FM upwards (more overtones), and Sine vibrato too. Tone and effects can also be set on the XY page.',
   'access-hint': 'Start here: pick a ready-made profile that suits how you play. Then fine-tune under Gaze &amp; mouse, Switch and Display. Everything is included in <em>My presets</em>.',
@@ -1548,8 +1547,8 @@ const EN_HTML = {
     press <em>Record</em> (on Notes or XY). The first time, the browser asks for permission, and you can say no or withdraw it
     in the browser's settings – the rest of the app still works. The microphone is only on while recording (at most 10
     seconds) and is closed straight afterwards; the app never listens in the background. The phone or browser shows when the
-    microphone is on. The recording stays on the device: it is not uploaded or sent to TFH or anyone else, and it is not
-    included in presets or exported preset files. It stays until you remove it (<em>✕ Delete</em> on Notes, a new recording,
+    microphone is on. The recording stays on the device: it is not uploaded or sent to TFH or anyone else. If you save a preset, the
+    recordings on the pads are saved with it, also in exported preset files. It stays until you remove it (<em>✕ Delete</em> on Notes, a new recording,
     or <em>Erase stored data</em> below).</li>
     <li><strong>The camera – only for face control, and only when you turn it on:</strong> under Settings → Control → Face you can control the app with your face. Only then does the browser ask for permission to use the camera. The picture is processed entirely on the device, by a model that comes with the app; it is not stored, not recorded and not sent to TFH or anyone else. The camera is closed when you turn the function off or when the app is hidden. If you yourself turn on Save the calibration, a few numbers about your neutral face (no picture) are stored on the device until you turn it off. Eye gaze is handled by the device's own eye-gaze system, like an ordinary mouse pointer – the app only sees where the pointer is and does not store it.</li>
     <li><strong>MIDI:</strong> if you connect a MIDI instrument, the browser asks for permission first. The notes only go to

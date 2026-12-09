@@ -1610,6 +1610,9 @@ button.danger:hover { background: #4a1f1f; border-color: #e5484d; }
 /* Sidan Toner/Ackord i Inställningar: varje val på egen rad med rubrik */
 #notes-set { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 14px; }
 #notes-set > label { display: contents; }
+/* Rutan blir aldrig bredare än raden med grundtoner (12 knappar): längre val, som trumset och effektgrupper, bryts över flera rader */
+#settings .panel > #notes-set { max-width: 39.1rem; min-width: 0; }
+#notes-set .seg { min-width: 0; max-width: 100%; justify-self: start; }
 
 /* Hög kontrast */
 html.high-contrast .seg { background: #000; border: 2px solid #fff; }
