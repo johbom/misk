@@ -33,6 +33,7 @@ function snapshot() {
     synth: snapSound('notes'), // Toner
     synthChords: snapSound('chords'), // Ackord (eget ljud)
     seq: seqData(), // stegsequencerns mönster
+    song: typeof song !== 'undefined' && song.data ? JSON.parse(JSON.stringify(song.data)) : undefined, // Song: mönster, takter, kit, mix
     level: ui.appLevel.value, // Enkel eller Avancerad
     padSamples: padSetIndices(), // rutorna som har ett eget ljud (själva ljuden sparas med presetet, js/padrec.js)
     // Styrsättet (mus, ögon, kontakt, tangentbord, ansikte, joystick) när en elevprofil är vald; inställningarna för
@@ -65,6 +66,16 @@ function applySnapshot(data) {
   // Stegsequencerns mönster (äldre presets saknar det: då behålls det som finns)
   if (data.seq) { seqStopAll(); applySeqData(data.seq); saveSeq(); }
   else { seqCfgFromControls(); saveSeq(); } // äldre: samma steg, notvärde och tonlängd på båda sidorna
+
+  // Song (äldre presets saknar den: då behålls den som finns)
+  const sg = data.song && typeof songClean === 'function' ? songClean(JSON.parse(JSON.stringify(data.song))) : null;
+  if (sg) {
+    songStop();
+    song.data = sg;
+    songSave();
+    songSync();
+    if (songOpen()) songRender();
+  }
 
   // Ackord
   if (isChordList(data.chords)) {

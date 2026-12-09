@@ -104,8 +104,13 @@ function songDefaults() {
 function songLoad() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(pupilKey(SONG_KEY)) || 'null'); } catch { /* skadat */ }
+  return songClean(d) || songDefaults();
+}
+
+// Rensar en Song (ur lagringen eller ett preset); null om den inte går att läsa
+function songClean(d) {
   const ok = d && Array.isArray(d.patterns) && d.tracks && Array.isArray(d.tracks.drums) && Array.isArray(d.tracks.chords);
-  if (!ok) return songDefaults();
+  if (!ok) return null;
   d.patterns = d.patterns.filter((p) => p && typeof p.id === 'string' && (p.kind === 'drums' || p.kind === 'chords') && Array.isArray(p.steps)).map((p) => ({
     id: p.id, kind: p.kind, name: String(p.name || '').slice(0, 40),
     steps: Array.from({ length: SONG_STEPS }, (_, i) => {
