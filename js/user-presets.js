@@ -15,7 +15,12 @@ function loadUserPresets() {
   }
 }
 
-const saveUserPresets = (list) => localStorage.setItem(pupilKey(USER_PRESETS_KEY), JSON.stringify(list));
+// Sparar och kontrollerar att det verkligen skrevs (full lagring sväljs annars tyst, se js/i18n.js). Ger false om det misslyckades.
+function saveUserPresets(list) {
+  const key = pupilKey(USER_PRESETS_KEY);
+  const json = JSON.stringify(list);
+  try { localStorage.setItem(key, json); return localStorage.getItem(key) === json; } catch { return false; }
+}
 
 const snapSound = (slot) => {
   const snd = soundState(slot);
@@ -57,11 +62,13 @@ function applySnapshot(data) {
   closeChordPicker();
 
   // Inställningar (bara kända nycklar)
+  const lineWas = ui.lineIn.checked;
   for (const [k, v] of Object.entries(data.settings || {})) {
     if (!SAVED.includes(k) || pupilSkips(k)) continue;
     if (ui[k].type === 'checkbox') ui[k].checked = !!v;
     else ui[k].value = normalizeSetting(k, v);
   }
+  if (ui.lineIn.checked !== lineWas) ui.lineIn.dispatchEvent(new Event('change')); // Line-in slås på/av (öppnar/stänger ingången)
   // (presets från innan Slumpad voicing fanns: av)
   if (data.settings && !('chordRandom' in data.settings)) ui.chordRandom.checked = false;
   if (data.settings && !('seqFollow' in data.settings)) ui.seqFollow.checked = false;
@@ -242,7 +249,7 @@ function storeUserPreset(name) {
   const i = list.findIndex((p) => p.name === name);
   if (i >= 0) list[i] = entry;
   else list.push(entry);
-  saveUserPresets(list);
+  if (!saveUserPresets(list)) { log(t(`Kunde inte spara presetet "${name}": lagringsutrymmet är fullt eller avstängt. Ta bort något preset eller exportera dem först.`), 'error'); return; }
   padSetSave(name); // rutornas ljud hör till presetet
   localStorage.setItem(pupilKey(USER_PRESET_ACTIVE_KEY), name);
   renderUserPresets();

@@ -4,7 +4,7 @@
 const SAVED = ['outAudio', 'outMidi', 'outOsc', 'oscUrl', 'oscPrefix', 'playMode', 'padSpace', 'stringLength', 'ringSpace', 'ringHole', 'hexOrder', 'stringDir', 'formation', 'noteCount', 'notesKind', 'drumKit', 'root', 'octave', 'scale',
   'chordCount', 'chordOctave', 'chordBass', 'chordRandom', 'chordAdvanced', 'volume', 'midiCh', 'velocity',
   // Styrning och Visning (Tillgänglighet)
-  'noteLength', 'vibrato', 'posParam', 'ballOn', 'ballCount', 'ballSize', 'ballTilt', 'ballGravity', 'ballBounce', 'arpOn', 'arpPattern', 'arpBpm', 'arpRate', 'arpOctaves', 'arpGate', 'arpRetrig', 'seqOn', 'seqSteps', 'seqRate', 'seqGate', 'seqAdvance', 'seqAskClear', 'seqFollow', 'seqHold', 'fxpadOn', 'fxpadX', 'fxpadY', 'fxpadHold', 'lineInLevel', 'xyOctaves', 'xySound', 'xyReverb', 'xyFxParams', 'xyQuantize', 'dwell', 'releaseDelay', 'lockout', 'showPointer', 'dwellClick', 'uiSize', 'steppers',
+  'noteLength', 'vibrato', 'posParam', 'ballOn', 'ballCount', 'ballSize', 'ballTilt', 'ballGravity', 'ballBounce', 'arpOn', 'arpPattern', 'arpBpm', 'arpRate', 'arpOctaves', 'arpGate', 'arpRetrig', 'seqOn', 'seqSteps', 'seqRate', 'seqGate', 'seqAdvance', 'seqAskClear', 'seqFollow', 'seqHold', 'fxpadOn', 'fxpadX', 'fxpadY', 'fxpadHold', 'lineIn', 'lineInLevel', 'xyOctaves', 'xySound', 'xyReverb', 'xyFxParams', 'xyQuantize', 'dwell', 'releaseDelay', 'lockout', 'showPointer', 'dwellClick', 'uiSize', 'steppers',
   'highContrast', 'reduceMotion', 'scanMode', 'scanSpeed', 'switch1Key', 'switch2Key', 'noteKeys', 'chordKeys', 'showKeys',
   'lockSound', 'lockPresets', 'shortcutKeys', 'faceMap', 'faceShow', 'faceMask', 'faceFigure', 'faceChar', 'faceSkin', 'faceHair', 'faceShirt', 'faceOpacity', 'faceHud', 'faceHidePads', 'btnShowFxpad', 'btnShowSong', 'btnShowSeq', 'btnShowFx', 'btnShowArp', 'btnShowBall', 'btnShowPos', 'markHide', 'faceRange', 'faceDead', 'gpDead', 'keepAwake', 'gpDevice', 'playOn', 'hitSlop'];
 
@@ -38,7 +38,7 @@ function savedSettings() {
 function loadSettings() {
   const s = savedSettings();
   for (const k of SAVED) {
-    if (!(k in s)) continue;
+    if (!(k in s) || k === 'lineIn') continue; // Line-in startar inte av sig själv vid uppstart (kräver mikrofonbehörighet och ett tryck): bara presets bär det
     if (ui[k].type === 'checkbox') ui[k].checked = s[k];
     else ui[k].value = normalizeSetting(k, s[k]);
   }

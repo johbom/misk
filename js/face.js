@@ -485,6 +485,7 @@ function faceStatus(msg) {
 async function faceStart() {
   if (face.on || face.busy) return;
   face.busy = true;
+  face.cancel = false;
   $('face-toggle').disabled = true;
   try {
     faceStatus('Laddar ansiktsmodellen …');
@@ -492,8 +493,14 @@ async function faceStart() {
       const mod = await import('./face/engine.js');
       face.fc = new mod.FaceControl();
       face.fc.onUpdate((p) => faceHandle(p, 'face'));
+      face.fc.onEnded = () => { // kameran försvann eller spårningen havererade
+        faceStop();
+        faceStatus('Kameran slutade fungera (urkopplad, avstängd eller nekad). Slå på den igen.');
+        log(t('Kameran slutade fungera.'));
+      };
       await face.fc.init();
     }
+    if (face.cancel) throw new Error('avbruten');
     faceApplyRange();
     faceStatus('Startar kameran …');
     await face.fc.start($('face-video'));
@@ -511,7 +518,7 @@ async function faceStart() {
     faceStatus(reused ? 'Kameran är på. Sparad kalibrering används – tryck på Kalibrera om den inte stämmer.' : 'Kameran är på. Titta rakt fram och tryck på Kalibrera.');
     log(t('Ansiktsstyrning på.'));
   } catch (err) {
-    faceStatus(`Det gick inte: ${err.message || err}`);
+    faceStatus(face.cancel ? 'Kameran stängdes.' : `Det gick inte: ${err.message || err}`);
     face.fc?.stop();
   } finally {
     face.busy = false;
@@ -520,6 +527,7 @@ async function faceStart() {
 }
 
 function faceStop() {
+  if (face.busy) face.cancel = true; // en start som pågår (modellen laddas, behörighetsfrågan) avbryts
   if (!face.on && !face.fc) return;
   faceReleaseAll();
   face.fc?.stop();
@@ -1187,7 +1195,7 @@ function setupFace() {
   });
   $('face-clear').addEventListener('click', () => { faceReleaseAll(); faceSaveRows([]); faceRender(); });
   // Kameran av när appen döljs (skärmlås, annan flik) – ingen bakgrundsövervakning
-  document.addEventListener('visibilitychange', () => { if (document.hidden && face.on) faceStop(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && (face.on || face.busy)) faceStop(); });
   window.addEventListener('pagehide', faceStop);
   faceRender();
 }
