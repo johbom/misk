@@ -417,7 +417,7 @@ function pupilRender() {
   const sp = $('start-presets-title');
   if (sp) {
     const c = pupilCur();
-    sp.textContent = c ? `${t('Presets för')} ${c.name}` : t('eller börja med ett sparat preset');
+    sp.textContent = c ? `${t('Presets för')} ${c.name}` : t('Sparade presets');
     sp.setAttribute('translate', c ? 'no' : 'yes');
   }
   const sb = document.querySelector('#up-save .primary');

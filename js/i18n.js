@@ -69,7 +69,7 @@ const EN = {
   'Var vill du börja?': 'Where do you want to start?',
   'Startguide': 'Setup guide',
   'Ställ in tonart, ackord, spelsätt och ljud steg för steg': 'Set up key, chords, playing style and sound step by step',
-  'eller börja med ett sparat preset': 'or start with a saved preset',
+  'Sparade presets': 'Saved presets',
   'Hover Pads går att installera som app': 'Hover Pads can be installed as an app',
   '– den startar då från hemskärmen och fungerar utan internet.': '– it then starts from the home screen and works without internet.',
   'Installera': 'Install',

@@ -336,10 +336,15 @@ footer p { margin: 0; font-family: ui-monospace, Menlo, monospace; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 12px;
   color: var(--muted);
+  overflow-y: auto; /* låg skärm (iPhone liggande): hela startsidan går att rulla, inget hamnar utanför */
+  overscroll-behavior: contain;
 }
+/* Centrerad när det finns plats, rullbar uppifrån när det inte gör det (justify-content: center kapar överkanten) */
+#start-overlay > :first-child { margin-top: auto; }
+#start-overlay > :last-child { margin-bottom: auto; }
 #start-overlay.hidden { display: none; }
 /* Flikar: Toner / Ackord / Inställningar */
 #tabs { display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 4px; }
