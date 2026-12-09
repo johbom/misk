@@ -336,10 +336,15 @@ footer p { margin: 0; font-family: ui-monospace, Menlo, monospace; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 12px;
   color: var(--muted);
+  overflow-y: auto; /* låg skärm (iPhone liggande): hela startsidan går att rulla, inget hamnar utanför */
+  overscroll-behavior: contain;
 }
+/* Centrerad när det finns plats, rullbar uppifrån när det inte gör det (justify-content: center kapar överkanten) */
+#start-overlay > :first-child { margin-top: auto; }
+#start-overlay > :last-child { margin-bottom: auto; }
 #start-overlay.hidden { display: none; }
 /* Flikar: Toner / Ackord / Inställningar */
 #tabs { display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 4px; }
@@ -2510,3 +2515,77 @@ body.locked #pupil-btn { display: none; }
 .pupil-type { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 4px 12px; border-radius: 999px; }
 .pupil-type .set-icon { width: 20px; height: 20px; margin: 0; }
 .pupil-type.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Spara som preset: knappen i spelraden och sparavyn */
+.ps-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px; border-radius: 999px; font-weight: 600; }
+.ps-btn svg { width: 20px; height: 20px; flex: none; }
+html.steppers .ps-btn { min-height: 46px; padding: 6px 16px; }
+.ps-btn.saved { border-color: #3fb950; color: #7ee787; }
+.ps-btn.saved::after { content: "✓"; font-weight: 700; }
+#preset-save {
+  width: min(520px, calc((100vw - 2 * max(16px, var(--safe-l), var(--safe-r))) / var(--ui-zoom)));
+  max-height: calc((100dvh - 2 * max(16px, var(--safe-t), var(--safe-b))) / var(--ui-zoom));
+  overflow-y: auto; padding: 20px 22px;
+  border: 1px solid var(--border); border-radius: 14px;
+  background: var(--panel); color: var(--text); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+#preset-save { text-align: left; }
+#preset-save::backdrop { background: rgba(8, 9, 14, 0.7); }
+#preset-save h2 { margin: 0 0 6px; font-size: 1.25rem; }
+#preset-save h3 { margin: 16px 0 2px; font-size: 0.95rem; color: var(--muted); font-weight: 600; }
+#preset-save .hint { margin: 4px 0; }
+.ps-name { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin-top: 10px; font-weight: 600; }
+#ps-name { width: 100%; box-sizing: border-box; }
+#ps-name {
+  background: #262938; color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 1.1rem;
+}
+.ps-state { margin: 6px 0 0; font-size: 0.9rem; color: #7ee787; }
+.ps-state.warn { color: #f5c518; }
+#ps-list { display: flex; flex-direction: column; gap: 6px; max-height: 32vh; overflow-y: auto; margin: 6px 0 4px; }
+.ps-item { display: flex; align-items: stretch; gap: 4px; }
+.ps-item.on .ps-pick { border-color: var(--accent); }
+.ps-pick { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 8px 12px; border-radius: 8px; gap: 2px; }
+.ps-pick strong { font-size: 0.95rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-pick small { color: var(--muted); font-size: 0.75rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-ren, .ps-del { min-width: 44px; border-radius: 8px; }
+.ps-del { color: #ff8a8a; }
+.ps-rename { flex: 1; min-width: 0; background: #262938; color: var(--text); border: 1px solid var(--accent); border-radius: 8px; padding: 8px 12px; font: inherit; }
+#preset-save .confirm-actions { margin-top: 16px; position: sticky; bottom: -20px; background: var(--panel); padding: 8px 0 2px; }
+#ps-ok { background: var(--accent); border-color: var(--accent); color: #fff; }
+#ps-ok:disabled { opacity: 0.4; }
+html.high-contrast #preset-save { border-width: 2px; border-color: #fff; }
+
+/* Spela in: bara den röda symbolen (texten visas först under inspelningen, t.ex. "7 s", och för skärmläsare) */
+#play-bar #xy-rec:not(.recording) span,
+#play-bar #pad-rec:not(.recording):not(.on) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#play-bar #xy-rec, #play-bar #pad-rec { padding-left: 10px; padding-right: 10px; }
+
+/* Styrning och Verktyg: snabbknappar */
+.quick-btn.has-on { border-color: var(--accent); }
+.tools-count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: #fff; font-size: 0.75rem; line-height: 18px; text-align: center; }
+.tools-count[hidden] { display: none; }
+#tools-btn[hidden] { display: none; }
+/* Få verktyg (en): knapparna ligger i raden som vanligt. Flera: en meny under Verktyg-knappen */
+#tools-pop:not(.menu) { display: contents; }
+#tools-pop.menu {
+  position: absolute; z-index: 30; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
+  width: min(460px, calc(100% - 16px)); padding: 10px; overflow: auto; overscroll-behavior: contain;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  visibility: hidden; pointer-events: none;
+}
+#tools-pop.menu.open { visibility: visible; pointer-events: auto; }
+#tools-pop.menu > button { justify-content: flex-start; min-height: 44px; }
+#tools-pop.menu > button[hidden] { display: none; }
+#tools-pop.menu > #xy-rec, #tools-pop.menu > #pad-rec { justify-content: center; }
+/* (i menyn är alla texter synliga, utom på Spela in) */
+#tools-pop.menu > button span { position: static; width: auto; height: auto; clip: auto; overflow: visible; }
+#tools-pop.menu > #xy-rec:not(.recording) span, #tools-pop.menu > #pad-rec:not(.recording):not(.on) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.quick-ctl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-width: 300px; }
+.quick-ctl button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border-radius: 10px; font-size: 0.85rem; }
+.quick-ctl button svg { width: 28px; height: 28px; }
+.quick-ctl button.on { border-color: var(--accent); background: #262c42; }
+.quick-ctl-sub { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.quick-ctl-sub button { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 8px 12px; border-radius: 10px; }
+.quick-ctl-sub small { color: var(--muted); font-size: 0.75rem; white-space: normal; }
+.quick-more { margin-top: 6px; width: 100%; border-radius: 10px; }

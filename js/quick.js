@@ -7,15 +7,22 @@
 // Tonarten gäller hela instrumentet: ackorden flyttas med till den nya tonarten (transponeras),
 // oavsett vilken spelsida man byter på.
 
-const quick = { open: '' };
+// Styrning-knappen (alla sidor): välj hur du spelar. Under en profil byter den profilens styrsätt (med profilens egna
+// inställningar för det); utan profil läggs en färdig styrning ur Inställningar → Styrning → Snabbval på.
+// Verktyg-menyn samlar de mindre vanliga knapparna (sequencer, Song, effektplatta, boll, läge på rutan, inspelning)
+// i en ruta, så att spelraden inte blir flera rader hög. Finns det bara en verktygsknapp på sidan syns den som vanligt.
+
+const quick = { open: '', ctlSub: '' };
 
 function setupQuick() {
   $('quick-formation').addEventListener('click', () => toggleQuick('formation'));
   $('quick-key').addEventListener('click', () => toggleQuick('key'));
+  $('quick-control').addEventListener('click', () => { quick.ctlSub = ''; toggleQuick('control'); });
+  setupTools();
   $('fx-toggle').addEventListener('click', () => toggleQuick('fx')); // ljudets effekter (bara i den avancerade versionen)
   // Klick utanför eller Esc stänger
   document.addEventListener('pointerdown', (e) => {
-    if (quick.open && !e.target.closest('#quick-pop, .quick-btn, #arp-toggle, #seq-toggle, #fxpad-toggle, #ball-toggle, #ball-layer, #seq-settings')) closeQuick();
+    if (quick.open && !e.target.closest('#quick-pop, .quick-btn, #arp-toggle, #seq-toggle, #fxpad-toggle, #ball-toggle, #ball-layer, #seq-settings, #tools-pop')) closeQuick();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeQuick(); });
   // Vrids enheten medan rutan är öppen flyttas knapparna: rutan följer med (iPhone anger rätt storlek först en stund efter vridningen)
@@ -44,7 +51,120 @@ function syncQuick() {
   $('quick-key').innerHTML = `${segIconSvg(SCALE_ICONS[ui.scale.value] || '')}<b>${NOTE_NAMES[Number(ui.root.value)]}</b><span>${scaleName()}</span>`;
   $('quick-formation').setAttribute('aria-label', `Formation: ${FORMATIONS[f] || ''}`);
   $('quick-key').setAttribute('aria-label', `Tonart: ${NOTE_NAMES[Number(ui.root.value)]} ${scaleName()}`);
+  syncControlBtn();
   if (quick.open) renderQuick();
+}
+
+// ---------- Styrning ----------
+const CTL_ORDER = ['mouse', 'eyes', 'switch', 'keys', 'face', 'gamepad'];
+const quickControlType = () => (typeof pupilCur === 'function' && pupilCur()?.control)
+  || (typeof pupilInfer === 'function' ? pupilInfer(Object.fromEntries(pupilKeys().map((k) => [k, pupilVal(k)]))) : 'mouse');
+const ctlShort = (type) => t(PUPIL_TYPE_INFO[type][1]).split(' ')[0];
+const ctlProfiles = (type) => ACCESS_PROFILES.filter((p) => (type === 'switch' ? p.set.scanMode && p.set.scanMode !== 'off' : type === 'eyes' ? p.icon === 'eye' : type === 'mouse' ? p.icon === 'pointer' : false));
+
+function syncControlBtn() {
+  const b = $('quick-control');
+  if (!b || typeof PUPIL_TYPE_INFO === 'undefined') return;
+  const type = quickControlType();
+  const info = PUPIL_TYPE_INFO[type] || PUPIL_TYPE_INFO.mouse;
+  b.innerHTML = `${settingsIcon(info[0])}<span>${ctlShort(type in PUPIL_TYPE_INFO ? type : 'mouse')}</span>`;
+  b.setAttribute('aria-label', `${t('Styrning')}: ${t(info[1])}`);
+}
+
+function renderControlQuick(pop) {
+  pop.setAttribute('aria-label', t('Styrning'));
+  const prof = pupilCur();
+  const cur = quickControlType();
+  const sub = !prof && quick.ctlSub ? ctlProfiles(quick.ctlSub) : null;
+  const typeBtns = CTL_ORDER.map((type) => `<button type="button" role="radio" aria-checked="${type === cur}" class="has-icon${
+    type === cur ? ' on' : ''}" data-ctl="${type}">${settingsIcon(PUPIL_TYPE_INFO[type][0])}<span>${t(PUPIL_TYPE_INFO[type][1])}</span></button>`).join('');
+  const subHtml = sub ? `<div class="quick-ctl-sub" role="group" aria-label="${t(PUPIL_TYPE_INFO[quick.ctlSub][1])}">${
+    sub.map((p, i) => `<button type="button" data-ctl-prof="${ACCESS_PROFILES.indexOf(p)}"><strong>${p.name}</strong><small>${p.desc}</small></button>`).join('')}</div>` : '';
+  pop.innerHTML = `<div class="quick-ctl" role="radiogroup" aria-label="${t('Styrning')}">${typeBtns}</div>${subHtml}
+    <p class="hint">${prof ? `${t('Gäller')} ${esc2(prof.name)}. ${t('Varje styrsätt har sina egna inställningar i profilen.')}` : t('Färdiga styrningar. Finjustera under Inställningar → Styrning.')}</p>
+    <button type="button" class="quick-more" data-ctl-more>${t('Fler inställningar …')}</button>`;
+  pop.querySelectorAll('[data-ctl]').forEach((b) => b.addEventListener('click', () => pickControl(b.dataset.ctl)));
+  pop.querySelectorAll('[data-ctl-prof]').forEach((b) => b.addEventListener('click', () => {
+    applyProfile(ACCESS_PROFILES[Number(b.dataset.ctlProf)]);
+    closeQuick();
+  }));
+  pop.querySelector('[data-ctl-more]').addEventListener('click', () => {
+    closeQuick();
+    showTab('settings'); showSettingsPanel('control');
+  });
+}
+const esc2 = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function pickControl(type) {
+  if (pupilCur()) { pupilSetControl(type); closeQuick(); syncControlBtn(); return; }
+  if (type === 'keys') { ui.showKeys.checked = true; saveSettings(); refreshAccess(); log('Styrning: tangentbord'); closeQuick(); return; }
+  if (type === 'face' || type === 'gamepad') { closeQuick(); showTab('settings'); showSettingsPanel('control'); showControlSub(type); return; }
+  const list = ctlProfiles(type);
+  if (list.length === 1) { applyProfile(list[0]); closeQuick(); return; }
+  quick.ctlSub = quick.ctlSub === type ? '' : type; // flera färdiga val: visa dem
+  renderQuick();
+}
+
+// ---------- Verktyg ----------
+const TOOLS_SEL = '#tools-pop > button';
+const toolsOpen = () => $('tools-btn').getAttribute('aria-expanded') === 'true';
+function closeTools() {
+  const pop = $('tools-pop');
+  if (!pop.classList.contains('open')) return;
+  pop.classList.remove('open');
+  pop.inert = true;
+  $('tools-btn').setAttribute('aria-expanded', 'false');
+}
+function openTools() {
+  if (typeof closeQuick === 'function') closeQuick();
+  allPads().forEach(release);
+  const pop = $('tools-pop');
+  pop.inert = false;
+  pop.classList.add('open');
+  $('tools-btn').setAttribute('aria-expanded', 'true');
+  placeTools();
+}
+function placeTools() {
+  const pop = $('tools-pop'), btn = $('tools-btn'), bar = $('play-bar');
+  pop.style.top = `${btn.offsetTop + btn.offsetHeight + 6}px`;
+  pop.style.left = `${Math.max(8, Math.min(btn.offsetLeft, bar.clientWidth - pop.offsetWidth - 8))}px`;
+  pop.style.maxHeight = `${Math.max(160, innerHeight - btn.getBoundingClientRect().bottom - 16)}px`;
+}
+
+// Verktygen som syns på den här sidan (deras egna klasser avgör) – minst två: samlas i menyn, annars ligger de i raden
+let toolsState = '';
+function syncTools() {
+  const pop = $('tools-pop'), btn = $('tools-btn');
+  const tools = [...document.querySelectorAll(TOOLS_SEL)].filter((b) => getComputedStyle(b).display !== 'none');
+  const menu = tools.length >= 2;
+  const on = tools.filter((b) => b.getAttribute('aria-pressed') === 'true' && b.id !== 'pad-rec' && b.id !== 'xy-rec' && b.id !== 'pad-rec-del').length;
+  const state = `${menu}|${on}`;
+  if (state === toolsState) return;
+  toolsState = state;
+  pop.classList.toggle('menu', menu);
+  if (!menu) { closeTools(); pop.inert = false; } else if (!pop.classList.contains('open')) pop.inert = true;
+  btn.hidden = !menu;
+  const c = btn.querySelector('.tools-count');
+  c.hidden = !on;
+  c.textContent = on;
+  btn.classList.toggle('has-on', !!on);
+}
+
+function setupTools() {
+  const btn = $('tools-btn'), pop = $('tools-pop');
+  btn.addEventListener('click', () => (toolsOpen() ? closeTools() : openTools()));
+  // Ett val i menyn gör sitt (slår på, öppnar inställningarna) och menyn stängs
+  pop.addEventListener('click', (e) => { if (pop.classList.contains('menu') && e.target.closest('button')) setTimeout(closeTools, 0); });
+  document.addEventListener('pointerdown', (e) => { if (toolsOpen() && !e.target.closest('#tools-pop, #tools-btn')) closeTools(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && toolsOpen()) { closeTools(); btn.focus(); } });
+  addEventListener('resize', () => toolsOpen() && placeTools());
+  // Följer sidan, versionen och knapparnas på/av
+  let q = 0;
+  const later = () => { cancelAnimationFrame(q); q = requestAnimationFrame(syncTools); };
+  new MutationObserver(later).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-tab'] });
+  new MutationObserver(later).observe(pop, { attributes: true, subtree: true, attributeFilter: ['hidden', 'aria-pressed', 'class'] });
+  pop.inert = true;
+  syncTools();
 }
 
 // Inställningsrutor som flyttas in i snabbrutan: knapp, fieldset och namn
@@ -68,6 +188,7 @@ function openQuick(kind) {
   if (quick.open === kind) return;
   allPads().forEach(release);
   if (typeof ballRetouch === 'function') ballRetouch(); // bollarna fortsätter spela (js/ball.js)
+  closeTools();
   quick.open = kind;
   renderQuick();
   $('quick-pop').hidden = false;
@@ -96,7 +217,8 @@ function quickSetHome() {
 // Rutan hamnar under sin knapp, men aldrig utanför spelraden (och inte nedanför skärmen)
 function placeQuick() {
   const pop = $('quick-pop');
-  const btn = quickBtn(quick.open);
+  let btn = quickBtn(quick.open);
+  if (btn.closest('#tools-pop.menu')) btn = $('tools-btn'); // verktyg i menyn: rutan hamnar under Verktyg-knappen
   const bar = $('play-bar');
   pop.style.top = `${btn.offsetTop + btn.offsetHeight + 6}px`;
   pop.style.left = `${Math.max(8, Math.min(btn.offsetLeft, bar.clientWidth - pop.offsetWidth - 8))}px`;
@@ -128,6 +250,7 @@ function renderQuick() {
     return;
   }
   quickSetHome();
+  if (quick.open === 'control') { renderControlQuick(pop); return; }
   const chordsTab = document.body.dataset.tab === 'chords';
   if (quick.open === 'formation') {
     pop.setAttribute('aria-label', 'Formation');

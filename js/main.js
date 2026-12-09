@@ -155,7 +155,7 @@ function buildStartPresets(last = localStorage.getItem('hoverPadsTab') || 'notes
     b.title = describe(p.data);
     b.addEventListener('click', () => {
       loadUserPreset(p.name);
-      startApp(playTab);
+      startApp(PRESET_TABS.includes(p.data.tab) ? p.data.tab : playTab);
     });
     list.append(b);
   });
