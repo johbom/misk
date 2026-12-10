@@ -2502,6 +2502,9 @@ body.locked #pupil-btn { display: none; }
 .pupil-opt { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border-radius: 10px; }
 .pupil-opt .set-icon { width: 22px; height: 22px; margin: 0; }
 .pupil-opt.on { border-color: var(--accent); outline: 2px solid var(--accent); }
+.pupil-em { font-size: 1.35rem; line-height: 1; }
+.pupil-emoji { font-size: 17px; line-height: 1; }
+#pupil-edit-emoji { width: 5em; }
 .pupil-col { background: var(--c); border-radius: 50%; }
 
 /* MIDI-statusen står under Inställningar → Ut, MIDI & OSC, inte i sidhuvudet */
