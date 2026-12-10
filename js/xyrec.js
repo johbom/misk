@@ -89,8 +89,8 @@ function xyRecSync() {
   b.classList.toggle('starting', !!xyRec.starting);
   b.setAttribute('aria-pressed', rec);
   const left = micLeft();
-  b.querySelector('span').textContent = rec ? `${left} s` : t(xyRec.starting ? 'Startar …' : 'Spela in');
-  b.setAttribute('aria-label', rec ? t(`Sluta spela in (${left} s kvar)`) : t('Spela in'));
+  b.querySelector('span').textContent = rec ? `${left} s` : t(xyRec.starting ? 'Startar …' : 'rec sample');
+  b.setAttribute('aria-label', rec ? t(`Sluta spela in (${left} s kvar)`) : t('rec sample'));
   b.title = t(rec ? 'Sluta spela in' : 'Spela in från mikrofonen (högst 10 sekunder) och spela det på plattan');
   // Ikonen: mikrofon, eller en stoppruta medan inspelningen pågår
   // (bara när läget byts: ikonen ritas inte om varje kvarts sekund)

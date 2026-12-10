@@ -2580,7 +2580,6 @@ html.high-contrast #preset-save { border-width: 2px; border-color: #fff; }
 #tools-pop.menu > #xy-rec, #tools-pop.menu > #pad-rec { justify-content: center; }
 /* (i menyn är alla texter synliga, utom på Spela in) */
 #tools-pop.menu > button span { position: static; width: auto; height: auto; clip: auto; overflow: visible; }
-#tools-pop.menu > #xy-rec:not(.recording) span, #tools-pop.menu > #pad-rec:not(.recording):not(.on) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .quick-ctl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-width: 300px; }
 .quick-ctl button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border-radius: 10px; font-size: 0.85rem; }
 .quick-ctl button svg { width: 28px; height: 28px; }
@@ -2589,3 +2588,52 @@ html.high-contrast #preset-save { border-width: 2px; border-color: #fff; }
 .quick-ctl-sub button { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 8px 12px; border-radius: 10px; }
 .quick-ctl-sub small { color: var(--muted); font-size: 0.75rem; white-space: normal; }
 .quick-more { margin-top: 6px; width: 100%; border-radius: 10px; }
+
+/* ===== Inställningar: ordning och reda (sist i filen så att den slår äldre regler) ===== */
+#settings { gap: 14px; max-width: 1280px; width: 100%; margin-inline: auto; box-sizing: border-box; }
+/* Version + flikrad: en kompakt, fast rad överst */
+#app-level-row { margin-bottom: 0; padding: 0 2px; }
+#app-level-row > .desc { font-size: 0.8rem; }
+#settings-nav {
+  position: sticky; top: 0; z-index: 5; flex: 0 0 auto;
+  flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+  gap: 6px; padding: 8px 6px 10px; margin-inline: -6px; background: var(--bg);
+}
+#settings-nav::-webkit-scrollbar { display: none; }
+#settings-nav button { flex: 0 0 auto; white-space: nowrap; padding: 7px 14px; min-height: 40px; }
+/* Rutor: samma kantlinje, lika avstånd, rubriken som tydlig sektionsrubrik */
+#settings .panel { gap: 14px; }
+#settings fieldset { padding: 10px 16px 16px; border-radius: 12px; }
+#settings fieldset > legend { color: var(--text); font-size: 0.78rem; font-weight: 600; opacity: .85; padding: 0 6px; }
+#settings fieldset > .hint:first-of-type { margin-bottom: 4px; }
+#settings .hint, #settings label.check small { line-height: 1.4; }
+/* Instrument, Ut/MIDI/OSC, Visning, Ljud: rutnät med lika breda kort som fyller raden */
+#settings .panel.on:is([data-panel="play"], [data-panel="io"], [data-panel="display"]) {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start;
+}
+#settings .panel:is([data-panel="play"], [data-panel="io"], [data-panel="display"]) > fieldset {
+  max-width: none; min-width: 0; width: auto; box-sizing: border-box; align-self: start;
+}
+/* Breda rutor tar hela raden */
+#settings .panel[data-panel="play"] > :is(#chord-settings, #xy-fx, #notes-set, #seq-set, #fxpad-set, #ball-set, #pos-set) { grid-column: 1 / -1; }
+#settings .panel[data-panel="io"] > :is(#osc-set, #midi-set) { max-width: none; }
+#settings .panel > #reset-set, #reset-set { align-self: start; }
+#settings .panel[data-panel="play"] > #vibrato-set { flex-direction: row; }
+/* Mobil: tätare ytor, rubrikflikar som symboler (aktiv flik visar namnet), tryckvänliga mål */
+@media (max-width: 640px) {
+  #settings { padding: 8px 12px 20px; gap: 10px; }
+  #app-level-row > .desc { display: none; }
+  #settings-nav { gap: 4px; }
+  #settings-nav button:not(.on) { font-size: 0; gap: 0; padding: 7px 12px; }
+  #settings-nav button:not(.on) .set-icon { width: 22px; height: 22px; }
+  #settings fieldset { padding: 8px 12px 14px; }
+  #settings .panel.on:is([data-panel="play"], [data-panel="io"], [data-panel="display"]) { grid-template-columns: 100%; }
+  #settings .panel > fieldset { flex-basis: 100%; max-width: 100%; }
+}
+#settings .panel > #notes-set { max-width: none; }
+#settings > * { flex-shrink: 0; }
+
+/* Röda inspelningsknappen visar alltid texten "rec sample" (även i Verktyg-menyn och i smala spelrader) */
+#play-bar :is(#pad-rec, #xy-rec) span, #tools-pop.menu > :is(#pad-rec, #xy-rec) span {
+  position: static !important; width: auto !important; height: auto !important; clip: auto !important; overflow: visible !important; white-space: nowrap;
+}
