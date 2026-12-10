@@ -112,7 +112,7 @@ function padRecSync() {
   b.classList.toggle('on', padRec.on && !rec);
   b.classList.toggle('recording', rec);
   b.setAttribute('aria-pressed', padRec.on);
-  b.querySelector('span').textContent = rec ? `${micLeft()} s` : t(padRec.on ? 'Klar' : 'Spela in');
+  b.querySelector('span').textContent = rec ? `${micLeft()} s` : t(padRec.on ? 'Klar' : 'rec sample');
   b.title = t(rec ? 'Sluta spela in' : padRec.on ? 'Tillbaka till att spela' : 'Spela in en egen inspelning till en ruta (från mikrofonen)');
   // (ikonen ritas bara om när läget byts – annars kan ett klick på den gå förlorat)
   const svg = b.querySelector('svg');
