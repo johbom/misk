@@ -2637,3 +2637,39 @@ html.high-contrast #preset-save { border-width: 2px; border-color: #fff; }
 #play-bar :is(#pad-rec, #xy-rec) span, #tools-pop.menu > :is(#pad-rec, #xy-rec) span {
   position: static !important; width: auto !important; height: auto !important; clip: auto !important; overflow: visible !important; white-space: nowrap;
 }
+
+/* ===== Ljud och Styrning ===== */
+/* Sökrutan följer temat (var vit) */
+#lib-search { background: #262938; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font: inherit; }
+#lib-search::placeholder { color: var(--muted); }
+/* Styrning: samma rutnät som övriga paneler; underflikarna blir en lugnare, rullbar understrykad rad */
+#settings .panel.on[data-panel="control"] {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start;
+}
+#settings .panel[data-panel="control"] > fieldset, #settings .panel[data-panel="control"] .control-sub > fieldset {
+  max-width: none; min-width: 0; box-sizing: border-box; width: auto; align-self: start;
+}
+#settings .panel[data-panel="control"] :is(#control-nav, #access-quick, #keys-set, #shortcut-set, #gamepad-set, #face-set, #links-set, #eyetest-set) { grid-column: 1 / -1; }
+#control-nav {
+  flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 2px; padding: 0 2px; border-bottom: 1px solid var(--border);
+}
+#control-nav::-webkit-scrollbar { display: none; }
+#control-nav button {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 8px 8px 0 0; padding: 8px 12px; color: var(--muted);
+}
+#control-nav button:hover { color: var(--text); }
+#control-nav button.on { background: none; color: var(--text); border-bottom-color: var(--accent); }
+html.high-contrast #control-nav button.on { background: none; color: #ffd400; border-bottom-color: #ffd400; }
+/* Snabbval: kort i jämna kolumner */
+#access-profiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)) !important; }
+/* Kortkommandon: funktion och tangenter nära varandra, inte i var sin ände */
+#shortcut-set .sc-head, #shortcut-set .sc-row, #shortcut-set .sc-list { max-width: 820px; }
+@media (max-width: 640px) {
+  #control-nav button:not(.on) { font-size: 0; gap: 0; padding: 8px 12px; }
+  #control-nav button:not(.on) .set-icon { width: 22px; height: 22px; }
+  #settings .panel.on[data-panel="control"] { grid-template-columns: 100%; }
+}
+#settings .panel[data-panel="control"] :is(#eyetest-set, #gaze-set, #switch-set) { grid-column: 1 / -1; max-width: 760px; }
+#settings .panel[data-panel="control"] #eyetest-set { align-self: start; }
+#access-profiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)) !important; }
