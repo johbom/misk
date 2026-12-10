@@ -123,7 +123,7 @@ async function startApp(page) {
             'app-level', // sparas som level i presetet (testas nedan)
             'midi-out', 'line-in', // enhet och mikrofon: hör till enheten, inte till ett preset
             'pad-space-slider', 'seq-bpm', // speglar pad-space och arpBpm
-            'face-savecal', 'pupil-name', 'pupil-template', 'pupil-auto', 'pupil-edit-name', 'pupil-edit-note',
+            'face-savecal', 'pupil-name', 'pupil-template', 'pupil-auto', 'pupil-edit-name', 'pupil-edit-emoji', 'pupil-edit-note',
           ]);
           const out = [];
           document.querySelectorAll('input, select, textarea').forEach((e) => {
