@@ -271,8 +271,8 @@ const WIZ_ENGINE_ICONS = {
 const wizHead = (tag, icon, text, cls = '') => `<${tag}${cls ? ` class="${cls}"` : ''}>${icon ? wizIcon(icon) : ''}${text}</${tag}>`;
 
 // Knapp i en valgrupp
-function wizOption(key, value, inner, on, extra = '') {
-  return `<button type="button" class="wiz-opt ${extra}" role="radio" aria-checked="${on}" data-key="${key}" data-value="${value}">${inner}</button>`;
+function wizOption(key, value, inner, on, extra = '', tip = '') {
+  return `<button type="button" class="wiz-opt ${extra}"${tip ? ` title="${tip}"` : ''} role="radio" aria-checked="${on}" data-key="${key}" data-value="${value}">${inner}</button>`;
 }
 
 function renderWizard() {
@@ -304,7 +304,7 @@ function renderWizard() {
       .concat(prof.filter((o) => o[4])); // ögonstyrningarna sist
     html = `<p class="wiz-hint">Du kan ändra allt senare under Inställningar → Styrning.</p>
       <div class="wiz-sounds wiz-controls" role="radiogroup" aria-label="Styrning">${
-  opts.map(([v, icon, name, desc]) => wizOption('control', v, `${settingsIcon(icon)}<b>${name}</b><small>${desc}</small>`, d.control === v, 'wiz-ctl')).join('')}</div>`;
+  opts.map(([v, icon, name, desc]) => wizOption('control', v, `${settingsIcon(icon)}<b>${name}</b>`, d.control === v, 'wiz-ctl', desc)).join('')}</div>`;
   } else if (step === 'key') {
     title = 'Vilken tonart?';
     const scales = d.tab === 'chords' ? { major: 'Dur', minor: 'Moll' }
@@ -521,13 +521,24 @@ function finishWizard() {
     : `Guiden klar: ${CHORD_ROOTS[d.root]} ${WIZ_SCALES[d.scale].toLowerCase()}, ${WIZ_TABS[d.tab]}`);
 }
 
+const WIZ_AUTO_NEXT = ['tab', 'control'];
+function wizNext() {
+  if (wiz.step < wizSteps().length - 1) { wiz.step++; renderWizard(); $('wiz-next').focus(); }
+  else finishWizard();
+}
+
 function setupWizard() {
   wiz.el = $('wizard');
   $('wizard-btn').addEventListener('click', () => openWizard(false));
   $('start-wizard').addEventListener('click', () => openWizard(true));
   $('wiz-body').addEventListener('click', (e) => {
     const opt = e.target.closest('.wiz-opt');
-    if (opt) { wizChoose(opt.dataset.key, opt.dataset.value); return; }
+    if (opt) {
+      wizChoose(opt.dataset.key, opt.dataset.value);
+      // Toner/Ackord/XY och styrning stegar vidare direkt; tonart, oktav m.m. gör det inte
+      if (WIZ_AUTO_NEXT.includes(opt.dataset.key)) wizNext();
+      return;
+    }
     const act = e.target.closest('[data-act]');
     if (act) wizAct(act.dataset.act);
   });
@@ -537,10 +548,7 @@ function setupWizard() {
   $('wiz-back').addEventListener('click', () => {
     if (wiz.step > 0) { wiz.step--; renderWizard(); }
   });
-  $('wiz-next').addEventListener('click', () => {
-    if (wiz.step < wizSteps().length - 1) { wiz.step++; renderWizard(); $('wiz-next').focus(); }
-    else finishWizard();
-  });
+  $('wiz-next').addEventListener('click', wizNext);
   $('wiz-cancel').addEventListener('click', () => closeWizard(false));
   // Esc
   wiz.el.addEventListener('cancel', (e) => { e.preventDefault(); closeWizard(false); });
