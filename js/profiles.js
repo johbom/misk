@@ -9,6 +9,14 @@ const PUPIL_STORE = 'hoverPadsProfiles';
 const PUPIL_ACTIVE = 'hoverPadsActiveProfile';
 const PUPIL_AUTO = 'hoverPadsProfileAuto'; // '0' = ändringar sparas inte av sig själva
 const PUPIL_COLORS = ['#e4572e', '#f2a541', '#e9d758', '#59c36a', '#2cb1bc', '#4a8fe7', '#8b6fe0', '#d96bb8'];
+// Egen symbol: en emoji som ersätter den ritade ikonen (sparas som p.emoji; tom = den ritade ikonen gäller)
+const PUPIL_EMOJI = ['😀','😎','🥳','🤩','😺','🐶','🐼','🦊','🦁','🐸','🦄','🐢','🦋','🐝','🌈','⭐','🌙','☀️','🔥','🌸','🌳','🍎','🍕','🚀','🚗','🚲','⚽','🎸','🥁','🎹','🎧','🎨','👑','💎','❤️','👾'];
+const pupilEmojiClean = (v) => {
+  const s = typeof v === 'string' ? v.trim() : '';
+  if (!s || s.length > 16) return '';
+  const g = typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)].length : [...s].length;
+  return g === 1 && /[^\p{L}\p{N}\s]/u.test(s) ? s : '';
+};
 const PUPIL_ICONS = ['pointer', 'eye', 'switch', 'face', 'gamepad', 'keyboard', 'sound', 'notes', 'sun', 'target'];
 
 // Det som hör till profilen (hur man spelar och ser appen), inte till ett preset
@@ -228,7 +236,7 @@ function pupilSwitch(id) {
 function pupilCreate(name, opts = {}) {
   const list = pupilStore();
   const base = { name: name.trim().slice(0, 40) || 'Profil', color: PUPIL_COLORS[list.length % PUPIL_COLORS.length],
-    icon: 'pointer', note: '', created: new Date().toISOString(), used: '', ...pupilCapture(), ...opts };
+    icon: 'pointer', emoji: '', note: '', created: new Date().toISOString(), used: '', ...pupilCapture(), ...opts };
   base.name = pupilUniqueName(base.name, list);
   const p = { id: pupilNewId(), ...base };
   list.push(p);
@@ -327,6 +335,7 @@ function pupilClean(raw) {
     name: raw.name.trim().slice(0, 40) || 'Profil',
     color: PUPIL_COLORS.includes(raw.color) ? raw.color : PUPIL_COLORS[0],
     icon: PUPIL_ICONS.includes(raw.icon) ? raw.icon : 'pointer',
+    emoji: pupilEmojiClean(raw.emoji),
     note: typeof raw.note === 'string' ? raw.note.slice(0, 300) : '',
     level: raw.level === 'advanced' ? 'advanced' : 'simple',
     settings, controls, control, presets,
@@ -362,7 +371,7 @@ async function pupilImport(text) {
 }
 
 // ---------- Gränssnitt ----------
-const pupilIcon = (p) => `<span class="pupil-sym" style="--c:${p.color}">${settingsIcon(p.icon)}</span>`;
+const pupilIcon = (p) => `<span class="pupil-sym" style="--c:${p.color}">${pupilEmojiClean(p.emoji) ? `<span class="pupil-emoji" aria-hidden="true">${esc(p.emoji)}</span>` : settingsIcon(p.icon)}</span>`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pupilWhen = (iso) => (iso ? new Date(iso).toLocaleDateString(document.documentElement.lang === 'en' ? 'en-GB' : 'sv-SE') : '');
 
@@ -488,25 +497,29 @@ function pupilEdit(id) {
   const dlg = $('pupil-edit');
   $('pupil-edit-name').value = p.name;
   $('pupil-edit-note').value = p.note || '';
-  let icon = p.icon, color = p.color;
+  let icon = p.icon, color = p.color, emoji = pupilEmojiClean(p.emoji);
+  const own = $('pupil-edit-emoji');
+  own.value = emoji && !PUPIL_EMOJI.includes(emoji) ? emoji : '';
   const draw = () => {
-    $('pupil-edit-icons').innerHTML = PUPIL_ICONS.map((i) => `<button type="button" class="pupil-opt${i === icon ? ' on' : ''}" data-i="${i}" aria-pressed="${i === icon}" aria-label="${i}">${settingsIcon(i)}</button>`).join('');
+    $('pupil-edit-icons').innerHTML = PUPIL_ICONS.map((i) => `<button type="button" class="pupil-opt${!emoji && i === icon ? ' on' : ''}" data-i="${i}" aria-pressed="${!emoji && i === icon}" aria-label="${i}">${settingsIcon(i)}</button>`).join('');
+    $('pupil-edit-emojis').innerHTML = PUPIL_EMOJI.map((e) => `<button type="button" class="pupil-opt pupil-em${e === emoji ? ' on' : ''}" data-e="${e}" aria-pressed="${e === emoji}">${e}</button>`).join('');
     $('pupil-edit-colors').innerHTML = PUPIL_COLORS.map((c) => `<button type="button" class="pupil-opt pupil-col${c === color ? ' on' : ''}" data-c="${c}" aria-pressed="${c === color}" aria-label="${c}" style="--c:${c}"></button>`).join('');
   };
   draw();
   dlg.onclick = (e) => {
     const b = e.target.closest('.pupil-opt');
     if (!b) return;
-    if (b.dataset.i) icon = b.dataset.i; else color = b.dataset.c;
+    if (b.dataset.e) { emoji = b.dataset.e; own.value = ''; } else if (b.dataset.i) { icon = b.dataset.i; emoji = ''; own.value = ''; } else color = b.dataset.c;
     draw();
   };
+  own.oninput = () => { emoji = pupilEmojiClean(own.value); draw(); };
   $('pupil-edit-form').onsubmit = (e) => {
     e.preventDefault();
     const list = pupilStore();
     const name = $('pupil-edit-name').value.trim().slice(0, 40);
     if (!name) return;
     const others = list.filter((q) => q.id !== id);
-    pupilUpdate(id, { name: pupilUniqueName(name, others), icon, color, note: $('pupil-edit-note').value.trim().slice(0, 300) });
+    pupilUpdate(id, { name: pupilUniqueName(name, others), icon, emoji, color, note: $('pupil-edit-note').value.trim().slice(0, 300) });
     dlg.close();
     pupilRender();
   };

@@ -138,6 +138,8 @@ const EN = {
   'Symbol': 'Symbol',
   'Färg': 'Colour',
   'Anteckning': 'Note',
+  'Eller skriv en egen emoji': 'Or type your own emoji',
+  'Egen symbol (emoji)': 'Own symbol (emoji)',
   'T.ex. spelar med ögonen, behöver långa tider': 'E.g. plays with eyes, needs long dwell times',
   'Välj': 'Select',
   'Ändra': 'Edit',
