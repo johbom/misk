@@ -65,6 +65,7 @@ const SONG_ICO = {
   solo: songIco('<path d="M4.5 15v-3a7.5 7.5 0 0 1 15 0v3"/><rect x="3.5" y="14.5" width="4" height="6" rx="1.5"/><rect x="16.5" y="14.5" width="4" height="6" rx="1.5"/>'),
   accent: songIco('<path d="M7 5l9 7-9 7"/><path d="M17.5 4.5v15" opacity=".6"/>'),
   swing: songIco('<path d="M3 15c3-9 6-9 9 0s6 9 9 0"/>'),
+  metro: songIco('<path d="M8 20h8l-2.2-14h-3.6z"/><path d="M12 15l4-7"/><path d="M4 4l2 2M20 4l-2 2" opacity=".6"/>'),
   tempo: songIco('<path d="M8 20h8l-2.2-14h-3.6z"/><path d="M12 15l4-7"/>'),
   drums: songIco('<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9M8 4 5 2M16 4l3-2"/>'),
   chords: songIco('<path d="M3 8h18M3 12h18M3 16h18" opacity=".5"/><circle cx="8" cy="8" r="1.7" fill="currentColor" stroke="none"/><circle cx="8" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="8" cy="16" r="1.7" fill="currentColor" stroke="none"/><circle cx="16" cy="10" r="1.7" fill="currentColor" stroke="none"/><circle cx="16" cy="14" r="1.7" fill="currentColor" stroke="none"/>'),
@@ -97,6 +98,7 @@ function songDefaults() {
     kit: 'acoustic',
     mix: songMixDefault(),
     swing: 50,
+    metro: false,
   };
 }
 
@@ -129,6 +131,7 @@ function songClean(d) {
     d.mix.mute[i] = !!m.mute?.[i];
     d.mix.solo[i] = !!m.solo?.[i];
   });
+  d.metro = !!d.metro;
   d.swing = Number.isFinite(Number(d.swing)) ? Math.max(50, Math.min(75, Number(d.swing))) : 50;
   return d;
 }
@@ -185,6 +188,22 @@ function songPlayStep(kind, pat, i, time) {
   song.pending.push(...seq.pending.splice(n0));
 }
 
+// Metronom: ett klick på varje fjärdedel, högre och ljusare på ettan i takten. Alltid rakt (påverkas inte av swing).
+function songClick(time, strong) {
+  if (!audioCtx || !ui.outAudio.checked) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = 'square';
+  o.frequency.value = strong ? 1600 : 1000;
+  g.gain.setValueAtTime(0.0001, time);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.35 : 0.2, time + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
+  o.connect(g).connect(audioMaster || audioCtx.destination);
+  o.start(time);
+  o.stop(time + 0.06);
+  song.pending.push({ time, cancel: () => { try { o.stop(); o.disconnect(); } catch { /* redan stoppad */ } } });
+}
+
 function songTick() {
   if (!audioCtx) return;
   const now = audioCtx.currentTime;
@@ -199,6 +218,7 @@ function songTick() {
     const i = song.step % SONG_STEPS;
     // Swing: varannan sextondel skjuts fram (en rak takt = 50 %)
     const time = song.nextTime + (i % 2 ? ((song.data.swing - 50) / 100) * 2 * sd : 0);
+    if (song.data.metro && i % 4 === 0) songClick(song.nextTime, i === 0);
     if (song.preview) {
       songPlayStep(song.preview.kind, songPat(song.preview.id), i, time);
     } else {
@@ -364,6 +384,7 @@ function songRender() {
       <h2>${t('Song')}</h2>
       <button type="button" id="song-go" class="song-btn"></button>
       <label class="song-lab" title="${t('Tempo')}">${SONG_ICO.tempo} <input type="number" id="song-bpm" aria-label="${t('Tempo')}" min="40" max="240" step="1" value="${Number(ui.arpBpm.value) || 120}"></label>
+      <label class="song-lab" title="${t('Metronom')}">${SONG_ICO.metro} <input type="checkbox" id="song-metro" aria-label="${t('Metronom')}"${d.metro ? ' checked' : ''}> <span>${t('Metronom')}</span></label>
       <label class="song-lab" title="${t('Swing')}">${SONG_ICO.swing} <input type="range" id="song-swing" min="50" max="75" step="1" value="${d.swing}" aria-label="${t('Swing')}"></label>
       <label class="song-lab" title="${t('Trumset')}">${SONG_ICO.kit} <select id="song-kit" aria-label="${t('Trumset')}">${Object.entries(DRUM_KITS).filter(([, k]) => !k.fx).map(([id, k]) => `<option value="${id}"${id === d.kit ? ' selected' : ''}>${songEsc(t(k.name))}</option>`).join('')}</select></label>
       <button type="button" id="song-close" class="song-x" aria-label="${t('Stäng')}">✕</button>
@@ -480,6 +501,7 @@ function songHandlers() {
     const d = song.data;
     const cur = songPat(song.edit.id);
     if (el.classList.contains('song-lvl')) { d.mix.level[Number(el.dataset.bit)] = Number(el.value); songSave(); return; }
+    if (el.id === 'song-metro') { d.metro = el.checked; songSave(); return; }
     if (el.id === 'song-swing') { d.swing = Math.max(50, Math.min(75, Number(el.value) || 50)); songSave(); return; }
     if (el.id === 'song-kit') { d.kit = el.value in DRUM_KITS ? el.value : 'acoustic'; songChanged(); return; }
     if (el.id === 'song-bpm') {
