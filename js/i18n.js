@@ -572,6 +572,7 @@ const EN = {
   'Lyssna': 'Listen',
   'Tysta': 'Mute',
   'Swing': 'Swing',
+  'Metronom': 'Metronome',
   'Välj ett mönster längst ner och tryck på takterna där det ska ligga. Tryck igen för att ta bort. Spåren spelar samtidigt och går runt.': 'Choose a pattern at the bottom and tap the bars where it should go. Tap again to remove it. The tracks play together and loop.',
   'Knappar på spelytan': 'Buttons on the play surface',
   'Välj vilka knappar som syns i spelraden. En funktion som är påslagen fortsätter fungera även om knappen göms.': 'Choose which buttons are shown in the play bar. A function that is switched on keeps working even if its button is hidden.',

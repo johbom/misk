@@ -18,11 +18,12 @@ function setupQuick() {
   $('quick-formation').addEventListener('click', () => toggleQuick('formation'));
   $('quick-key').addEventListener('click', () => toggleQuick('key'));
   $('quick-control').addEventListener('click', () => { quick.ctlSub = ''; toggleQuick('control'); });
+  $('quick-face').addEventListener('click', () => { if (typeof face !== 'undefined') (face.on || face.busy ? faceStop() : faceStart()); });
   setupTools();
   $('fx-toggle').addEventListener('click', () => toggleQuick('fx')); // ljudets effekter (bara i den avancerade versionen)
   // Klick utanför eller Esc stänger
   document.addEventListener('pointerdown', (e) => {
-    if (quick.open && !e.target.closest('#quick-pop, .quick-btn, #arp-toggle, #seq-toggle, #fxpad-toggle, #ball-toggle, #face-quick, #ball-layer, #seq-settings, #tools-pop')) closeQuick();
+    if (quick.open && !e.target.closest('#quick-pop, .quick-btn, #arp-toggle, #seq-toggle, #fxpad-toggle, #ball-toggle, #ball-layer, #seq-settings, #tools-pop')) closeQuick();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeQuick(); });
   // Vrids enheten medan rutan är öppen flyttas knapparna: rutan följer med (iPhone anger rätt storlek först en stund efter vridningen)
@@ -47,7 +48,8 @@ const scaleName = () => ui.scale.selectedOptions[0]?.textContent.toLowerCase() |
 // Knapparnas text följer inställningarna
 function syncQuick() {
   const f = ui.formation.value;
-  $('quick-formation').innerHTML = `${FORMATION_ICONS[f] || ''}<span>${FORMATIONS[f] || ''}</span>`;
+  $('quick-formation').innerHTML = FORMATION_ICONS[f] || ''; // bara symbolen; namnet står i aria-label och title
+  $('quick-formation').title = `Formation: ${FORMATIONS[f] || ''}`;
   $('quick-key').innerHTML = `<b>${NOTE_NAMES[Number(ui.root.value)]}</b><span>${scaleName()}</span>`;
   $('quick-formation').setAttribute('aria-label', `Formation: ${FORMATIONS[f] || ''}`);
   $('quick-key').setAttribute('aria-label', `Tonart: ${NOTE_NAMES[Number(ui.root.value)]} ${scaleName()}`);
@@ -73,6 +75,20 @@ function syncControlBtn() {
   const info = PUPIL_TYPE_INFO[type] || PUPIL_TYPE_INFO.mouse;
   b.innerHTML = `${settingsIcon(info[0])}<span>${ctlShort(type in PUPIL_TYPE_INFO ? type : 'mouse')}</span>`;
   b.setAttribute('aria-label', `${t('Styrning')}: ${t(info[1])}`);
+  syncFaceBtn(type === 'face');
+}
+
+// Ansikte-knappen syns bara när ansiktsstyrning är vald; den visar om kameran är på
+function syncFaceBtn(show = quickControlType() === 'face') {
+  const b = $('quick-face');
+  if (!b) return;
+  const on = typeof face !== 'undefined' && face.on;
+  b.hidden = !show;
+  b.innerHTML = `${settingsIcon('camera')}<span>${t('Ansikte')}</span>`;
+  b.setAttribute('aria-pressed', String(!!on));
+  b.setAttribute('aria-label', `${t('Ansikte')}: ${t(on ? 'Stäng av kameran' : 'Slå på kameran')}`);
+  b.title = t(on ? 'Stäng av kameran' : 'Slå på kameran');
+  b.disabled = $('face-toggle')?.disabled && !face.busy && !on;
 }
 
 function renderControlQuick(pop) {

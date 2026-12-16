@@ -508,7 +508,7 @@ async function faceStart() {
     face.on = true;
     document.body.classList.add('face-on');
     $('face-toggle').setAttribute('aria-pressed', 'true');
-    $('face-quick')?.setAttribute('aria-pressed', 'true');
+    if (typeof syncFaceBtn === 'function') syncFaceBtn();
     $('face-toggle').querySelector('span').textContent = t('Stäng av kameran');
     $('face-calibrate').disabled = false;
     $('face-calibrate-range').disabled = false;
@@ -524,6 +524,7 @@ async function faceStart() {
   } finally {
     face.busy = false;
     $('face-toggle').disabled = false;
+    if (typeof syncFaceBtn === 'function') syncFaceBtn();
   }
 }
 
@@ -536,9 +537,9 @@ function faceStop() {
   document.body.classList.remove('face-on');
   const v = $('face-video');
   if (v) v.srcObject = null;
-  $('face-quick')?.setAttribute('aria-pressed', 'false');
   const tg = $('face-toggle');
   if (tg) { tg.setAttribute('aria-pressed', 'false'); tg.querySelector('span').textContent = t('Slå på kameran'); }
+  if (typeof syncFaceBtn === 'function') syncFaceBtn();
   if ($('face-calibrate')) $('face-calibrate').disabled = true;
   if ($('face-calibrate-range')) $('face-calibrate-range').disabled = true;
   if ($('face-calibrate-auto')) $('face-calibrate-auto').disabled = true;
@@ -1084,11 +1085,9 @@ function setupFace() {
   if (!$('face-set')) return;
   if (!navigator.mediaDevices?.getUserMedia) {
     $('face-toggle').disabled = true;
-    if ($('face-quick')) $('face-quick').disabled = true;
     faceStatus('Kameran stöds inte här (kräver https eller localhost).');
   }
   $('face-toggle').addEventListener('click', () => (face.on ? faceStop() : faceStart()));
-  $('face-quick')?.addEventListener('click', () => (face.on ? faceStop() : faceStart()));
   $('face-calibrate').addEventListener('click', faceCalibrate);
   $('face-calibrate-range').addEventListener('click', faceCalibrateRange);
   $('face-calibrate-auto').addEventListener('click', faceCalibrateAuto);
