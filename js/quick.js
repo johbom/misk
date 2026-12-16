@@ -48,7 +48,7 @@ const scaleName = () => ui.scale.selectedOptions[0]?.textContent.toLowerCase() |
 function syncQuick() {
   const f = ui.formation.value;
   $('quick-formation').innerHTML = `${FORMATION_ICONS[f] || ''}<span>${FORMATIONS[f] || ''}</span>`;
-  $('quick-key').innerHTML = `${segIconSvg(SCALE_ICONS[ui.scale.value] || '')}<b>${NOTE_NAMES[Number(ui.root.value)]}</b><span>${scaleName()}</span>`;
+  $('quick-key').innerHTML = `<b>${NOTE_NAMES[Number(ui.root.value)]}</b><span>${scaleName()}</span>`;
   $('quick-formation').setAttribute('aria-label', `Formation: ${FORMATIONS[f] || ''}`);
   $('quick-key').setAttribute('aria-label', `Tonart: ${NOTE_NAMES[Number(ui.root.value)]} ${scaleName()}`);
   syncControlBtn();
