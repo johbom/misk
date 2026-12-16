@@ -107,6 +107,7 @@ function renderControlQuick(pop) {
   pop.querySelectorAll('[data-ctl-prof]').forEach((b) => b.addEventListener('click', () => {
     applyProfile(ACCESS_PROFILES[Number(b.dataset.ctlProf)]);
     try { localStorage.setItem(CTL_PICK_KEY, quick.ctlSub); } catch { /* ingen lagring */ }
+    syncControlBtn(); // Ansikte-knappen följer styrningen
     closeQuick();
   }));
   pop.querySelector('[data-ctl-more]').addEventListener('click', () => {
@@ -119,6 +120,7 @@ const esc2 = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
 function pickControl(type) {
   if (pupilCur()) { pupilSetControl(type); closeQuick(); syncControlBtn(); return; }
   try { localStorage.setItem(CTL_PICK_KEY, type); } catch { /* ingen lagring */ }
+  syncControlBtn(); // Ansikte-knappen följer styrningen (syns bara när Ansikte är valt)
   if (type === 'keys') { ui.showKeys.checked = true; saveSettings(); refreshAccess(); log('Styrning: tangentbord'); closeQuick(); return; }
   if (type === 'face' || type === 'gamepad') { closeQuick(); showTab('settings'); showSettingsPanel('control'); showControlSub(type); return; }
   const list = ctlProfiles(type);
