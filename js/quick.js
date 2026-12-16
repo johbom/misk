@@ -47,7 +47,7 @@ const scaleName = () => ui.scale.selectedOptions[0]?.textContent.toLowerCase() |
 // Knapparnas text följer inställningarna
 function syncQuick() {
   const f = ui.formation.value;
-  $('quick-formation').innerHTML = `${FORMATION_ICONS[f] || ''}<span>${FORMATIONS[f] || ''}</span>`;
+  $('quick-formation').innerHTML = `${FORMATION_ICONS[f] || ''}`;
   $('quick-key').innerHTML = `<b>${NOTE_NAMES[Number(ui.root.value)]}</b><span>${scaleName()}</span>`;
   $('quick-formation').setAttribute('aria-label', `Formation: ${FORMATIONS[f] || ''}`);
   $('quick-key').setAttribute('aria-label', `Tonart: ${NOTE_NAMES[Number(ui.root.value)]} ${scaleName()}`);
