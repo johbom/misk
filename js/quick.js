@@ -57,7 +57,11 @@ function syncQuick() {
 
 // ---------- Styrning ----------
 const CTL_ORDER = ['mouse', 'eyes', 'switch', 'keys', 'face', 'gamepad'];
+// Utan profil går styrsättet bara att räkna ut ur inställningarna (kvarlämnade ansiktskopplingar ger då "Ansikte"), så ett val i snabbrutan minns vi själva
+const CTL_PICK_KEY = 'hoverPadsCtlPick';
+const ctlPicked = () => { try { const v = localStorage.getItem(CTL_PICK_KEY); return CTL_ORDER.includes(v) ? v : ''; } catch { return ''; } };
 const quickControlType = () => (typeof pupilCur === 'function' && pupilCur()?.control)
+  || ctlPicked()
   || (typeof pupilInfer === 'function' ? pupilInfer(Object.fromEntries(pupilKeys().map((k) => [k, pupilVal(k)]))) : 'mouse');
 const ctlShort = (type) => t(PUPIL_TYPE_INFO[type][1]).split(' ')[0];
 const ctlProfiles = (type) => ACCESS_PROFILES.filter((p) => (type === 'switch' ? p.set.scanMode && p.set.scanMode !== 'off' : type === 'eyes' ? p.icon === 'eye' : type === 'mouse' ? p.icon === 'pointer' : false));
@@ -86,6 +90,7 @@ function renderControlQuick(pop) {
   pop.querySelectorAll('[data-ctl]').forEach((b) => b.addEventListener('click', () => pickControl(b.dataset.ctl)));
   pop.querySelectorAll('[data-ctl-prof]').forEach((b) => b.addEventListener('click', () => {
     applyProfile(ACCESS_PROFILES[Number(b.dataset.ctlProf)]);
+    try { localStorage.setItem(CTL_PICK_KEY, quick.ctlSub); } catch { /* ingen lagring */ }
     closeQuick();
   }));
   pop.querySelector('[data-ctl-more]').addEventListener('click', () => {
@@ -97,6 +102,7 @@ const esc2 = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
 
 function pickControl(type) {
   if (pupilCur()) { pupilSetControl(type); closeQuick(); syncControlBtn(); return; }
+  try { localStorage.setItem(CTL_PICK_KEY, type); } catch { /* ingen lagring */ }
   if (type === 'keys') { ui.showKeys.checked = true; saveSettings(); refreshAccess(); log('Styrning: tangentbord'); closeQuick(); return; }
   if (type === 'face' || type === 'gamepad') { closeQuick(); showTab('settings'); showSettingsPanel('control'); showControlSub(type); return; }
   const list = ctlProfiles(type);
