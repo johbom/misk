@@ -79,6 +79,8 @@ h1 { margin: 0; font-size: 1.4rem; letter-spacing: 0.02em; }
   display: inline-flex; align-items: center; gap: 6px;
   min-height: 32px; padding: 4px 12px; border-radius: 999px; font-weight: 600;
 }
+#quick-face[hidden] { display: none; }
+#quick-face[aria-pressed="true"] { border-color: var(--accent); }
 .quick-btn svg { width: 26px; height: 20px; flex: none; }
 .quick-btn b { font-size: 1.05em; }
 .quick-btn span { color: var(--muted); font-weight: 500; }

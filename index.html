@@ -139,6 +139,8 @@
     <button type="button" id="quick-key" class="quick-btn not-xy" aria-haspopup="true" aria-expanded="false" title="Tonart"></button>
     <!-- Styrning: välj hur du spelar (mus, ögon, kontakt, tangentbord, ansikte, joystick) -->
     <button type="button" id="quick-control" class="quick-btn" aria-haspopup="true" aria-expanded="false" title="Styrning: välj hur du spelar"></button>
+    <!-- Ansikte: startar/stoppar kameran. Syns bara när styrningen är Ansikte (js/quick.js: syncControlBtn) -->
+    <button type="button" id="quick-face" class="quick-btn" aria-pressed="false" title="Ansikte: slå på eller av kameran" hidden></button>
     <div id="quick-pop" role="dialog" hidden></div>
     <!-- XY-plattans effekter: egen effektmotor, samma effekter som rutornas (js/xyfx.js; Inställningar → Instrument → Effekter för XY) -->
     <button type="button" id="xy-fx-toggle" class="quick-btn only-xy" aria-haspopup="true" aria-expanded="false" title="Effekter för XY (drive, chorus, delay, reverb och post-filter)"><svg class="arp-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c1.8-5 3.7-5 5.5 0s3.7 5 5.5 0"/><path d="M16.5 9c1 2 1 4 0 6" opacity=".75"/><path d="M19.5 6.5c1.9 3.4 1.9 7.6 0 11" opacity=".5"/></svg><span>Effekter</span></button>

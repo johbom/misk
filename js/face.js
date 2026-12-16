@@ -508,6 +508,7 @@ async function faceStart() {
     face.on = true;
     document.body.classList.add('face-on');
     $('face-toggle').setAttribute('aria-pressed', 'true');
+    if (typeof syncFaceBtn === 'function') syncFaceBtn();
     $('face-toggle').querySelector('span').textContent = t('Stäng av kameran');
     $('face-calibrate').disabled = false;
     $('face-calibrate-range').disabled = false;
@@ -523,6 +524,7 @@ async function faceStart() {
   } finally {
     face.busy = false;
     $('face-toggle').disabled = false;
+    if (typeof syncFaceBtn === 'function') syncFaceBtn();
   }
 }
 
@@ -537,6 +539,7 @@ function faceStop() {
   if (v) v.srcObject = null;
   const tg = $('face-toggle');
   if (tg) { tg.setAttribute('aria-pressed', 'false'); tg.querySelector('span').textContent = t('Slå på kameran'); }
+  if (typeof syncFaceBtn === 'function') syncFaceBtn();
   if ($('face-calibrate')) $('face-calibrate').disabled = true;
   if ($('face-calibrate-range')) $('face-calibrate-range').disabled = true;
   if ($('face-calibrate-auto')) $('face-calibrate-auto').disabled = true;
