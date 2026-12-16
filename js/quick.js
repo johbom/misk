@@ -22,7 +22,7 @@ function setupQuick() {
   $('fx-toggle').addEventListener('click', () => toggleQuick('fx')); // ljudets effekter (bara i den avancerade versionen)
   // Klick utanför eller Esc stänger
   document.addEventListener('pointerdown', (e) => {
-    if (quick.open && !e.target.closest('#quick-pop, .quick-btn, #arp-toggle, #seq-toggle, #fxpad-toggle, #ball-toggle, #ball-layer, #seq-settings, #tools-pop')) closeQuick();
+    if (quick.open && !e.target.closest('#quick-pop, .quick-btn, #arp-toggle, #seq-toggle, #fxpad-toggle, #ball-toggle, #face-quick, #ball-layer, #seq-settings, #tools-pop')) closeQuick();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeQuick(); });
   // Vrids enheten medan rutan är öppen flyttas knapparna: rutan följer med (iPhone anger rätt storlek först en stund efter vridningen)
@@ -172,7 +172,7 @@ const QUICK_SETS = {
   arp: { btn: 'arp-toggle', set: 'arp-set', name: 'Arpeggiator', close: 'Stäng arpens inställningar', title: 'Stäng (arpen fortsätter)' },
   seq: { btn: 'seq-toggle', set: 'seq-set', name: 'Stegsequencer', close: 'Stäng sequencerns inställningar', title: 'Stäng (sequencern fortsätter)' },
   fxpad: { btn: 'fxpad-toggle', set: 'fxpad-set', name: 'Effektplatta', close: 'Stäng effektplattan', title: 'Stäng (effekterna ligger kvar)' },
-  fx: { btn: 'fx-toggle', set: ['synth-fx', 'pos-set'], name: 'Effekter', close: 'Stäng effekterna', title: 'Stäng' }, // (flera rutor: de flyttas in tillsammans)
+  fx: { btn: 'fx-toggle', set: ['pos-set', 'synth-fx'], name: 'Effekter', close: 'Stäng effekterna', title: 'Stäng' }, // (flera rutor: de flyttas in tillsammans)
   ball: { btn: 'ball-toggle', set: 'ball-set', name: 'Bollar', close: 'Stäng bollarnas inställningar', title: 'Stäng (bollarna fortsätter)' },
   xyfx: { btn: 'xy-fx-toggle', set: 'xy-fx', name: 'Effekter för XY', close: 'Stäng effekterna', title: 'Stäng' },
 };
