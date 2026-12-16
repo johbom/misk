@@ -2429,7 +2429,7 @@ body.hide-b-seq #seq-toggle { display: none !important; }
 body.hide-b-fx #fx-toggle { display: none !important; }
 body.hide-b-arp #arp-toggle { display: none !important; }
 body.hide-b-ball #ball-toggle { display: none !important; }
-body.hide-b-pos #pos-toggle { display: none !important; }
+body.hide-b-pos #pos-set { display: none !important; }
 body[data-level="simple"] label:has(#btn-show-fxpad) { display: none; }
 body[data-level="simple"] label:has(#btn-show-song) { display: none; }
 body[data-level="simple"] label:has(#btn-show-seq) { display: none; }

@@ -120,6 +120,7 @@ const EN = {
   'Mus eller touch': 'Mouse or touch',
   'Ögon': 'Eyes',
   'Läge på rutan: var på rutan pekaren är styr ljudet (filter, volym, vibrato …). Klicka för att slå på eller av': 'Position on pad: where on the pad the pointer is controls the sound (filter, volume, vibrato …). Click to switch on or off',
+  'Ansikte: slå på eller av kameran för ansiktsstyrning (inställningar under Styrning → Ansikte)': 'Face: switch the camera for face control on or off (settings under Control → Face)',
   'Läge på rutan: av': 'Position on pad: off',
   'Läge på rutan: på': 'Position on pad: on',
   'Profiler': 'Profiles',
