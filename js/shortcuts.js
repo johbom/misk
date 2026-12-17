@@ -19,6 +19,9 @@ const SHORTCUTS = [
   { id: 'seqPlay', name: 'Sequencer: Start/Stopp', key: 'KeyS', pad: 'Gamepad9', adv: true },
   { id: 'seqRec', name: 'Sequencer: Spela in', key: 'KeyR', pad: '', adv: true },
   { id: 'seqRest', name: 'Sequencer: Paus', key: 'KeyP', pad: '', adv: true },
+  { id: 'songPlay', name: 'Song: Start/Stopp', key: 'KeyL', pad: '', adv: true },
+  { id: 'metro', name: 'Metronom på/av (Song)', key: 'KeyM', pad: '', adv: true },
+  { id: 'camera', name: 'Kamera på/av (ansiktsstyrning)', key: 'KeyC', pad: '' },
   { id: 'volUp', name: 'Volym upp', key: 'NumpadAdd', pad: '', rep: true },
   { id: 'volDown', name: 'Volym ned', key: 'NumpadSubtract', pad: '', rep: true },
   { id: 'rest', name: 'Vila – pausa spelandet', key: '', pad: '' },
@@ -28,7 +31,7 @@ const SHORTCUTS = [
 const SHORTCUT_ICONS = {
   soundPrev: 'sound', soundNext: 'sound', presetPrev: 'mine', presetNext: 'mine',
   tabNotes: 'notes', tabChords: 'chords', tabXY: 'xy', arp: 'arp',
-  seqPlay: 'seq', seqRec: 'seq', seqRest: 'seq', volUp: 'sound', volDown: 'sound', rest: 'pause', panic: 'panic',
+  seqPlay: 'seq', seqRec: 'seq', seqRest: 'seq', songPlay: 'seq', metro: 'seq', camera: 'face', volUp: 'sound', volDown: 'sound', rest: 'pause', panic: 'panic',
 };
 const SHORTCUT_BY_ID = Object.fromEntries(SHORTCUTS.map((s) => [s.id, s]));
 const isPadCode = (code) => /^Gamepad/.test(code || '');
@@ -88,6 +91,24 @@ function runShortcut(id) {
     case 'seqRest':
       if (!seqOn() || !seqTab()) { log(t('Slå på stegsequencern (Seq) på Toner eller Ackord först.')); break; }
       click({ seqPlay: 'seq-play', seqRec: 'seq-rec', seqRest: 'seq-rest' }[id]); break;
+    case 'songPlay':
+      if (document.body.dataset.level === 'simple') { log(t('Song finns bara i den avancerade versionen.')); break; }
+      if (song.play && !song.preview) songStop(); else songStart();
+      break;
+    case 'metro': {
+      if (document.body.dataset.level === 'simple') { log(t('Song finns bara i den avancerade versionen.')); break; }
+      song.data.metro = !song.data.metro;
+      songSave();
+      const cb = $('song-metro');
+      if (cb) cb.checked = song.data.metro;
+      log(t(song.data.metro ? 'Metronom på' : 'Metronom av'));
+      break;
+    }
+    case 'camera':
+      if (face.on || face.busy) faceStop();
+      else if ($('face-toggle') && !$('face-toggle').disabled) faceStart();
+      else log(t('Kameran går inte att använda här.'));
+      break;
     case 'volUp':
     case 'volDown': {
       const v = Math.max(0, Math.min(1, Number(ui.volume.value) + (id === 'volUp' ? 0.05 : -0.05)));
