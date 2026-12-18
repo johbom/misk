@@ -25,7 +25,7 @@ const FXPAD_AXIS = Object.fromEntries(FXPAD_AXES);
 // Utgångsläget för det plattan inte styr (delayn hörs när Delay styrs, osv.)
 const FXPAD_BASE = { drive: 0, chorus: 0, delayMix: 0, delaySync: 'off', delayTime: 0.375, delayFeedback: 0.45, reverbMix: 0, reverbSize: 3, postFilter: 'off', postFreq: 1000, postQ: 0.7, postPos: 'after' };
 
-const fxpad = { engine: null, x: 0.5, y: 0.5, live: false, line: null, lineGain: null, keep: {} };
+const fxpad = { raf: 0, px: 0, py: 0, engine: null, x: 0.5, y: 0.5, live: false, line: null, lineGain: null, keep: {} };
 
 // Valen för X och Y (fylls direkt, så att sparade inställningar hittar sina värden)
 for (const [sel, def] of [[ui.fxpadX, 'lowpass'], [ui.fxpadY, 'reverbMix']]) {
@@ -102,23 +102,35 @@ function fxPadRoute() {
   }
 }
 
-// Pekaren över plattan
+// Pekaren över plattan. Musen kan skicka tusen händelser i sekunden; ljudet och texten uppdateras högst
+// en gång per bildruta (annars hackar det på Windows och ljudtråden översköljs av parameterändringar).
 function fxPadPoint(e) {
   if (!ui.fxpadOn.checked) return;
-  const r = $('fxpad').getBoundingClientRect();
-  if (!r.width || !r.height) return;
-  fxpad.x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-  fxpad.y = Math.min(1, Math.max(0, (r.bottom - e.clientY) / r.height));
+  // Hoppa över mellanliggande musrörelser: den sista i ramen räcker
+  const ev = e.getCoalescedEvents?.().at(-1) || e;
+  fxpad.px = ev.clientX;
+  fxpad.py = ev.clientY;
   if (!fxpad.live) {
     fxpad.live = true;
     if (!audioCtx) { try { initAudio(); } catch {} }
     wakeAudio();
   }
+  if (!fxpad.raf) fxpad.raf = requestAnimationFrame(fxPadFrame);
+}
+
+function fxPadFrame() {
+  fxpad.raf = 0;
+  if (!fxpad.live || !ui.fxpadOn.checked) return;
+  const r = $('fxpad').getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  fxpad.x = Math.min(1, Math.max(0, (fxpad.px - r.left) / r.width));
+  fxpad.y = Math.min(1, Math.max(0, (r.bottom - fxpad.py) / r.height));
   fxPadApply();
 }
 
 function fxPadLeave() {
   if (!fxpad.live) return;
+  if (fxpad.raf) { cancelAnimationFrame(fxpad.raf); fxpad.raf = 0; fxPadFrame(); fxpad.raf = 0; }
   fxPadKeep();
   if (ui.fxpadHold.checked) return; // Hold: effekten stannar
   fxpad.live = false;
@@ -162,7 +174,7 @@ function syncFxPadToggle() {
 function setupFxPad() {
   const pad = $('fxpad');
   // Hover räcker; med finger eller penna gäller samma sak medan man rör plattan
-  pad.addEventListener('pointermove', fxPadPoint);
+  pad.addEventListener('pointermove', fxPadPoint, { passive: true });
   pad.addEventListener('pointerdown', (e) => { e.preventDefault(); fxPadPoint(e); });
   pad.addEventListener('pointerleave', fxPadLeave);
   pad.addEventListener('pointercancel', fxPadLeave);
