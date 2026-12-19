@@ -50,7 +50,7 @@ function syncQuick() {
   const f = ui.formation.value;
   $('quick-formation').innerHTML = FORMATION_ICONS[f] || ''; // bara symbolen; namnet står i aria-label och title
   $('quick-formation').title = `Formation: ${FORMATIONS[f] || ''}`;
-  $('quick-key').innerHTML = `<b>${NOTE_NAMES[Number(ui.root.value)]}</b><span>${scaleName()}</span>`;
+  $('quick-key').innerHTML = `${segIconSvg(SCALE_ICONS[ui.scale.value] || '')}<b>${NOTE_NAMES[Number(ui.root.value)]}</b><span>${scaleName()}</span>`;
   $('quick-formation').setAttribute('aria-label', `Formation: ${FORMATIONS[f] || ''}`);
   $('quick-key').setAttribute('aria-label', `Tonart: ${NOTE_NAMES[Number(ui.root.value)]} ${scaleName()}`);
   syncControlBtn();
@@ -305,7 +305,8 @@ function renderQuick() {
   } else {
     pop.setAttribute('aria-label', 'Tonart');
     const root = Number(ui.root.value);
-    const scales = chordsTab ? [] : [...ui.scale.options].filter((o) => !o.hidden);
+    // Ackord: bara dur och moll (ackorden följer tonarten); övriga sidor: alla skalor
+    const scales = [...ui.scale.options].filter((o) => !o.hidden && (!chordsTab || o.value === 'major' || o.value === 'minor'));
     pop.innerHTML = `<div class="quick-roots" role="radiogroup" aria-label="Grundton">${
       NOTE_NAMES.map((n, r) => `<button type="button" role="radio" aria-checked="${r === root}" class="${
         r === root ? 'on' : ''}" data-root="${r}">${n}</button>`).join('')}</div>${octaveRow()}${rangeRow()}${

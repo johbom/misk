@@ -762,7 +762,8 @@ class SynthEngine {
       this.input.connect(this.driveOn ? this.shaper : this.driveOut);
     }
     if (p.drive > 0) {
-      if (this.shaperDrive !== p.drive) {
+      // Kurvan byggs om bara när drive ändrats märkbart (1 %): att byta kurva är dyrt och kan knäppa
+      if (this.shaperDrive == null || this.shaperDrive === 0 || Math.abs(this.shaperDrive - p.drive) >= 0.01) {
         const curve = new Float32Array(1024);
         for (let i = 0; i < curve.length; i++) {
           const x = (i / (curve.length - 1)) * 2 - 1;
@@ -773,7 +774,7 @@ class SynthEngine {
       }
       smooth(this.driveOut.gain, Math.pow(k, -0.85));
     } else {
-      this.shaper.curve = null;
+      if (this.shaperDrive) this.shaper.curve = null;
       this.shaperDrive = 0;
       smooth(this.driveOut.gain, 1);
     }
