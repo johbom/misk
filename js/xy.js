@@ -16,6 +16,7 @@ const XY_CUT_OCTAVES = 7;
 const XY_CUT_MAX = 18000; // Hz
 const XY_LEVEL = 0.2;
 const XY_RELEASE = 0.04; // s: tonen tystnar direkt när fingret släpper (reverb och delay klingar ut ändå)
+let xyThemeKey = null, xyAccent = '#5b8cff', xyMuted = '#8a8fa3'; // temafärger för rutnätet
 
 const xy = {
   el: null,
@@ -483,6 +484,14 @@ function xyDrawGrid(g, W, H, hc) {
   const lowMidi = 69 + 12 * Math.log2(low / 440);
   const scale = SCALES[ui.scale.value] || SCALES.major;
   const root = Number(ui.root.value);
+  // Rutnät och etiketter följer färgtemat (hämtas bara när temat ändrats)
+  const th = document.documentElement.dataset.theme || '';
+  if (xyThemeKey !== th) {
+    const cs = getComputedStyle(document.documentElement);
+    xyAccent = cs.getPropertyValue('--accent').trim() || '#5b8cff';
+    xyMuted = cs.getPropertyValue('--muted').trim() || '#8a8fa3';
+    xyThemeKey = th;
+  }
   g.font = `${11}px system-ui, sans-serif`;
   g.textAlign = 'center';
   for (let m = Math.ceil(lowMidi); m <= lowMidi + 12 * octs + 0.001; m++) {
@@ -491,14 +500,16 @@ function xyDrawGrid(g, W, H, hc) {
     const x = ((m - lowMidi) / (12 * octs)) * W;
     const isRoot = pc === 0;
     const q = xyQuantOn();
-    g.strokeStyle = hc ? (isRoot ? '#fff' : q ? '#bbb' : '#777') : isRoot ? `rgba(140,160,255,${q ? 0.55 : 0.38})` : `rgba(140,150,190,${q ? 0.3 : 0.12})`;
+    g.strokeStyle = hc ? (isRoot ? '#fff' : q ? '#bbb' : '#777') : isRoot ? xyAccent : xyMuted;
+    g.globalAlpha = hc ? 1 : isRoot ? (q ? 0.6 : 0.4) : (q ? 0.35 : 0.14);
     g.lineWidth = isRoot ? 1.5 : 1;
     g.beginPath();
     g.moveTo(x, 0);
     g.lineTo(x, H);
     g.stroke();
+    g.globalAlpha = 1;
     if (isRoot) {
-      g.fillStyle = hc ? '#fff' : 'rgba(170,185,255,0.75)';
+      g.fillStyle = hc ? '#fff' : xyAccent;
       g.fillText(noteName(m), Math.min(W - 14, Math.max(14, x)), H - 8);
     }
   }
@@ -506,7 +517,7 @@ function xyDrawGrid(g, W, H, hc) {
   g.save();
   g.translate(14, H / 2);
   g.rotate(-Math.PI / 2);
-  g.fillStyle = hc ? '#fff' : 'rgba(170,175,200,0.55)';
+  g.fillStyle = hc ? '#fff' : xyMuted;
   g.fillText(t(xyYIsVibrato() ? 'Mer vibrato  →' : 'Filter öppnas  →'), 0, 0);
   g.restore();
 }

@@ -148,6 +148,7 @@ const ui = {
   dwellClick: $('dwell-click'),
   uiSize: $('ui-size'),
   steppers: $('steppers'),
+  appTheme: $('app-theme'),
   highContrast: $('high-contrast'),
   lockSound: $('lock-sound'),
   lockPresets: $('lock-presets'),

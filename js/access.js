@@ -42,6 +42,9 @@ let appliedZoom = null;
 function refreshAccess() {
   for (const [k, fmt] of Object.entries(ACCESS_LABELS)) $(`${ui[k].id}-value`).textContent = fmt(Number(ui[k].value));
   const root = document.documentElement;
+  root.dataset.theme = ui.appTheme.value;
+  const tc = document.querySelector('meta[name="theme-color"]');
+  if (tc) tc.content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#12131a';
   root.classList.toggle('high-contrast', ui.highContrast.checked);
   root.classList.toggle('reduce-motion', ui.reduceMotion.checked);
   root.classList.toggle('steppers', ui.steppers.checked);
@@ -922,7 +925,7 @@ function setupAccess() {
   setupSwitchLearn();
   setupPadKeys();
   ['noteLength', 'dwell', 'releaseDelay', 'lockout', 'showPointer', 'dwellClick', 'uiSize', 'steppers',
-    'highContrast', 'reduceMotion', 'scanMode', 'scanSpeed', 'playMode', 'showKeys', 'vibrato', 'xyReverb', 'arpBpm', 'arpGate', 'seqGate',
+    'appTheme', 'highContrast', 'reduceMotion', 'scanMode', 'scanSpeed', 'playMode', 'showKeys', 'vibrato', 'xyReverb', 'arpBpm', 'arpGate', 'seqGate',
     'lockSound', 'lockPresets']
     .forEach((k) => ui[k].addEventListener('input', refreshAccess));
   // Ljudet kan ha pausats (t.ex. om Start valdes med blicken): väck det vid första riktiga tryck

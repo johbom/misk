@@ -21,7 +21,7 @@ const PUPIL_ICONS = ['pointer', 'eye', 'switch', 'face', 'gamepad', 'keyboard', 
 
 // Det som hör till profilen (hur man spelar och ser appen), inte till ett preset
 const PUPIL_KEYS = ['playOn', 'dwell', 'releaseDelay', 'lockout', 'hitSlop', 'showPointer', 'dwellClick', 'uiSize', 'steppers',
-  'highContrast', 'reduceMotion', 'scanMode', 'scanSpeed', 'switch1Key', 'switch2Key', 'noteKeys', 'chordKeys', 'showKeys',
+  'appTheme', 'highContrast', 'reduceMotion', 'scanMode', 'scanSpeed', 'switch1Key', 'switch2Key', 'noteKeys', 'chordKeys', 'showKeys',
   'lockSound', 'lockPresets', 'shortcutKeys', 'faceMap', 'faceShow', 'faceMask', 'faceFigure', 'faceChar', 'faceSkin', 'faceHair', 'faceShirt', 'faceOpacity', 'faceHud', 'faceHidePads',
   'btnShowFxpad', 'btnShowSong', 'btnShowSeq', 'btnShowFx', 'btnShowArp', 'btnShowBall', 'btnShowPos', 'markHide', 'faceRange', 'faceDead',
   'gpDead', 'keepAwake', 'gpDevice', 'playMode', 'padSpace', 'vibrato', 'noteLength'];
