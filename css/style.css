@@ -1347,6 +1347,31 @@ html[data-theme="ocean"] { --bg: #0b1a2b; --panel: #11273d; --border: #234461; -
 html[data-theme="forest"] { --bg: #0f1b13; --panel: #172a1d; --border: #2b4a34; --text: #e6f2e8; --muted: #8fae96; --accent: #5cc46f; --hit: #f2c14e;
   --s0: #122319; --s1: #213a28; --s2: #1a3022; --p-a: #213a28; --p-b: #14261a; --sel-a: #2f7a42; --sel-b: #215a30; --h-a: #2a4a33; --h-b: #1a3022; --root-a: #3b7a4a; --root-b: #28573a; }
 
+/* Punk: svart, syrgult och het rosa, tjocka ramar, hårda skuggor och lite skeva ytor. Bara systemtypsnitt (fungerar offline). Spelrutornas färger är fasta. */
+html[data-theme="punk"] { --bg: #000000; --panel: #0d0d0d; --border: #f2ff00; --text: #fff8e1; --muted: #ff9bd0; --accent: #ff1493; --hit: #f2ff00; --focus: #00ffd5;
+  --s0: #000000; --s1: #1a0010; --s2: #12120a; --p-a: #1a0010; --p-b: #000000; --sel-a: #ff1493; --sel-b: #8a0a50; --h-a: #3a0024; --h-b: #14000c; --root-a: #ff1493; --root-b: #8a0a50; --root-sub: #fff8e1;
+  --ok: #00ffd5; --ok-t: #00ffd5; --ok-bd: #00ffd5; --tint: rgba(242,255,0,.07); --shadow: rgba(255,20,147,.9);
+  --punk-font: Impact, Haettenschweiler, "Arial Narrow Bold", "Arial Black", "Helvetica Neue", sans-serif; }
+html[data-theme="punk"] body { font-family: var(--punk-font); letter-spacing: .03em; }
+html[data-theme="punk"] :is(button, select, input, textarea, legend, h1, h2, h3, h4, label) { font-family: var(--punk-font); }
+html[data-theme="punk"] :is(button, #tabs button, legend, h1, h2, h3, h4, .quick-btn, .seg button) { text-transform: uppercase; }
+html[data-theme="punk"] :is(button, select, fieldset, .quick-btn, #tabs, .song-card, dialog, #quick-pop) { border-width: 2px; border-color: var(--border); border-radius: 2px; }
+html[data-theme="punk"] :is(button, select, .quick-btn):not(.pad) { box-shadow: 3px 3px 0 var(--accent); }
+html[data-theme="punk"] :is(button, .quick-btn):not(.pad):active { box-shadow: 0 0 0 var(--accent); translate: 3px 3px; }
+html[data-theme="punk"] :is(button, .quick-btn).on, html[data-theme="punk"] #tabs button.on { background: var(--hit); color: #000; border-color: #000; box-shadow: 3px 3px 0 var(--accent); }
+html[data-theme="punk"] fieldset, html[data-theme="punk"] #quick-pop, html[data-theme="punk"] dialog { box-shadow: 6px 6px 0 var(--accent); }
+html[data-theme="punk"] :is(h1, .app-title, header h1) { color: var(--accent); text-shadow: 3px 3px 0 var(--hit); transform: rotate(-2deg); transform-origin: left center; }
+html[data-theme="punk"] #tabs button:nth-child(odd) { rotate: -1.2deg; }
+html[data-theme="punk"] #tabs button:nth-child(even) { rotate: 1deg; }
+/* Skeva spelrutor (bara rutnätet; de andra formerna behåller sin geometri). Färgerna är fasta. */
+html[data-theme="punk"] .pad-grid[data-formation="grid"] .pad { border-width: 3px; border-color: #f2ff00; border-radius: 3px; box-shadow: 4px 4px 0 #ff1493; }
+html[data-theme="punk"] .pad-grid[data-formation="grid"] .pad:nth-child(4n+1) { rotate: -1.6deg; }
+html[data-theme="punk"] .pad-grid[data-formation="grid"] .pad:nth-child(4n+2) { rotate: 1.2deg; }
+html[data-theme="punk"] .pad-grid[data-formation="grid"] .pad:nth-child(4n+3) { rotate: -.8deg; }
+html[data-theme="punk"] .pad-grid[data-formation="grid"] .pad:nth-child(4n) { rotate: 1.8deg; }
+html[data-theme="punk"] .pad { font-family: var(--punk-font); text-transform: uppercase; }
+@media (prefers-reduced-motion: reduce), (pointer: coarse) { html[data-theme="punk"] :is(h1, .app-title) { transform: none; } }
+
 /* ===== Hög kontrast ===== */
 html.high-contrast {
   --bg: #000;
