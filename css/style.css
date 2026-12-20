@@ -167,7 +167,7 @@ html.steppers #quick-pop > :is(#arp-set, #seq-set) .seg button { min-height: 40p
 #quick-pop > #fxpad-set #fxpad { width: 100%; }
 #fxpad-toggle.on, :is(#ball-toggle, #pos-toggle).on, #pos-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 /* Följ tonen: rutan som slingan på Toner följer just nu */
-.pad.seq-key { box-shadow: inset 0 0 0 3px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent); }
+.pad.seq-key { box-shadow: inset 0 0 0 3px #5b8cff, 0 0 14px color-mix(in srgb, #5b8cff 55%, transparent); }
 #quick-pop > #seq-set > label.check:is(.seq-keep, .seq-power) small { display: none; }
 .quick-close {
   position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; padding: 0;
@@ -287,9 +287,9 @@ button:hover { border-color: var(--accent); }
   position: relative;
   min-height: 110px;
   border-radius: 14px;
-  border: 1px solid var(--border);
-  background: linear-gradient(160deg, var(--p-a), var(--p-b));
-  color: var(--text);
+  border: 1px solid #2e3140;
+  background: linear-gradient(160deg, #262a3a, #1b1d29);
+  color: #e6e7ee;
   font-size: 1.2rem;
   font-weight: 600;
   user-select: none;
@@ -303,12 +303,12 @@ button:hover { border-color: var(--accent); }
   right: 0;
   font-size: 0.7rem;
   font-weight: 400;
-  color: var(--muted);
+  color: #8a8fa3;
 }
 
 .pad.sample { border-color: #ff6b5e; box-shadow: inset 0 0 0 1px rgba(255, 107, 94, 0.45); }
 /* Rutans ljud (inspelning eller ljudfil): märke i hörnet och vågformen längst ned (js/notes.js) */
-.pad .pad-sample-badge { position: absolute; top: 7px; right: 7px; width: 14px; height: 14px; color: var(--accent); pointer-events: none; }
+.pad .pad-sample-badge { position: absolute; top: 7px; right: 7px; width: 14px; height: 14px; color: #5b8cff; pointer-events: none; }
 .pad .pad-sample-badge.rec { color: #ff5a4e; filter: drop-shadow(0 0 4px rgba(255, 90, 78, 0.7)); }
 /* (längden står överst, vågformen där MIDI-numret annars står) */
 .pad .pad-wave { position: absolute; left: 12%; width: 76%; bottom: 9px; height: 18px; fill: #ff8a80; opacity: 0.7; pointer-events: none; }
@@ -319,14 +319,14 @@ button:hover { border-color: var(--accent); }
 html.high-contrast .pad .pad-wave { fill: #fff; opacity: 0.8; }
 
 .pad.active {
-  background: linear-gradient(160deg, var(--hit), #ff7a45);
+  background: linear-gradient(160deg, #ffb547, #ff7a45);
   color: #1a1206;
   box-shadow: 0 0 24px rgba(255, 181, 71, 0.55);
   transform: scale(0.97);
 }
 .pad.active small { color: #3a2a10; }
 
-.pad.dragover { outline: 2px dashed var(--accent); outline-offset: 3px; }
+.pad.dragover { outline: 2px dashed #5b8cff; outline-offset: 3px; }
 
 footer { padding: 0 24px 16px; color: var(--muted); font-size: 0.85rem; }
 footer p { margin: 0; font-family: ui-monospace, Menlo, monospace; }
@@ -391,12 +391,12 @@ body:not([data-tab="settings"]) .only-settings { display: none !important; }
 .pad-grid[data-formation="hex"] .pad,
 .pad-grid[data-formation="arc"] .pad {
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, var(--h-a), var(--p-b) 70%);
+  background: radial-gradient(circle at 35% 30%, #343a52, #1b1d29 70%);
 }
 .pad-grid[data-formation="circle"] .pad.active,
 .pad-grid[data-formation="hex"] .pad.active,
 .pad-grid[data-formation="arc"] .pad.active {
-  background: radial-gradient(circle at 35% 30%, #ffd08a, var(--hit) 45%, #ff7a45);
+  background: radial-gradient(circle at 35% 30%, #ffd08a, #ffb547 45%, #ff7a45);
 }
 
 /* Strängar: en tunn lysande sträng mitt i en hel klickbar yta */
@@ -422,10 +422,10 @@ body:not([data-tab="settings"]) .only-settings { display: none !important; }
 .pad-grid[data-formation="strings"] .pad .chord-name { font-size: 1.2em; }
 .pad-grid[data-formation="strings"] .pad.active {
   transform: none;
-  color: var(--hit);
+  color: #ffb547;
   background:
-    linear-gradient(var(--str-line, 90deg), transparent calc(50% - 3px), var(--hit) calc(50% - 3px),
-      var(--hit) calc(50% + 3px), transparent calc(50% + 3px)),
+    linear-gradient(var(--str-line, 90deg), transparent calc(50% - 3px), #ffb547 calc(50% - 3px),
+      #ffb547 calc(50% + 3px), transparent calc(50% + 3px)),
     linear-gradient(var(--str-fade, 180deg), rgba(255, 181, 71, 0.18), rgba(255, 122, 69, 0.06));
   box-shadow: 0 0 24px rgba(255, 181, 71, 0.35);
 }
@@ -526,7 +526,7 @@ body:not([data-tab="settings"]) .only-settings { display: none !important; }
 #cp-types { grid-template-columns: repeat(5, 1fr); }
 .cp-grid button { padding: 4px 0; font-size: 0.8rem; }
 .cp-grid button.on { background: var(--accent); border-color: var(--accent); color: white; }
-.pad.editing { outline: 2px solid var(--accent); outline-offset: 4px; }
+.pad.editing { outline: 2px solid #5b8cff; outline-offset: 4px; }
 
 /* Formationsknappar */
 #formation-buttons, #play-mode-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -610,7 +610,7 @@ body:not(.advanced) .adv-only { display: none; }
   background: #8d93ad;
   transform: translate(-50%, 50%);
 }
-.pad-grid[data-formation="strings"] .pad.active .strum i { background: var(--hit); }
+.pad-grid[data-formation="strings"] .pad.active .strum i { background: #ffb547; }
 .pad-grid[data-dir="h"] .strum i { left: calc(var(--k) * 100%); bottom: 50%; }
 
 /* Presetbibliotek */
@@ -860,14 +860,14 @@ html.fixed-screen footer #log[data-kind="error"] { white-space: normal; display:
 .pad-grid[data-formation="ring"] .pad {
   border: none;
   border-radius: 0;
-  background: radial-gradient(circle closest-side, var(--p-b) 40%, var(--h-b) 72%, var(--s2) 100%);
+  background: radial-gradient(circle closest-side, #1b1d29 40%, #2b2f45 72%, #22253a 100%);
 }
 .pad-grid[data-formation="ring"] .pad.active {
-  background: radial-gradient(circle closest-side, #ff7a45 40%, var(--hit) 78%, #ffd08a 100%);
+  background: radial-gradient(circle closest-side, #ff7a45 40%, #ffb547 78%, #ffd08a 100%);
   box-shadow: none;
 }
 .pad-grid[data-formation="ring"] .pad.editing {
-  background: radial-gradient(circle closest-side, var(--sel-b) 40%, var(--sel-a) 100%);
+  background: radial-gradient(circle closest-side, #1f2a4d 40%, #304274 100%);
 }
 .pad-grid[data-formation="ring"]::before,
 .pad-grid[data-formation="arc"]::before {
@@ -1482,17 +1482,17 @@ html.high-contrast .cr-num { background: #fff; color: #000; }
 
 /* Grundtonerna på sidan Toner: ljusare när de inte spelas (.root sätts av notes.js) */
 .pad.root:not(.active) {
-  background: linear-gradient(160deg, var(--root-a), var(--root-b));
+  background: linear-gradient(160deg, #474e72, #333955);
   border-color: #5a6390;
 }
-.pad.root:not(.active) small { color: var(--root-sub, #b3b9d6); }
+.pad.root:not(.active) small { color: #b3b9d6; }
 .pad-grid[data-formation="circle"] .pad.root:not(.active),
 .pad-grid[data-formation="hex"] .pad.root:not(.active),
 .pad-grid[data-formation="arc"] .pad.root:not(.active) {
-  background: radial-gradient(circle at 35% 30%, var(--root-a), var(--root-b) 70%);
+  background: radial-gradient(circle at 35% 30%, #474e72, #333955 70%);
 }
 .pad-grid[data-formation="ring"] .pad.root:not(.active) {
-  background: radial-gradient(circle closest-side, var(--root-b) 40%, var(--root-a) 72%, var(--h-b) 100%);
+  background: radial-gradient(circle closest-side, #2a2f48 40%, #4a5278 72%, #3c4363 100%);
 }
 .pad-grid[data-formation="strings"] .pad.root:not(.active) {
   color: #fff;
