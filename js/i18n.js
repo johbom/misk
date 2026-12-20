@@ -312,6 +312,7 @@ const EN = {
   'Mörkt': 'Dark',
   'Ljust': 'Light',
   'Hav (blått)': 'Ocean (blue)',
+  'Punk (vilt)': 'Punk (wild)',
   'Skog (grönt)': 'Forest (green)',
   'Appens färger. Sparas för varje profil, så att alla kan ha sitt eget.': 'The app colours. Saved per profile, so everyone can have their own.',
   'Svart bakgrund, vita kanter, gul markering.': 'Black background, white borders, yellow highlight.',
